@@ -676,7 +676,7 @@ function playOrgan(p, durSteps, v, when, spsArg){
   o1.start(t); o2.start(t); sub.start(t);
   const stopAt = t + dur + 0.2;
   o1.stop(stopAt); o2.stop(stopAt); sub.stop(stopAt);
-  if (when === undefined){
+  if (when === undefined || !(window.OfflineAudioContext && AC instanceof window.OfflineAudioContext)){
     const voice = { g, until: stopAt };
     activeOrgan.add(voice);
     setTimeout(() => activeOrgan.delete(voice), (dur + 0.4) * 1000);
@@ -789,10 +789,10 @@ function voiceAt(timbre, n, when, effL, sps){
   else if (timbre === "celesta") playCelesta(n.p, v, when);
   else if (timbre === "harp") playHarp(n.p, v, when);
 }
-function triggerNote(n){
+function triggerNote(n, when){
   const info = state.tieMap ? state.tieMap.get(n) : null;
   if (info && info.tied) return; /* タイ：前の音の余韻の中なので弾き直さない */
-  voiceAt(state.timbre, n, undefined, info ? info.effL : n.l, undefined);
+  voiceAt(state.timbre, n, when, info ? info.effL : n.l, undefined);
 }
 
 /* ============ 紙テープの描画 ============ */
@@ -1438,15 +1438,27 @@ function applyOrient(){
 
 /* ============ 再生の進行 ============ */
 let lastTs = null;
-function fireWindow(song, from, to){
-  for (const n of song.notes){ if (n.t > from && n.t <= to) triggerNote(n); }
+/* 音を鳴らす時刻：今回進んだ区間 [from, to] の中での位置に合わせて、少しだけ先の時刻に予約する。
+   こうすると、画面の更新が飛び飛びになっても（別タブにいる時など）リズムがくずれない */
+const LATENCY = 0.06;
+function fireWindow(song, from, to, dt){
+  const span = to - from;
+  for (const n of song.notes){
+    if (n.t > from && n.t <= to){
+      let when;
+      if (AC && dt > 0 && span > 0) when = AC.currentTime + LATENCY + ((n.t - from) / span - 1) * dt;
+      triggerNote(n, when);
+    }
+  }
 }
-function tick(ts){
-  requestAnimationFrame(tick);
-  if (state.song){ const tgt = partIndex(state.song, state.pos); const d = tgt - state.needle; state.needle += d * 0.04; if (Math.abs(d) < 0.002) state.needle = tgt; }
-  if (lastTs === null) lastTs = ts;
-  const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
-  const song = state.song; if (!song) { draw(); return; }
+/* 曲を進める（画面が見えていてもいなくても動く） */
+let lastAdv = null;
+function advance(){
+  const now = performance.now();
+  if (lastAdv === null) lastAdv = now;
+  const dt = Math.min(document.hidden ? 1.0 : 0.1, (now - lastAdv) / 1000); lastAdv = now;
+  if (state.song){ const tgt = partIndex(state.song, state.pos); const d = tgt - state.needle; state.needle += d * Math.min(1, dt * 2.4); if (Math.abs(d) < 0.002) state.needle = tgt; }
+  const song = state.song; if (!song) return;
   const target = state.bpm / 60 * (song.grid || 4); // 1秒あたりのステップ数
   if (state.mode === "crank"){
     if (state.holding){ state.speed += (target - state.speed) * Math.min(1, dt * 2.4); }
@@ -1464,11 +1476,11 @@ function tick(ts){
     const end = songEnd(song), wrap = end + Math.max((song.grid || 4) * 2, target * 4);
     let np = state.pos + state.speed * dt;
     if (np >= wrap){
-      fireWindow(song, state.pos, end);
+      fireWindow(song, state.pos, end, dt * (end - state.pos) / (np - state.pos));
       np -= wrap;
-      if (np > 0) fireWindow(song, -1, np);
+      if (np > 0) fireWindow(song, -1, np, 0);
     } else {
-      fireWindow(song, state.pos, np);
+      fireWindow(song, state.pos, np, dt);
     }
     state.pos = np;
     state.angle = (state.pos * 28) % 360;
@@ -1479,8 +1491,14 @@ function tick(ts){
     const lbl = document.getElementById("posLabel");
     if (lbl) lbl.textContent = (Math.floor(state.pos / bar) + 1) + " 小節 / 全" + Math.ceil(end / bar) + " 小節";
   }
+}
+function tick(){
+  requestAnimationFrame(tick);
+  if (!document.hidden) advance();
   draw();
 }
+/* 別のタブにいる間は画面の更新が止まるので、タイマーで曲を進め続ける */
+setInterval(() => { if (document.hidden) advance(); }, 40);
 
 /* ============ 画面の部品 ============ */
 const $ = id => document.getElementById(id);
