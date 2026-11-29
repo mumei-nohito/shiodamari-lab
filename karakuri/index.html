@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>からくり音楽堂｜シリンダーオルゴールと紙テープ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101623; --bg2:#182238; --card:#1c2740; --card2:#232f4d;
+  --ink:#eef1f6; --muted:#9aa7bd; --line:#33436b;
+  --brass:#d9b36a; --brass2:#b98f3e; --paper:#f3e9d2; --paper2:#e7d9b8;
+  --accent:#7fb4d8; --danger:#e08a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%, #22345e 0%, var(--bg) 55%) , var(--bg);
+  color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif;
+  min-height:100vh; padding:14px 12px 90px;
+}
+.wrap{max-width:880px;margin:0 auto}
+header{text-align:center;padding:10px 4px 4px}
+h1{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(22px,5vw,32px);letter-spacing:.12em;margin:0;color:var(--paper)}
+.sub{color:var(--muted);font-size:13px;margin-top:6px;letter-spacing:.06em}
+.stage{
+  margin-top:14px;background:linear-gradient(180deg,#2a2118,#1d1712);
+  border:1px solid #4a3a22;border-radius:16px;padding:12px 12px 10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(217,179,106,.25);
+}
+.stageHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px 8px}
+.songTitle{font-family:"Shippori Mincho B1",serif;font-size:18px;color:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.posLabel{color:var(--brass);font-size:12px;white-space:nowrap}
+canvas#strip{width:100%;height:300px;display:block;border-radius:8px;background:#3a1a0f}
+@media (max-width:560px){ canvas#strip{height:260px} }
+.controls{
+  margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row + .row{margin-top:12px}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.seg button.on{background:var(--brass);color:#241a08}
+label.lab{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.lab{white-space:nowrap;flex:0 0 auto}
+select, input[type="text"], textarea{
+  background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  padding:9px 10px;font-size:14px;font-family:inherit;
+}
+select{max-width:100%}
+input[type="range"]{accent-color:var(--brass);width:150px}
+.bpmVal{font-variant-numeric:tabular-nums;color:var(--brass);font-weight:700;min-width:64px}
+.crankZone{display:flex;align-items:center;gap:16px;justify-content:center;padding:6px 0 2px}
+#crankBtn{
+  width:118px;height:118px;border-radius:50%;border:2px solid var(--brass2);
+  background:radial-gradient(circle at 35% 30%, #3a4a75, #1c2740 70%);
+  color:var(--paper);cursor:pointer;position:relative;flex:0 0 auto;
+  box-shadow:0 8px 20px rgba(0,0,0,.5), inset 0 2px 6px rgba(255,255,255,.15);
+  touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit;
+}
+#crankBtn:active{transform:scale(.985)}
+#crankBtn .disc{position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(217,179,106,.5)}
+#crankBtn .knob{
+  position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;
+  background:var(--brass);box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+#crankBtn .cap{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  text-align:center;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--paper);
+  text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none;
+}
+.crankHint{color:var(--muted);font-size:12.5px;line-height:1.7;max-width:300px}
+.btn{
+  appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.btn:hover{border-color:var(--brass)}
+.btn.primary{background:var(--brass);border-color:var(--brass2);color:#241a08}
+.btn.danger{color:var(--danger)}
+.libList{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.libItem{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;
+}
+.libItem:hover{background:var(--bg2)}
+.libItem.on{background:var(--bg2);outline:1px solid var(--brass2)}
+.libItem .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.libItem .meta{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.libItem .mini{padding:4px 9px;font-size:12px}
+dialog{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;
+  width:min(680px,94vw);max-height:88vh;overflow:auto;padding:18px;
+}
+dialog::backdrop{background:rgba(4,8,16,.7)}
+dialog h2{font-family:"Shippori Mincho B1",serif;font-size:18px;margin:0 0 10px;color:var(--paper)}
+dialog textarea{width:100%;min-height:150px;font-size:12.5px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{
+  border:1px solid var(--line);background:var(--bg2);color:var(--muted);border-radius:999px;
+  padding:5px 11px;font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:700;
+}
+.chip.on{background:var(--brass);color:#241a08;border-color:var(--brass2)}
+.msg{font-size:13px;min-height:1.4em;margin-top:8px}
+.msg.err{color:var(--danger)} .msg.ok{color:#9fd8a8}
+details.help{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+details.help summary{cursor:pointer;font-weight:700;color:var(--paper);font-size:14px}
+details.help div{color:var(--muted);font-size:13px;line-height:1.9;margin-top:8px}
+details.help b{color:var(--ink)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:16px;letter-spacing:.05em}
+.stage{position:relative;background:linear-gradient(180deg,#3a2a19,#241a10 55%,#1c130b);border-color:#5a452a}
+#segTimbre{flex-wrap:wrap;border-radius:16px}
+#crankSlot{display:none}
+body.vertical #crankSlot{display:block;position:absolute;right:12px;bottom:12px;z-index:3}
+body.vertical #crankBtn{width:92px;height:92px}
+body.vertical .crankHint{display:none}
+[hidden]{display:none!important}
+header .back{display:inline-block;margin-bottom:8px;font-size:13px;color:var(--muted)}
+header .back:hover{color:var(--brass)}
+.tkIn{width:100%;margin:4px 0 8px;font-size:16px}
+textarea.tkIn{min-height:0;resize:vertical}
+.note{font-size:12.5px;line-height:1.8;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}
+.note b{color:var(--paper)}
+.appendOpt{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);margin:8px 0}
+.appendOpt input{width:18px;height:18px;accent-color:var(--brass)}
+.fld{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.fld.grow{flex:1 1 240px}
+.fld.grow input[type="range"]{flex:1;min-width:90px;width:auto}
+.fld .seg{flex-wrap:wrap}
+.row + .row{margin-top:12px}
+#crankBtn{--orbit:44px}
+#crankBtn .knob{transform:translateY(calc(-1 * var(--orbit)))}
+#crankBtn .cap{font-size:14px}
+body.vertical #crankBtn{--orbit:34px}
+body.vertical #crankSlot{position:static;display:flex;justify-content:center;margin-top:10px}
+body.vertical .crankZone{display:none}
+@media (max-width:560px){
+  .libItem{flex-wrap:wrap;row-gap:2px}
+  .libItem .t{flex:1 1 100%}
+  .libItem .meta{margin-left:auto}
+  #segTimbre button{padding:8px 11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← 潮だまり工房へ戻る</a>
+    <h1>からくり音楽堂</h1>
+    <div class="sub">シリンダーオルゴール／紙テープ ― AIが作った曲を、動くからくりで奏でる小さな楽器</div>
+  </header>
+
+  <section class="stage">
+    <div class="stageHead">
+      <div class="songTitle" id="songTitle">―</div>
+      <div class="posLabel" id="posLabel">0 小節</div>
+    </div>
+    <canvas id="strip"></canvas>
+    <div id="crankSlot"></div>
+  </section>
+
+  <section class="controls">
+    <div class="crankZone" id="crankZone">
+      <button id="crankBtn" aria-label="ハンドルボタン">
+        <span class="disc"></span><span class="knob" id="crankKnob"></span>
+        <span class="cap" id="crankCap">長押し</span>
+      </button>
+      <div class="crankHint" id="crankHint">
+        手回し：ハンドルを長押しすると曲が進み、離すとゆっくり止まります（スペースキーでもOK）。<br>
+        自動：ハンドルを押すたびに再生／停止します。
+      </div>
+    </div>
+    <div class="row">
+      <div class="fld"><span class="lab">楽器</span>
+      <span class="seg" id="segTimbre">
+        <button data-v="metal" class="on">高級オルゴール</button><button data-v="box">オルゴール（やわらか）</button><button data-v="nito">オルガニート</button><button data-v="organ">オルガン</button><button data-v="piko">ピコピコ</button><button data-v="celesta">チェレスタ</button><button data-v="harp">ハープ</button>
+      </span></div>
+    </div>
+    <div class="row">
+      <div class="fld"><span class="lab">演奏</span>
+      <span class="seg" id="segMode">
+        <button data-v="crank" class="on">手回し</button><button data-v="auto">自動</button>
+      </span></div>
+      <div class="fld"><span class="lab">見た目</span>
+      <span class="seg" id="segLook">
+        <button data-v="cyl">シリンダー</button><button data-v="paper">紙テープ</button>
+      </span></div>
+      <div class="fld" hidden><span class="lab">向き</span>
+      <span class="seg" id="segOrient">
+        <button data-v="auto" class="on">自動</button><button data-v="h">横</button><button data-v="v">縦</button>
+      </span></div>
+    </div>
+    <div class="row">
+      <div class="fld grow"><span class="lab">速さ</span>
+      <input type="range" id="bpmRange" min="40" max="160" step="1" value="92">
+      <span class="bpmVal" id="bpmVal">♪=92</span></div>
+      <div class="fld grow"><span class="lab">音量</span>
+      <input type="range" id="volRange" min="0" max="100" step="1" value="100">
+      <span class="bpmVal" id="volVal">100%</span></div>
+    </div>
+    <div class="row">
+      <select id="songSel" hidden></select>
+      <button class="btn" id="importBtn">＋ 曲を追加</button>
+      <button class="btn" id="exportBtn">書き出し</button>
+      <button class="btn" id="ticketBtn">🎫 注文票</button>
+    </div>
+    <div class="libList" id="libList"></div>
+  </section>
+
+  <details class="help">
+    <summary>使い方と、AIへの作曲の頼み方</summary>
+    <div>
+      <b>演奏：</b>「手回し」はボタンを押し続ける間だけ曲が進みます。「自動」はボタンで演奏／停止。楽器は6つ（オルゴール／オルガニート／オルガン／ピコピコ／チェレスタ／ハープ）から選べます。筒の上の丸いピンが音の始まり、ピンから上に伸びる薄い線が音の伸びを表します。同じ音が前の音の余韻と重なる時は、実物のオルゴールと同じく弾き直さずに響かせます（ピンが少し薄く表示されます）。<br>
+      <b>見た目：</b>「シリンダー」は真鍮の筒からピンが降りてきて、下の櫛の歯先をはじく形。「紙テープ」は穴の開いた紙が流れてきて、ローラーを通るときに鳴る形です。どちらも左が低い音、右が高い音です。<br>
+      <b>音源の保存：</b>曲リストの「音源」ボタンで、その曲をWAVファイルとして保存できます（速さは曲に記録された速さ、音色は今選んでいる楽器です）。他のプレイヤーや動画のBGMにも使えます。<br>
+      <b>曲の追加：</b>「＋ 曲を追加」から、AIが出した曲データ（JSON）を貼り付けて読み込めます。ダウンロードでの読み込みもできます。<br>
+      <b>注文票：</b>「オリジナル曲」は場面を自由に書いて作曲をお願いできます。「名曲アレンジ」は著作権の切れたクラシックなどをオルゴール編曲してもらえます。「続きを作る」は今の曲の続きを頼めて、返ってきた曲は「＋ 曲を追加」で後ろにつなげられます。できた文章をクロードやチャッピーに渡すと、この楽器で演奏できる曲データが返ってきます。<br>
+      <b>曲データの約束：</b>音の高さは72音（MIDIの24〜95）、細かさは16分音符の格子です。曲はこのブラウザの中に保存されます（他の端末には移らないので、大事な曲は「書き出し」で控えを取ってください）。
+    </div>
+  </details>
+
+  <footer>からくり音楽堂 ― 潮だまり工房</footer>
+</div>
+
+<dialog id="importDlg">
+  <h2>曲を追加する</h2>
+  <div style="color:var(--muted);font-size:13px;line-height:1.8">AIが出した曲データ（JSON）を下に貼り付けて「読み込む」を押してください。ファイルから読み込むこともできます。</div>
+  <label class="appendOpt"><input type="checkbox" id="importAppend"> 今選んでいる曲の次のパートとしてつなげる（つなげた曲は新しく保存されます）</label>
+  <textarea id="importText" placeholder='{"title":"曲の名前","bpm":92,"notes":[{"p":72,"t":0,"l":4}]}'></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" id="importDo">読み込む</button>
+    <label class="btn" for="importFile">ファイルから</label>
+    <input type="file" id="importFile" accept=".json,.txt" style="display:none">
+    <button class="btn" data-close>閉じる</button>
+  </div>
+  <div class="msg" id="importMsg"></div>
+</dialog>
+
+<dialog id="exportDlg">
+  <h2>曲を書き出す</h2>
+  <div style="color:var(--muted);font-size:13px;line-height:1.8">今選んでいる曲のデータです。コピーして控えにしたり、AIに渡して直してもらったりできます。</div>
+  <textarea id="exportText" readonly></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" id="exportCopy">コピーを試す</button>
+    <button class="btn" id="exportDl">ダウンロード</button>
+    <button class="btn" data-close>閉じる</button>
+  </div>
+  <div class="msg" id="exportMsg"></div>
+</dialog>
+
+<dialog id="ticketDlg">
+  <h2>🎫 作曲の注文票</h2>
+  <span class="seg" id="segTicket" style="margin-bottom:10px">
+    <button data-v="orig" class="on">オリジナル曲</button><button data-v="arr">名曲アレンジ</button><button data-v="cont">続きを作る</button>
+  </span>
+
+  <div id="tkOrig">
+    <div class="lab" style="margin-top:8px">場面・イメージ（自由に書いてOK）</div>
+    <textarea id="tkScene" class="tkIn" rows="2" placeholder="人魚が月夜の入り江で、ひとりで歌っているような曲"></textarea>
+    <div class="lab">思いつかない時のヒント（押すと上に入ります）</div>
+    <div class="chips hint">
+      <button class="chip">満天の星空</button><button class="chip">夜明けの海</button><button class="chip">森の奥の泉</button><button class="chip">雨上がりの街</button><button class="chip">雪の降る朝</button><button class="chip">夕暮れの帰り道</button><button class="chip">古い図書館</button><button class="chip">作業中に流すのんびりBGM</button>
+    </div>
+    <div class="lab">調（曲の明るさ）</div>
+    <div class="chips" data-group="key">
+      <button class="chip on">おまかせ</button><button class="chip">明るい長調</button><button class="chip">しっとり短調</button><button class="chip">和風</button><button class="chip">ちょっと不思議</button>
+    </div>
+    <div class="lab">曲の型</div>
+    <div class="chips" data-group="style">
+      <button class="chip on">おまかせ</button><button class="chip">子守唄</button><button class="chip">ワルツ</button><button class="chip">マーチ</button><button class="chip">ゲームの村の曲っぽく</button><button class="chip">オルゴールの定番っぽく</button>
+    </div>
+    <div class="lab">気分</div>
+    <div class="chips" data-group="mood">
+      <button class="chip on">穏やか</button><button class="chip">明るい</button><button class="chip">切ない</button><button class="chip">夢うつつ</button><button class="chip">わくわく</button>
+    </div>
+    <div class="lab">速さ</div>
+    <div class="chips" data-group="tempo">
+      <button class="chip on">ゆっくり</button><button class="chip">ふつう</button><button class="chip">少し速め</button>
+    </div>
+    <div class="lab">長さ</div>
+    <div class="chips" data-group="length">
+      <button class="chip on">短め（16小節・30秒ほど）</button><button class="chip">ふつう（32小節・1分ほど）</button>
+    </div>
+    <div class="lab">拍子</div>
+    <div class="chips" data-group="meter">
+      <button class="chip on">4拍子</button><button class="chip">3拍子</button><button class="chip">6/8の揺れる拍子</button>
+    </div>
+    <div class="lab">伴奏の形</div>
+    <div class="chips" data-group="accomp">
+      <button class="chip on">おまかせ</button><button class="chip">アルペジオ</button><button class="chip">三連符（月光みたいに）</button><button class="chip">和音でゆったり</button>
+    </div>
+    <div class="lab">音の密度</div>
+    <div class="chips" data-group="density">
+      <button class="chip">すっきり</button><button class="chip on">ふつう</button><button class="chip">にぎやか</button>
+    </div>
+    <div class="lab">構成</div>
+    <div class="chips" data-group="form">
+      <button class="chip on">おまかせ</button><button class="chip">静かに始まって盛り上がる</button><button class="chip">テーマを繰り返す</button>
+    </div>
+    <div class="lab">終わり方</div>
+    <div class="chips" data-group="ending">
+      <button class="chip on">きれいに閉じる</button><button class="chip">余韻で消えていく</button>
+    </div>
+  </div>
+
+  <div id="tkArr" hidden>
+    <div class="note">作曲者が亡くなってから70年以上たった曲（クラシックや古い童謡など）だけ頼めます。AIがうろ覚えの曲だと、メロディが本物と違うこともあります。</div>
+    <div class="row" style="margin-top:8px">
+      <label class="fld grow"><span class="lab">曲名</span><input type="text" id="tkTitle" class="tkIn" placeholder="ジムノペディ 第1番"></label>
+      <label class="fld grow"><span class="lab">作曲者</span><input type="text" id="tkComposer" class="tkIn" placeholder="サティ"></label>
+    </div>
+    <div class="lab" style="margin-top:8px">定番から選ぶ（押すと上に入ります）</div>
+    <div class="chips preset">
+      <button class="chip" data-t="ジムノペディ 第1番" data-c="サティ">ジムノペディ</button>
+      <button class="chip" data-t="月の光（ベルガマスク組曲より）" data-c="ドビュッシー">月の光</button>
+      <button class="chip" data-t="エリーゼのために" data-c="ベートーヴェン">エリーゼのために</button>
+      <button class="chip" data-t="カノン" data-c="パッヘルベル">カノン</button>
+      <button class="chip" data-t="主よ、人の望みの喜びよ" data-c="バッハ">主よ人の望みの喜びよ</button>
+      <button class="chip" data-t="トロイメライ" data-c="シューマン">トロイメライ</button>
+      <button class="chip" data-t="ノクターン 第2番 変ホ長調" data-c="ショパン">ノクターン第2番</button>
+      <button class="chip" data-t="白鳥（動物の謝肉祭より）" data-c="サン＝サーンス">白鳥</button>
+      <button class="chip" data-t="愛の挨拶" data-c="エルガー">愛の挨拶</button>
+      <button class="chip" data-t="きらきら星" data-c="フランス民謡">きらきら星</button>
+    </div>
+    <div class="lab">使う部分</div>
+    <div class="chips" data-group="part">
+      <button class="chip on">いちばん有名なところ</button><button class="chip">曲の冒頭から</button><button class="chip">おまかせ</button>
+    </div>
+    <div class="lab">アレンジ</div>
+    <div class="chips" data-group="arrStyle">
+      <button class="chip on">オルゴールらしく飾りを足す</button><button class="chip">原曲に忠実に</button><button class="chip">ゆったり静かに</button>
+    </div>
+    <div class="lab">長さ</div>
+    <div class="chips" data-group="arrLen">
+      <button class="chip on">短め（16小節ほど）</button><button class="chip">ふつう（32小節ほど）</button>
+    </div>
+  </div>
+
+  <div id="tkCont" hidden>
+    <div class="note">今選んでいる曲：<b id="tkContTitle">―</b><br>この曲の最後の2小節をAIに見せて、続きを作ってもらいます。返ってきた曲は「＋ 曲を追加」で<b>「次のパートとしてつなげる」</b>にチェックを入れて読み込んでね。パートが切り替わると、シリンダーの上の目盛りの針（1・2・3…）が動くよ（5パートまで）。</div>
+    <div class="lab" style="margin-top:8px">続きの長さ</div>
+    <div class="chips" data-group="contLen">
+      <button class="chip on">8小節</button><button class="chip">16小節</button>
+    </div>
+    <div class="lab">どう続ける？</div>
+    <div class="chips" data-group="contDir">
+      <button class="chip on">同じ雰囲気で続ける</button><button class="chip">少し盛り上げる</button><button class="chip">ここで静かに終わらせる</button>
+    </div>
+  </div>
+
+  <div class="lab" style="margin-top:10px">AIに渡す文章</div>
+  <textarea id="ticketText" readonly></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" id="ticketCopy">コピーを試す</button>
+    <button class="btn" data-close>閉じる</button>
+  </div>
+  <div class="msg" id="ticketMsg"></div>
+</dialog>
+<script>
+"use strict";
+/* ============ 基本データ ============ */
+const PRESETS = [{"format": "paper-music-song", "version": 1, "title": "きらきら星", "bpm": 92, "notes": [{"p": 48, "t": 0, "l": 6, "v": 0.5}, {"p": 72, "t": 0, "l": 4, "v": 1.0}, {"p": 60, "t": 2, "l": 2, "v": 0.36}, {"p": 64, "t": 4, "l": 2, "v": 0.36}, {"p": 72, "t": 4, "l": 4, "v": 1.0}, {"p": 67, "t": 6, "l": 2, "v": 0.36}, {"p": 48, "t": 8, "l": 6, "v": 0.5}, {"p": 79, "t": 8, "l": 4, "v": 1.0}, {"p": 60, "t": 10, "l": 2, "v": 0.36}, {"p": 64, "t": 12, "l": 2, "v": 0.36}, {"p": 79, "t": 12, "l": 4, "v": 1.0}, {"p": 67, "t": 14, "l": 2, "v": 0.36}, {"p": 53, "t": 16, "l": 6, "v": 0.5}, {"p": 81, "t": 16, "l": 4, "v": 1.0}, {"p": 65, "t": 18, "l": 2, "v": 0.36}, {"p": 69, "t": 20, "l": 2, "v": 0.36}, {"p": 81, "t": 20, "l": 4, "v": 1.0}, {"p": 72, "t": 22, "l": 2, "v": 0.36}, {"p": 48, "t": 24, "l": 6, "v": 0.5}, {"p": 79, "t": 24, "l": 8, "v": 1.0}, {"p": 60, "t": 26, "l": 2, "v": 0.36}, {"p": 64, "t": 28, "l": 2, "v": 0.36}, {"p": 67, "t": 30, "l": 2, "v": 0.36}, {"p": 53, "t": 32, "l": 6, "v": 0.5}, {"p": 77, "t": 32, "l": 4, "v": 1.0}, {"p": 65, "t": 34, "l": 2, "v": 0.36}, {"p": 69, "t": 36, "l": 2, "v": 0.36}, {"p": 77, "t": 36, "l": 4, "v": 1.0}, {"p": 72, "t": 38, "l": 2, "v": 0.36}, {"p": 53, "t": 40, "l": 6, "v": 0.5}, {"p": 76, "t": 40, "l": 4, "v": 1.0}, {"p": 65, "t": 42, "l": 2, "v": 0.36}, {"p": 69, "t": 44, "l": 2, "v": 0.36}, {"p": 76, "t": 44, "l": 4, "v": 1.0}, {"p": 72, "t": 46, "l": 2, "v": 0.36}, {"p": 55, "t": 48, "l": 6, "v": 0.5}, {"p": 74, "t": 48, "l": 4, "v": 1.0}, {"p": 67, "t": 50, "l": 2, "v": 0.36}, {"p": 71, "t": 52, "l": 2, "v": 0.36}, {"p": 74, "t": 52, "l": 4, "v": 1.0}, {"p": 74, "t": 54, "l": 2, "v": 0.36}, {"p": 48, "t": 56, "l": 6, "v": 0.5}, {"p": 72, "t": 56, "l": 8, "v": 1.0}, {"p": 60, "t": 58, "l": 2, "v": 0.36}, {"p": 64, "t": 60, "l": 2, "v": 0.36}, {"p": 67, "t": 62, "l": 2, "v": 0.36}, {"p": 48, "t": 64, "l": 6, "v": 0.5}, {"p": 79, "t": 64, "l": 4, "v": 1.0}, {"p": 60, "t": 66, "l": 2, "v": 0.36}, {"p": 64, "t": 68, "l": 2, "v": 0.36}, {"p": 79, "t": 68, "l": 4, "v": 1.0}, {"p": 67, "t": 70, "l": 2, "v": 0.36}, {"p": 53, "t": 72, "l": 6, "v": 0.5}, {"p": 77, "t": 72, "l": 4, "v": 1.0}, {"p": 65, "t": 74, "l": 2, "v": 0.36}, {"p": 69, "t": 76, "l": 2, "v": 0.36}, {"p": 77, "t": 76, "l": 4, "v": 1.0}, {"p": 72, "t": 78, "l": 2, "v": 0.36}, {"p": 48, "t": 80, "l": 6, "v": 0.5}, {"p": 76, "t": 80, "l": 4, "v": 1.0}, {"p": 60, "t": 82, "l": 2, "v": 0.36}, {"p": 64, "t": 84, "l": 2, "v": 0.36}, {"p": 76, "t": 84, "l": 4, "v": 1.0}, {"p": 67, "t": 86, "l": 2, "v": 0.36}, {"p": 55, "t": 88, "l": 6, "v": 0.5}, {"p": 74, "t": 88, "l": 8, "v": 1.0}, {"p": 67, "t": 90, "l": 2, "v": 0.36}, {"p": 71, "t": 92, "l": 2, "v": 0.36}, {"p": 74, "t": 94, "l": 2, "v": 0.36}, {"p": 48, "t": 96, "l": 6, "v": 0.5}, {"p": 79, "t": 96, "l": 4, "v": 1.0}, {"p": 60, "t": 98, "l": 2, "v": 0.36}, {"p": 64, "t": 100, "l": 2, "v": 0.36}, {"p": 79, "t": 100, "l": 4, "v": 1.0}, {"p": 67, "t": 102, "l": 2, "v": 0.36}, {"p": 53, "t": 104, "l": 6, "v": 0.5}, {"p": 77, "t": 104, "l": 4, "v": 1.0}, {"p": 65, "t": 106, "l": 2, "v": 0.36}, {"p": 69, "t": 108, "l": 2, "v": 0.36}, {"p": 77, "t": 108, "l": 4, "v": 1.0}, {"p": 72, "t": 110, "l": 2, "v": 0.36}, {"p": 55, "t": 112, "l": 6, "v": 0.5}, {"p": 76, "t": 112, "l": 4, "v": 1.0}, {"p": 67, "t": 114, "l": 2, "v": 0.36}, {"p": 71, "t": 116, "l": 2, "v": 0.36}, {"p": 76, "t": 116, "l": 4, "v": 1.0}, {"p": 74, "t": 118, "l": 2, "v": 0.36}, {"p": 48, "t": 120, "l": 6, "v": 0.5}, {"p": 74, "t": 120, "l": 8, "v": 1.0}, {"p": 60, "t": 122, "l": 2, "v": 0.36}, {"p": 64, "t": 124, "l": 2, "v": 0.36}, {"p": 67, "t": 126, "l": 2, "v": 0.36}, {"p": 48, "t": 128, "l": 6, "v": 0.5}, {"p": 72, "t": 128, "l": 4, "v": 1.0}, {"p": 60, "t": 130, "l": 2, "v": 0.36}, {"p": 84, "t": 130, "l": 2, "v": 0.45}, {"p": 64, "t": 132, "l": 2, "v": 0.36}, {"p": 72, "t": 132, "l": 4, "v": 1.0}, {"p": 67, "t": 134, "l": 2, "v": 0.36}, {"p": 84, "t": 134, "l": 2, "v": 0.45}, {"p": 48, "t": 136, "l": 6, "v": 0.5}, {"p": 79, "t": 136, "l": 4, "v": 1.0}, {"p": 60, "t": 138, "l": 2, "v": 0.36}, {"p": 91, "t": 138, "l": 2, "v": 0.45}, {"p": 64, "t": 140, "l": 2, "v": 0.36}, {"p": 79, "t": 140, "l": 4, "v": 1.0}, {"p": 67, "t": 142, "l": 2, "v": 0.36}, {"p": 91, "t": 142, "l": 2, "v": 0.45}, {"p": 53, "t": 144, "l": 6, "v": 0.5}, {"p": 81, "t": 144, "l": 4, "v": 1.0}, {"p": 65, "t": 146, "l": 2, "v": 0.36}, {"p": 93, "t": 146, "l": 2, "v": 0.45}, {"p": 69, "t": 148, "l": 2, "v": 0.36}, {"p": 81, "t": 148, "l": 4, "v": 1.0}, {"p": 72, "t": 150, "l": 2, "v": 0.36}, {"p": 93, "t": 150, "l": 2, "v": 0.45}, {"p": 48, "t": 152, "l": 6, "v": 0.5}, {"p": 79, "t": 152, "l": 8, "v": 1.0}, {"p": 60, "t": 154, "l": 2, "v": 0.36}, {"p": 91, "t": 154, "l": 2, "v": 0.45}, {"p": 64, "t": 156, "l": 2, "v": 0.36}, {"p": 67, "t": 158, "l": 2, "v": 0.36}, {"p": 53, "t": 160, "l": 6, "v": 0.5}, {"p": 77, "t": 160, "l": 4, "v": 1.0}, {"p": 65, "t": 162, "l": 2, "v": 0.36}, {"p": 89, "t": 162, "l": 2, "v": 0.45}, {"p": 69, "t": 164, "l": 2, "v": 0.36}, {"p": 77, "t": 164, "l": 4, "v": 1.0}, {"p": 72, "t": 166, "l": 2, "v": 0.36}, {"p": 89, "t": 166, "l": 2, "v": 0.45}, {"p": 53, "t": 168, "l": 6, "v": 0.5}, {"p": 76, "t": 168, "l": 4, "v": 1.0}, {"p": 65, "t": 170, "l": 2, "v": 0.36}, {"p": 88, "t": 170, "l": 2, "v": 0.45}, {"p": 69, "t": 172, "l": 2, "v": 0.36}, {"p": 76, "t": 172, "l": 4, "v": 1.0}, {"p": 72, "t": 174, "l": 2, "v": 0.36}, {"p": 88, "t": 174, "l": 2, "v": 0.45}, {"p": 55, "t": 176, "l": 6, "v": 0.5}, {"p": 74, "t": 176, "l": 4, "v": 1.0}, {"p": 67, "t": 178, "l": 2, "v": 0.36}, {"p": 86, "t": 178, "l": 2, "v": 0.45}, {"p": 71, "t": 180, "l": 2, "v": 0.36}, {"p": 74, "t": 180, "l": 4, "v": 1.0}, {"p": 74, "t": 182, "l": 2, "v": 0.36}, {"p": 86, "t": 182, "l": 2, "v": 0.45}, {"p": 48, "t": 184, "l": 6, "v": 0.5}, {"p": 72, "t": 184, "l": 8, "v": 1.0}, {"p": 60, "t": 186, "l": 2, "v": 0.36}, {"p": 84, "t": 186, "l": 2, "v": 0.45}, {"p": 64, "t": 188, "l": 2, "v": 0.36}, {"p": 67, "t": 190, "l": 2, "v": 0.36}]}, {"format": "paper-music-song", "version": 1, "title": "歓喜の歌", "bpm": 100, "notes": [{"p": 48, "t": 0, "l": 6, "v": 0.5}, {"p": 76, "t": 0, "l": 4, "v": 1.0}, {"p": 60, "t": 2, "l": 2, "v": 0.36}, {"p": 64, "t": 4, "l": 2, "v": 0.36}, {"p": 76, "t": 4, "l": 4, "v": 1.0}, {"p": 67, "t": 6, "l": 2, "v": 0.36}, {"p": 48, "t": 8, "l": 6, "v": 0.5}, {"p": 77, "t": 8, "l": 4, "v": 1.0}, {"p": 60, "t": 10, "l": 2, "v": 0.36}, {"p": 64, "t": 12, "l": 2, "v": 0.36}, {"p": 79, "t": 12, "l": 4, "v": 1.0}, {"p": 67, "t": 14, "l": 2, "v": 0.36}, {"p": 48, "t": 16, "l": 6, "v": 0.5}, {"p": 79, "t": 16, "l": 4, "v": 1.0}, {"p": 60, "t": 18, "l": 2, "v": 0.36}, {"p": 64, "t": 20, "l": 2, "v": 0.36}, {"p": 77, "t": 20, "l": 4, "v": 1.0}, {"p": 67, "t": 22, "l": 2, "v": 0.36}, {"p": 48, "t": 24, "l": 6, "v": 0.5}, {"p": 76, "t": 24, "l": 4, "v": 1.0}, {"p": 60, "t": 26, "l": 2, "v": 0.36}, {"p": 64, "t": 28, "l": 2, "v": 0.36}, {"p": 74, "t": 28, "l": 4, "v": 1.0}, {"p": 67, "t": 30, "l": 2, "v": 0.36}, {"p": 48, "t": 32, "l": 6, "v": 0.5}, {"p": 72, "t": 32, "l": 4, "v": 1.0}, {"p": 60, "t": 34, "l": 2, "v": 0.36}, {"p": 64, "t": 36, "l": 2, "v": 0.36}, {"p": 72, "t": 36, "l": 4, "v": 1.0}, {"p": 67, "t": 38, "l": 2, "v": 0.36}, {"p": 48, "t": 40, "l": 6, "v": 0.5}, {"p": 74, "t": 40, "l": 4, "v": 1.0}, {"p": 60, "t": 42, "l": 2, "v": 0.36}, {"p": 64, "t": 44, "l": 2, "v": 0.36}, {"p": 76, "t": 44, "l": 4, "v": 1.0}, {"p": 67, "t": 46, "l": 2, "v": 0.36}, {"p": 48, "t": 48, "l": 6, "v": 0.5}, {"p": 76, "t": 48, "l": 6, "v": 1.0}, {"p": 60, "t": 50, "l": 2, "v": 0.36}, {"p": 64, "t": 52, "l": 2, "v": 0.36}, {"p": 67, "t": 54, "l": 2, "v": 0.36}, {"p": 74, "t": 54, "l": 2, "v": 1.0}, {"p": 48, "t": 56, "l": 6, "v": 0.5}, {"p": 74, "t": 56, "l": 8, "v": 1.0}, {"p": 60, "t": 58, "l": 2, "v": 0.36}, {"p": 64, "t": 60, "l": 2, "v": 0.36}, {"p": 67, "t": 62, "l": 2, "v": 0.36}, {"p": 48, "t": 64, "l": 6, "v": 0.5}, {"p": 76, "t": 64, "l": 4, "v": 1.0}, {"p": 60, "t": 66, "l": 2, "v": 0.36}, {"p": 64, "t": 68, "l": 2, "v": 0.36}, {"p": 76, "t": 68, "l": 4, "v": 1.0}, {"p": 67, "t": 70, "l": 2, "v": 0.36}, {"p": 48, "t": 72, "l": 6, "v": 0.5}, {"p": 77, "t": 72, "l": 4, "v": 1.0}, {"p": 60, "t": 74, "l": 2, "v": 0.36}, {"p": 64, "t": 76, "l": 2, "v": 0.36}, {"p": 79, "t": 76, "l": 4, "v": 1.0}, {"p": 67, "t": 78, "l": 2, "v": 0.36}, {"p": 48, "t": 80, "l": 6, "v": 0.5}, {"p": 79, "t": 80, "l": 4, "v": 1.0}, {"p": 60, "t": 82, "l": 2, "v": 0.36}, {"p": 64, "t": 84, "l": 2, "v": 0.36}, {"p": 77, "t": 84, "l": 4, "v": 1.0}, {"p": 67, "t": 86, "l": 2, "v": 0.36}, {"p": 48, "t": 88, "l": 6, "v": 0.5}, {"p": 76, "t": 88, "l": 4, "v": 1.0}, {"p": 60, "t": 90, "l": 2, "v": 0.36}, {"p": 64, "t": 92, "l": 2, "v": 0.36}, {"p": 74, "t": 92, "l": 4, "v": 1.0}, {"p": 67, "t": 94, "l": 2, "v": 0.36}, {"p": 48, "t": 96, "l": 6, "v": 0.5}, {"p": 72, "t": 96, "l": 4, "v": 1.0}, {"p": 60, "t": 98, "l": 2, "v": 0.36}, {"p": 64, "t": 100, "l": 2, "v": 0.36}, {"p": 72, "t": 100, "l": 4, "v": 1.0}, {"p": 67, "t": 102, "l": 2, "v": 0.36}, {"p": 48, "t": 104, "l": 6, "v": 0.5}, {"p": 74, "t": 104, "l": 4, "v": 1.0}, {"p": 60, "t": 106, "l": 2, "v": 0.36}, {"p": 64, "t": 108, "l": 2, "v": 0.36}, {"p": 76, "t": 108, "l": 4, "v": 1.0}, {"p": 67, "t": 110, "l": 2, "v": 0.36}, {"p": 48, "t": 112, "l": 6, "v": 0.5}, {"p": 74, "t": 112, "l": 6, "v": 1.0}, {"p": 60, "t": 114, "l": 2, "v": 0.36}, {"p": 64, "t": 116, "l": 2, "v": 0.36}, {"p": 67, "t": 118, "l": 2, "v": 0.36}, {"p": 72, "t": 118, "l": 2, "v": 1.0}, {"p": 48, "t": 120, "l": 6, "v": 0.5}, {"p": 72, "t": 120, "l": 8, "v": 1.0}, {"p": 60, "t": 122, "l": 2, "v": 0.36}, {"p": 64, "t": 124, "l": 2, "v": 0.36}, {"p": 67, "t": 126, "l": 2, "v": 0.36}, {"p": 48, "t": 128, "l": 6, "v": 0.5}, {"p": 76, "t": 128, "l": 4, "v": 1.0}, {"p": 60, "t": 130, "l": 2, "v": 0.36}, {"p": 88, "t": 130, "l": 2, "v": 0.45}, {"p": 64, "t": 132, "l": 2, "v": 0.36}, {"p": 76, "t": 132, "l": 4, "v": 1.0}, {"p": 67, "t": 134, "l": 2, "v": 0.36}, {"p": 88, "t": 134, "l": 2, "v": 0.45}, {"p": 48, "t": 136, "l": 6, "v": 0.5}, {"p": 77, "t": 136, "l": 4, "v": 1.0}, {"p": 60, "t": 138, "l": 2, "v": 0.36}, {"p": 89, "t": 138, "l": 2, "v": 0.45}, {"p": 64, "t": 140, "l": 2, "v": 0.36}, {"p": 79, "t": 140, "l": 4, "v": 1.0}, {"p": 67, "t": 142, "l": 2, "v": 0.36}, {"p": 91, "t": 142, "l": 2, "v": 0.45}, {"p": 48, "t": 144, "l": 6, "v": 0.5}, {"p": 79, "t": 144, "l": 4, "v": 1.0}, {"p": 60, "t": 146, "l": 2, "v": 0.36}, {"p": 91, "t": 146, "l": 2, "v": 0.45}, {"p": 64, "t": 148, "l": 2, "v": 0.36}, {"p": 77, "t": 148, "l": 4, "v": 1.0}, {"p": 67, "t": 150, "l": 2, "v": 0.36}, {"p": 89, "t": 150, "l": 2, "v": 0.45}, {"p": 48, "t": 152, "l": 6, "v": 0.5}, {"p": 76, "t": 152, "l": 4, "v": 1.0}, {"p": 60, "t": 154, "l": 2, "v": 0.36}, {"p": 88, "t": 154, "l": 2, "v": 0.45}, {"p": 64, "t": 156, "l": 2, "v": 0.36}, {"p": 74, "t": 156, "l": 4, "v": 1.0}, {"p": 67, "t": 158, "l": 2, "v": 0.36}, {"p": 86, "t": 158, "l": 2, "v": 0.45}, {"p": 48, "t": 160, "l": 6, "v": 0.5}, {"p": 72, "t": 160, "l": 4, "v": 1.0}, {"p": 60, "t": 162, "l": 2, "v": 0.36}, {"p": 84, "t": 162, "l": 2, "v": 0.45}, {"p": 64, "t": 164, "l": 2, "v": 0.36}, {"p": 72, "t": 164, "l": 4, "v": 1.0}, {"p": 67, "t": 166, "l": 2, "v": 0.36}, {"p": 84, "t": 166, "l": 2, "v": 0.45}, {"p": 48, "t": 168, "l": 6, "v": 0.5}, {"p": 74, "t": 168, "l": 4, "v": 1.0}, {"p": 60, "t": 170, "l": 2, "v": 0.36}, {"p": 86, "t": 170, "l": 2, "v": 0.45}, {"p": 64, "t": 172, "l": 2, "v": 0.36}, {"p": 76, "t": 172, "l": 4, "v": 1.0}, {"p": 67, "t": 174, "l": 2, "v": 0.36}, {"p": 88, "t": 174, "l": 2, "v": 0.45}, {"p": 48, "t": 176, "l": 6, "v": 0.5}, {"p": 76, "t": 176, "l": 6, "v": 1.0}, {"p": 60, "t": 178, "l": 2, "v": 0.36}, {"p": 64, "t": 180, "l": 2, "v": 0.36}, {"p": 67, "t": 182, "l": 2, "v": 0.36}, {"p": 74, "t": 182, "l": 2, "v": 1.0}, {"p": 48, "t": 184, "l": 6, "v": 0.5}, {"p": 74, "t": 184, "l": 8, "v": 1.0}, {"p": 60, "t": 186, "l": 2, "v": 0.36}, {"p": 64, "t": 188, "l": 2, "v": 0.36}, {"p": 67, "t": 190, "l": 2, "v": 0.36}, {"p": 48, "t": 192, "l": 6, "v": 0.5}, {"p": 76, "t": 192, "l": 4, "v": 1.0}, {"p": 60, "t": 194, "l": 2, "v": 0.36}, {"p": 88, "t": 194, "l": 2, "v": 0.45}, {"p": 64, "t": 196, "l": 2, "v": 0.36}, {"p": 76, "t": 196, "l": 4, "v": 1.0}, {"p": 67, "t": 198, "l": 2, "v": 0.36}, {"p": 88, "t": 198, "l": 2, "v": 0.45}, {"p": 48, "t": 200, "l": 6, "v": 0.5}, {"p": 77, "t": 200, "l": 4, "v": 1.0}, {"p": 60, "t": 202, "l": 2, "v": 0.36}, {"p": 89, "t": 202, "l": 2, "v": 0.45}, {"p": 64, "t": 204, "l": 2, "v": 0.36}, {"p": 79, "t": 204, "l": 4, "v": 1.0}, {"p": 67, "t": 206, "l": 2, "v": 0.36}, {"p": 91, "t": 206, "l": 2, "v": 0.45}, {"p": 48, "t": 208, "l": 6, "v": 0.5}, {"p": 79, "t": 208, "l": 4, "v": 1.0}, {"p": 60, "t": 210, "l": 2, "v": 0.36}, {"p": 91, "t": 210, "l": 2, "v": 0.45}, {"p": 64, "t": 212, "l": 2, "v": 0.36}, {"p": 77, "t": 212, "l": 4, "v": 1.0}, {"p": 67, "t": 214, "l": 2, "v": 0.36}, {"p": 89, "t": 214, "l": 2, "v": 0.45}, {"p": 48, "t": 216, "l": 6, "v": 0.5}, {"p": 76, "t": 216, "l": 4, "v": 1.0}, {"p": 60, "t": 218, "l": 2, "v": 0.36}, {"p": 88, "t": 218, "l": 2, "v": 0.45}, {"p": 64, "t": 220, "l": 2, "v": 0.36}, {"p": 74, "t": 220, "l": 4, "v": 1.0}, {"p": 67, "t": 222, "l": 2, "v": 0.36}, {"p": 86, "t": 222, "l": 2, "v": 0.45}, {"p": 48, "t": 224, "l": 6, "v": 0.5}, {"p": 72, "t": 224, "l": 4, "v": 1.0}, {"p": 60, "t": 226, "l": 2, "v": 0.36}, {"p": 84, "t": 226, "l": 2, "v": 0.45}, {"p": 64, "t": 228, "l": 2, "v": 0.36}, {"p": 72, "t": 228, "l": 4, "v": 1.0}, {"p": 67, "t": 230, "l": 2, "v": 0.36}, {"p": 84, "t": 230, "l": 2, "v": 0.45}, {"p": 48, "t": 232, "l": 6, "v": 0.5}, {"p": 74, "t": 232, "l": 4, "v": 1.0}, {"p": 60, "t": 234, "l": 2, "v": 0.36}, {"p": 86, "t": 234, "l": 2, "v": 0.45}, {"p": 64, "t": 236, "l": 2, "v": 0.36}, {"p": 76, "t": 236, "l": 4, "v": 1.0}, {"p": 67, "t": 238, "l": 2, "v": 0.36}, {"p": 88, "t": 238, "l": 2, "v": 0.45}, {"p": 48, "t": 240, "l": 6, "v": 0.5}, {"p": 74, "t": 240, "l": 6, "v": 1.0}, {"p": 60, "t": 242, "l": 2, "v": 0.36}, {"p": 64, "t": 244, "l": 2, "v": 0.36}, {"p": 67, "t": 246, "l": 2, "v": 0.36}, {"p": 72, "t": 246, "l": 2, "v": 1.0}, {"p": 48, "t": 248, "l": 6, "v": 0.5}, {"p": 72, "t": 248, "l": 8, "v": 1.0}, {"p": 60, "t": 250, "l": 2, "v": 0.36}, {"p": 64, "t": 252, "l": 2, "v": 0.36}, {"p": 67, "t": 254, "l": 2, "v": 0.36}]}, {"format": "paper-music-song", "version": 1, "title": "ガラスの海（オリジナル）", "bpm": 132, "notes": [{"p": 45, "t": 0, "l": 5, "v": 0.5}, {"p": 81, "t": 0, "l": 4, "v": 1.0}, {"p": 60, "t": 4, "l": 3, "v": 0.38}, {"p": 84, "t": 4, "l": 4, "v": 1.0}, {"p": 64, "t": 8, "l": 3, "v": 0.38}, {"p": 88, "t": 8, "l": 4, "v": 1.0}, {"p": 41, "t": 12, "l": 5, "v": 0.5}, {"p": 77, "t": 12, "l": 4, "v": 1.0}, {"p": 57, "t": 16, "l": 3, "v": 0.38}, {"p": 81, "t": 16, "l": 4, "v": 1.0}, {"p": 60, "t": 20, "l": 3, "v": 0.38}, {"p": 84, "t": 20, "l": 4, "v": 1.0}, {"p": 48, "t": 24, "l": 5, "v": 0.5}, {"p": 76, "t": 24, "l": 4, "v": 1.0}, {"p": 60, "t": 28, "l": 3, "v": 0.38}, {"p": 79, "t": 28, "l": 4, "v": 1.0}, {"p": 64, "t": 32, "l": 3, "v": 0.38}, {"p": 84, "t": 32, "l": 4, "v": 1.0}, {"p": 43, "t": 36, "l": 5, "v": 0.5}, {"p": 71, "t": 36, "l": 4, "v": 1.0}, {"p": 59, "t": 40, "l": 3, "v": 0.38}, {"p": 74, "t": 40, "l": 4, "v": 1.0}, {"p": 62, "t": 44, "l": 3, "v": 0.38}, {"p": 79, "t": 44, "l": 4, "v": 1.0}, {"p": 45, "t": 48, "l": 5, "v": 0.5}, {"p": 81, "t": 48, "l": 4, "v": 1.0}, {"p": 60, "t": 52, "l": 3, "v": 0.38}, {"p": 84, "t": 52, "l": 4, "v": 1.0}, {"p": 64, "t": 56, "l": 3, "v": 0.38}, {"p": 88, "t": 56, "l": 4, "v": 1.0}, {"p": 41, "t": 60, "l": 5, "v": 0.5}, {"p": 89, "t": 60, "l": 4, "v": 1.0}, {"p": 57, "t": 64, "l": 3, "v": 0.38}, {"p": 81, "t": 64, "l": 4, "v": 1.0}, {"p": 60, "t": 68, "l": 3, "v": 0.38}, {"p": 77, "t": 68, "l": 4, "v": 1.0}, {"p": 40, "t": 72, "l": 5, "v": 0.5}, {"p": 76, "t": 72, "l": 4, "v": 1.0}, {"p": 56, "t": 76, "l": 3, "v": 0.38}, {"p": 80, "t": 76, "l": 4, "v": 1.0}, {"p": 59, "t": 80, "l": 3, "v": 0.38}, {"p": 83, "t": 80, "l": 4, "v": 1.0}, {"p": 45, "t": 84, "l": 5, "v": 0.5}, {"p": 81, "t": 84, "l": 12, "v": 1.0}, {"p": 60, "t": 88, "l": 3, "v": 0.38}, {"p": 64, "t": 92, "l": 3, "v": 0.38}, {"p": 45, "t": 96, "l": 5, "v": 0.5}, {"p": 88, "t": 96, "l": 4, "v": 1.0}, {"p": 76, "t": 98, "l": 2, "v": 0.45}, {"p": 60, "t": 100, "l": 3, "v": 0.38}, {"p": 84, "t": 100, "l": 4, "v": 1.0}, {"p": 69, "t": 102, "l": 2, "v": 0.45}, {"p": 64, "t": 104, "l": 3, "v": 0.38}, {"p": 81, "t": 104, "l": 4, "v": 1.0}, {"p": 72, "t": 106, "l": 2, "v": 0.45}, {"p": 41, "t": 108, "l": 5, "v": 0.5}, {"p": 84, "t": 108, "l": 4, "v": 1.0}, {"p": 72, "t": 110, "l": 2, "v": 0.45}, {"p": 57, "t": 112, "l": 3, "v": 0.38}, {"p": 81, "t": 112, "l": 4, "v": 1.0}, {"p": 65, "t": 114, "l": 2, "v": 0.45}, {"p": 60, "t": 116, "l": 3, "v": 0.38}, {"p": 77, "t": 116, "l": 4, "v": 1.0}, {"p": 69, "t": 118, "l": 2, "v": 0.45}, {"p": 48, "t": 120, "l": 5, "v": 0.5}, {"p": 79, "t": 120, "l": 4, "v": 1.0}, {"p": 76, "t": 122, "l": 2, "v": 0.45}, {"p": 60, "t": 124, "l": 3, "v": 0.38}, {"p": 76, "t": 124, "l": 4, "v": 1.0}, {"p": 67, "t": 126, "l": 2, "v": 0.45}, {"p": 64, "t": 128, "l": 3, "v": 0.38}, {"p": 72, "t": 128, "l": 4, "v": 1.0}, {"p": 72, "t": 130, "l": 2, "v": 0.45}, {"p": 43, "t": 132, "l": 5, "v": 0.5}, {"p": 74, "t": 132, "l": 4, "v": 1.0}, {"p": 74, "t": 134, "l": 2, "v": 0.45}, {"p": 59, "t": 136, "l": 3, "v": 0.38}, {"p": 79, "t": 136, "l": 4, "v": 1.0}, {"p": 67, "t": 138, "l": 2, "v": 0.45}, {"p": 62, "t": 140, "l": 3, "v": 0.38}, {"p": 83, "t": 140, "l": 4, "v": 1.0}, {"p": 71, "t": 142, "l": 2, "v": 0.45}, {"p": 45, "t": 144, "l": 5, "v": 0.5}, {"p": 84, "t": 144, "l": 4, "v": 1.0}, {"p": 76, "t": 146, "l": 2, "v": 0.45}, {"p": 60, "t": 148, "l": 3, "v": 0.38}, {"p": 88, "t": 148, "l": 4, "v": 1.0}, {"p": 69, "t": 150, "l": 2, "v": 0.45}, {"p": 64, "t": 152, "l": 3, "v": 0.38}, {"p": 93, "t": 152, "l": 4, "v": 1.0}, {"p": 72, "t": 154, "l": 2, "v": 0.45}, {"p": 41, "t": 156, "l": 5, "v": 0.5}, {"p": 89, "t": 156, "l": 4, "v": 1.0}, {"p": 72, "t": 158, "l": 2, "v": 0.45}, {"p": 57, "t": 160, "l": 3, "v": 0.38}, {"p": 84, "t": 160, "l": 4, "v": 1.0}, {"p": 65, "t": 162, "l": 2, "v": 0.45}, {"p": 60, "t": 164, "l": 3, "v": 0.38}, {"p": 81, "t": 164, "l": 4, "v": 1.0}, {"p": 69, "t": 166, "l": 2, "v": 0.45}, {"p": 40, "t": 168, "l": 5, "v": 0.5}, {"p": 83, "t": 168, "l": 4, "v": 1.0}, {"p": 71, "t": 170, "l": 2, "v": 0.45}, {"p": 56, "t": 172, "l": 3, "v": 0.38}, {"p": 80, "t": 172, "l": 4, "v": 1.0}, {"p": 64, "t": 174, "l": 2, "v": 0.45}, {"p": 59, "t": 176, "l": 3, "v": 0.38}, {"p": 76, "t": 176, "l": 4, "v": 1.0}, {"p": 68, "t": 178, "l": 2, "v": 0.45}, {"p": 45, "t": 180, "l": 5, "v": 0.5}, {"p": 81, "t": 180, "l": 12, "v": 1.0}, {"p": 76, "t": 182, "l": 2, "v": 0.45}, {"p": 60, "t": 184, "l": 3, "v": 0.38}, {"p": 69, "t": 186, "l": 2, "v": 0.45}, {"p": 64, "t": 188, "l": 3, "v": 0.38}, {"p": 72, "t": 190, "l": 2, "v": 0.45}]}, {"format": "paper-music-song", "version": 1, "title": "月光 第一楽章（全69小節）", "bpm": 56, "bar": 48, "grid": 12, "notes": [{"p": 37, "t": 0, "l": 48, "v": 0.45}, {"p": 49, "t": 0, "l": 48, "v": 0.45}, {"p": 56, "t": 0, "l": 4, "v": 0.35}, {"p": 61, "t": 4, "l": 4, "v": 0.35}, {"p": 64, "t": 8, "l": 4, "v": 0.35}, {"p": 56, "t": 12, "l": 4, "v": 0.35}, {"p": 61, "t": 16, "l": 4, "v": 0.35}, {"p": 64, "t": 20, "l": 4, "v": 0.35}, {"p": 56, "t": 24, "l": 4, "v": 0.35}, {"p": 61, "t": 28, "l": 4, "v": 0.35}, {"p": 64, "t": 32, "l": 4, "v": 0.35}, {"p": 56, "t": 36, "l": 4, "v": 0.35}, {"p": 61, "t": 40, "l": 4, "v": 0.35}, {"p": 64, "t": 44, "l": 4, "v": 0.35}, {"p": 35, "t": 48, "l": 48, "v": 0.45}, {"p": 47, "t": 48, "l": 48, "v": 0.45}, {"p": 56, "t": 48, "l": 4, "v": 0.35}, {"p": 61, "t": 52, "l": 4, "v": 0.35}, {"p": 64, "t": 56, "l": 4, "v": 0.35}, {"p": 56, "t": 60, "l": 4, "v": 0.35}, {"p": 61, "t": 64, "l": 4, "v": 0.35}, {"p": 64, "t": 68, "l": 4, "v": 0.35}, {"p": 56, "t": 72, "l": 4, "v": 0.35}, {"p": 61, "t": 76, "l": 4, "v": 0.35}, {"p": 64, "t": 80, "l": 4, "v": 0.35}, {"p": 56, "t": 84, "l": 4, "v": 0.35}, {"p": 61, "t": 88, "l": 4, "v": 0.35}, {"p": 64, "t": 92, "l": 4, "v": 0.35}, {"p": 33, "t": 96, "l": 24, "v": 0.45}, {"p": 45, "t": 96, "l": 24, "v": 0.45}, {"p": 57, "t": 96, "l": 4, "v": 0.35}, {"p": 61, "t": 100, "l": 4, "v": 0.35}, {"p": 64, "t": 104, "l": 4, "v": 0.35}, {"p": 57, "t": 108, "l": 4, "v": 0.35}, {"p": 61, "t": 112, "l": 4, "v": 0.35}, {"p": 64, "t": 116, "l": 4, "v": 0.35}, {"p": 30, "t": 120, "l": 24, "v": 0.45}, {"p": 42, "t": 120, "l": 24, "v": 0.45}, {"p": 57, "t": 120, "l": 4, "v": 0.35}, {"p": 62, "t": 124, "l": 4, "v": 0.35}, {"p": 66, "t": 128, "l": 4, "v": 0.35}, {"p": 57, "t": 132, "l": 4, "v": 0.35}, {"p": 62, "t": 136, "l": 4, "v": 0.35}, {"p": 66, "t": 140, "l": 4, "v": 0.35}, {"p": 32, "t": 144, "l": 24, "v": 0.45}, {"p": 44, "t": 144, "l": 24, "v": 0.45}, {"p": 56, "t": 144, "l": 4, "v": 0.35}, {"p": 60, "t": 148, "l": 4, "v": 0.35}, {"p": 64, "t": 152, "l": 4, "v": 0.35}, {"p": 56, "t": 156, "l": 4, "v": 0.35}, {"p": 61, "t": 160, "l": 4, "v": 0.35}, {"p": 64, "t": 164, "l": 4, "v": 0.35}, {"p": 32, "t": 168, "l": 24, "v": 0.45}, {"p": 44, "t": 168, "l": 24, "v": 0.45}, {"p": 56, "t": 168, "l": 4, "v": 0.35}, {"p": 61, "t": 172, "l": 4, "v": 0.35}, {"p": 63, "t": 176, "l": 4, "v": 0.35}, {"p": 54, "t": 180, "l": 4, "v": 0.35}, {"p": 60, "t": 184, "l": 4, "v": 0.35}, {"p": 63, "t": 188, "l": 4, "v": 0.35}, {"p": 37, "t": 192, "l": 48, "v": 0.45}, {"p": 44, "t": 192, "l": 48, "v": 0.45}, {"p": 49, "t": 192, "l": 48, "v": 0.45}, {"p": 52, "t": 192, "l": 4, "v": 0.35}, {"p": 56, "t": 196, "l": 4, "v": 0.35}, {"p": 61, "t": 200, "l": 4, "v": 0.35}, {"p": 56, "t": 204, "l": 4, "v": 0.35}, {"p": 61, "t": 208, "l": 4, "v": 0.35}, {"p": 64, "t": 212, "l": 4, "v": 0.35}, {"p": 56, "t": 216, "l": 4, "v": 0.35}, {"p": 61, "t": 220, "l": 4, "v": 0.35}, {"p": 64, "t": 224, "l": 4, "v": 0.35}, {"p": 56, "t": 228, "l": 4, "v": 0.35}, {"p": 68, "t": 228, "l": 9, "v": 1.0}, {"p": 61, "t": 232, "l": 4, "v": 0.35}, {"p": 64, "t": 236, "l": 4, "v": 0.35}, {"p": 68, "t": 237, "l": 3, "v": 1.0}, {"p": 36, "t": 240, "l": 48, "v": 0.45}, {"p": 44, "t": 240, "l": 48, "v": 0.45}, {"p": 48, "t": 240, "l": 48, "v": 0.45}, {"p": 56, "t": 240, "l": 4, "v": 0.35}, {"p": 68, "t": 240, "l": 36, "v": 1.0}, {"p": 63, "t": 244, "l": 4, "v": 0.35}, {"p": 66, "t": 248, "l": 4, "v": 0.35}, {"p": 56, "t": 252, "l": 4, "v": 0.35}, {"p": 63, "t": 256, "l": 4, "v": 0.35}, {"p": 66, "t": 260, "l": 4, "v": 0.35}, {"p": 56, "t": 264, "l": 4, "v": 0.35}, {"p": 63, "t": 268, "l": 4, "v": 0.35}, {"p": 66, "t": 272, "l": 4, "v": 0.35}, {"p": 56, "t": 276, "l": 4, "v": 0.35}, {"p": 68, "t": 276, "l": 9, "v": 1.0}, {"p": 63, "t": 280, "l": 4, "v": 0.35}, {"p": 66, "t": 284, "l": 4, "v": 0.35}, {"p": 68, "t": 285, "l": 3, "v": 1.0}, {"p": 37, "t": 288, "l": 24, "v": 0.45}, {"p": 49, "t": 288, "l": 24, "v": 0.45}, {"p": 56, "t": 288, "l": 4, "v": 0.35}, {"p": 68, "t": 288, "l": 24, "v": 1.0}, {"p": 61, "t": 292, "l": 4, "v": 0.35}, {"p": 64, "t": 296, "l": 4, "v": 0.35}, {"p": 56, "t": 300, "l": 4, "v": 0.35}, {"p": 61, "t": 304, "l": 4, "v": 0.35}, {"p": 64, "t": 308, "l": 4, "v": 0.35}, {"p": 30, "t": 312, "l": 24, "v": 0.45}, {"p": 42, "t": 312, "l": 24, "v": 0.45}, {"p": 57, "t": 312, "l": 4, "v": 0.35}, {"p": 69, "t": 312, "l": 24, "v": 1.0}, {"p": 61, "t": 316, "l": 4, "v": 0.35}, {"p": 66, "t": 320, "l": 4, "v": 0.35}, {"p": 57, "t": 324, "l": 4, "v": 0.35}, {"p": 61, "t": 328, "l": 4, "v": 0.35}, {"p": 66, "t": 332, "l": 4, "v": 0.35}, {"p": 35, "t": 336, "l": 24, "v": 0.45}, {"p": 47, "t": 336, "l": 24, "v": 0.45}, {"p": 56, "t": 336, "l": 4, "v": 0.35}, {"p": 68, "t": 336, "l": 24, "v": 1.0}, {"p": 59, "t": 340, "l": 4, "v": 0.35}, {"p": 64, "t": 344, "l": 4, "v": 0.35}, {"p": 56, "t": 348, "l": 4, "v": 0.35}, {"p": 59, "t": 352, "l": 4, "v": 0.35}, {"p": 64, "t": 356, "l": 4, "v": 0.35}, {"p": 35, "t": 360, "l": 24, "v": 0.45}, {"p": 47, "t": 360, "l": 24, "v": 0.45}, {"p": 57, "t": 360, "l": 4, "v": 0.35}, {"p": 66, "t": 360, "l": 12, "v": 1.0}, {"p": 59, "t": 364, "l": 4, "v": 0.35}, {"p": 63, "t": 368, "l": 4, "v": 0.35}, {"p": 57, "t": 372, "l": 4, "v": 0.35}, {"p": 71, "t": 372, "l": 12, "v": 1.0}, {"p": 59, "t": 376, "l": 4, "v": 0.35}, {"p": 63, "t": 380, "l": 4, "v": 0.35}, {"p": 40, "t": 384, "l": 48, "v": 0.45}, {"p": 52, "t": 384, "l": 48, "v": 0.45}, {"p": 56, "t": 384, "l": 4, "v": 0.35}, {"p": 64, "t": 384, "l": 12, "v": 1.0}, {"p": 59, "t": 388, "l": 4, "v": 0.35}, {"p": 64, "t": 392, "l": 4, "v": 0.35}, {"p": 56, "t": 396, "l": 4, "v": 0.35}, {"p": 59, "t": 400, "l": 4, "v": 0.35}, {"p": 64, "t": 404, "l": 4, "v": 0.35}, {"p": 56, "t": 408, "l": 4, "v": 0.35}, {"p": 59, "t": 412, "l": 4, "v": 0.35}, {"p": 64, "t": 416, "l": 4, "v": 0.35}, {"p": 56, "t": 420, "l": 4, "v": 0.35}, {"p": 59, "t": 424, "l": 4, "v": 0.35}, {"p": 64, "t": 428, "l": 4, "v": 0.35}, {"p": 40, "t": 432, "l": 48, "v": 0.45}, {"p": 52, "t": 432, "l": 48, "v": 0.45}, {"p": 55, "t": 432, "l": 4, "v": 0.35}, {"p": 59, "t": 436, "l": 4, "v": 0.35}, {"p": 64, "t": 440, "l": 4, "v": 0.35}, {"p": 55, "t": 444, "l": 4, "v": 0.35}, {"p": 59, "t": 448, "l": 4, "v": 0.35}, {"p": 64, "t": 452, "l": 4, "v": 0.35}, {"p": 55, "t": 456, "l": 4, "v": 0.35}, {"p": 59, "t": 460, "l": 4, "v": 0.35}, {"p": 64, "t": 464, "l": 4, "v": 0.35}, {"p": 55, "t": 468, "l": 4, "v": 0.35}, {"p": 67, "t": 468, "l": 9, "v": 1.0}, {"p": 59, "t": 472, "l": 4, "v": 0.35}, {"p": 64, "t": 476, "l": 4, "v": 0.35}, {"p": 67, "t": 477, "l": 3, "v": 1.0}, {"p": 38, "t": 480, "l": 48, "v": 0.45}, {"p": 50, "t": 480, "l": 48, "v": 0.45}, {"p": 55, "t": 480, "l": 4, "v": 0.35}, {"p": 67, "t": 480, "l": 36, "v": 1.0}, {"p": 59, "t": 484, "l": 4, "v": 0.35}, {"p": 65, "t": 488, "l": 4, "v": 0.35}, {"p": 55, "t": 492, "l": 4, "v": 0.35}, {"p": 59, "t": 496, "l": 4, "v": 0.35}, {"p": 65, "t": 500, "l": 4, "v": 0.35}, {"p": 55, "t": 504, "l": 4, "v": 0.35}, {"p": 59, "t": 508, "l": 4, "v": 0.35}, {"p": 65, "t": 512, "l": 4, "v": 0.35}, {"p": 55, "t": 516, "l": 4, "v": 0.35}, {"p": 67, "t": 516, "l": 9, "v": 1.0}, {"p": 59, "t": 520, "l": 4, "v": 0.35}, {"p": 65, "t": 524, "l": 4, "v": 0.35}, {"p": 65, "t": 525, "l": 2, "v": 1.0}, {"p": 67, "t": 527, "l": 1, "v": 1.0}, {"p": 36, "t": 528, "l": 12, "v": 0.45}, {"p": 48, "t": 528, "l": 12, "v": 0.45}, {"p": 55, "t": 528, "l": 4, "v": 0.35}, {"p": 67, "t": 528, "l": 36, "v": 1.0}, {"p": 60, "t": 532, "l": 4, "v": 0.35}, {"p": 64, "t": 536, "l": 4, "v": 0.35}, {"p": 35, "t": 540, "l": 12, "v": 0.45}, {"p": 47, "t": 540, "l": 12, "v": 0.45}, {"p": 55, "t": 540, "l": 4, "v": 0.35}, {"p": 59, "t": 544, "l": 4, "v": 0.35}, {"p": 64, "t": 548, "l": 4, "v": 0.35}, {"p": 34, "t": 552, "l": 24, "v": 0.45}, {"p": 46, "t": 552, "l": 24, "v": 0.45}, {"p": 55, "t": 552, "l": 4, "v": 0.35}, {"p": 61, "t": 556, "l": 4, "v": 0.35}, {"p": 64, "t": 560, "l": 4, "v": 0.35}, {"p": 54, "t": 564, "l": 4, "v": 0.35}, {"p": 66, "t": 564, "l": 12, "v": 1.0}, {"p": 61, "t": 568, "l": 4, "v": 0.35}, {"p": 64, "t": 572, "l": 4, "v": 0.35}, {"p": 35, "t": 576, "l": 24, "v": 0.45}, {"p": 47, "t": 576, "l": 24, "v": 0.45}, {"p": 54, "t": 576, "l": 4, "v": 0.35}, {"p": 66, "t": 576, "l": 24, "v": 1.0}, {"p": 59, "t": 580, "l": 4, "v": 0.35}, {"p": 62, "t": 584, "l": 4, "v": 0.35}, {"p": 54, "t": 588, "l": 4, "v": 0.35}, {"p": 59, "t": 592, "l": 4, "v": 0.35}, {"p": 62, "t": 596, "l": 4, "v": 0.35}, {"p": 40, "t": 600, "l": 12, "v": 0.45}, {"p": 55, "t": 600, "l": 4, "v": 0.35}, {"p": 67, "t": 600, "l": 12, "v": 1.0}, {"p": 59, "t": 604, "l": 4, "v": 0.35}, {"p": 61, "t": 608, "l": 4, "v": 0.35}, {"p": 43, "t": 612, "l": 12, "v": 0.45}, {"p": 52, "t": 612, "l": 4, "v": 0.35}, {"p": 64, "t": 612, "l": 12, "v": 1.0}, {"p": 59, "t": 616, "l": 4, "v": 0.35}, {"p": 61, "t": 620, "l": 4, "v": 0.35}, {"p": 42, "t": 624, "l": 24, "v": 0.45}, {"p": 54, "t": 624, "l": 4, "v": 0.35}, {"p": 66, "t": 624, "l": 24, "v": 1.0}, {"p": 59, "t": 628, "l": 4, "v": 0.35}, {"p": 62, "t": 632, "l": 4, "v": 0.35}, {"p": 54, "t": 636, "l": 4, "v": 0.35}, {"p": 59, "t": 640, "l": 4, "v": 0.35}, {"p": 62, "t": 644, "l": 4, "v": 0.35}, {"p": 30, "t": 648, "l": 24, "v": 0.45}, {"p": 42, "t": 648, "l": 24, "v": 0.45}, {"p": 54, "t": 648, "l": 4, "v": 0.35}, {"p": 66, "t": 648, "l": 24, "v": 1.0}, {"p": 58, "t": 652, "l": 4, "v": 0.35}, {"p": 61, "t": 656, "l": 4, "v": 0.35}, {"p": 54, "t": 660, "l": 4, "v": 0.35}, {"p": 58, "t": 664, "l": 4, "v": 0.35}, {"p": 61, "t": 668, "l": 4, "v": 0.35}, {"p": 35, "t": 672, "l": 48, "v": 0.45}, {"p": 47, "t": 672, "l": 48, "v": 0.45}, {"p": 59, "t": 672, "l": 4, "v": 0.35}, {"p": 62, "t": 676, "l": 4, "v": 0.35}, {"p": 66, "t": 680, "l": 4, "v": 0.35}, {"p": 59, "t": 684, "l": 4, "v": 0.35}, {"p": 62, "t": 688, "l": 4, "v": 0.35}, {"p": 66, "t": 692, "l": 4, "v": 0.35}, {"p": 59, "t": 696, "l": 4, "v": 0.35}, {"p": 63, "t": 700, "l": 4, "v": 0.35}, {"p": 66, "t": 704, "l": 4, "v": 0.35}, {"p": 59, "t": 708, "l": 4, "v": 0.35}, {"p": 71, "t": 708, "l": 12, "v": 1.0}, {"p": 63, "t": 712, "l": 4, "v": 0.35}, {"p": 66, "t": 716, "l": 4, "v": 0.35}, {"p": 35, "t": 720, "l": 12, "v": 0.45}, {"p": 47, "t": 720, "l": 12, "v": 0.45}, {"p": 59, "t": 720, "l": 4, "v": 0.35}, {"p": 72, "t": 720, "l": 36, "v": 1.0}, {"p": 64, "t": 724, "l": 4, "v": 0.35}, {"p": 67, "t": 728, "l": 4, "v": 0.35}, {"p": 40, "t": 732, "l": 12, "v": 0.45}, {"p": 52, "t": 732, "l": 12, "v": 0.45}, {"p": 59, "t": 732, "l": 4, "v": 0.35}, {"p": 64, "t": 736, "l": 4, "v": 0.35}, {"p": 67, "t": 740, "l": 4, "v": 0.35}, {"p": 43, "t": 744, "l": 12, "v": 0.45}, {"p": 55, "t": 744, "l": 12, "v": 0.45}, {"p": 59, "t": 744, "l": 4, "v": 0.35}, {"p": 64, "t": 748, "l": 4, "v": 0.35}, {"p": 67, "t": 752, "l": 4, "v": 0.35}, {"p": 40, "t": 756, "l": 12, "v": 0.45}, {"p": 52, "t": 756, "l": 12, "v": 0.45}, {"p": 59, "t": 756, "l": 4, "v": 0.35}, {"p": 70, "t": 756, "l": 12, "v": 1.0}, {"p": 64, "t": 760, "l": 4, "v": 0.35}, {"p": 67, "t": 764, "l": 4, "v": 0.35}, {"p": 35, "t": 768, "l": 48, "v": 0.45}, {"p": 47, "t": 768, "l": 48, "v": 0.45}, {"p": 59, "t": 768, "l": 4, "v": 0.35}, {"p": 71, "t": 768, "l": 36, "v": 1.0}, {"p": 63, "t": 772, "l": 4, "v": 0.35}, {"p": 66, "t": 776, "l": 4, "v": 0.35}, {"p": 59, "t": 780, "l": 4, "v": 0.35}, {"p": 63, "t": 784, "l": 4, "v": 0.35}, {"p": 66, "t": 788, "l": 4, "v": 0.35}, {"p": 59, "t": 792, "l": 4, "v": 0.35}, {"p": 63, "t": 796, "l": 4, "v": 0.35}, {"p": 66, "t": 800, "l": 4, "v": 0.35}, {"p": 59, "t": 804, "l": 4, "v": 0.35}, {"p": 71, "t": 804, "l": 12, "v": 1.0}, {"p": 63, "t": 808, "l": 4, "v": 0.35}, {"p": 66, "t": 812, "l": 4, "v": 0.35}, {"p": 35, "t": 816, "l": 12, "v": 0.45}, {"p": 47, "t": 816, "l": 12, "v": 0.45}, {"p": 59, "t": 816, "l": 4, "v": 0.35}, {"p": 72, "t": 816, "l": 36, "v": 1.0}, {"p": 64, "t": 820, "l": 4, "v": 0.35}, {"p": 67, "t": 824, "l": 4, "v": 0.35}, {"p": 40, "t": 828, "l": 12, "v": 0.45}, {"p": 52, "t": 828, "l": 12, "v": 0.45}, {"p": 59, "t": 828, "l": 4, "v": 0.35}, {"p": 64, "t": 832, "l": 4, "v": 0.35}, {"p": 67, "t": 836, "l": 4, "v": 0.35}, {"p": 43, "t": 840, "l": 12, "v": 0.45}, {"p": 55, "t": 840, "l": 12, "v": 0.45}, {"p": 59, "t": 840, "l": 4, "v": 0.35}, {"p": 64, "t": 844, "l": 4, "v": 0.35}, {"p": 67, "t": 848, "l": 4, "v": 0.35}, {"p": 40, "t": 852, "l": 12, "v": 0.45}, {"p": 52, "t": 852, "l": 12, "v": 0.45}, {"p": 59, "t": 852, "l": 4, "v": 0.35}, {"p": 70, "t": 852, "l": 12, "v": 1.0}, {"p": 64, "t": 856, "l": 4, "v": 0.35}, {"p": 67, "t": 860, "l": 4, "v": 0.35}, {"p": 35, "t": 864, "l": 48, "v": 0.45}, {"p": 47, "t": 864, "l": 48, "v": 0.45}, {"p": 59, "t": 864, "l": 4, "v": 0.35}, {"p": 71, "t": 864, "l": 24, "v": 1.0}, {"p": 63, "t": 868, "l": 4, "v": 0.35}, {"p": 66, "t": 872, "l": 4, "v": 0.35}, {"p": 59, "t": 876, "l": 4, "v": 0.35}, {"p": 63, "t": 880, "l": 4, "v": 0.35}, {"p": 66, "t": 884, "l": 4, "v": 0.35}, {"p": 59, "t": 888, "l": 4, "v": 0.35}, {"p": 71, "t": 888, "l": 24, "v": 1.0}, {"p": 62, "t": 892, "l": 4, "v": 0.35}, {"p": 65, "t": 896, "l": 4, "v": 0.35}, {"p": 59, "t": 900, "l": 4, "v": 0.35}, {"p": 62, "t": 904, "l": 4, "v": 0.35}, {"p": 65, "t": 908, "l": 4, "v": 0.35}, {"p": 29, "t": 912, "l": 24, "v": 0.45}, {"p": 41, "t": 912, "l": 24, "v": 0.45}, {"p": 59, "t": 912, "l": 4, "v": 0.35}, {"p": 71, "t": 912, "l": 24, "v": 1.0}, {"p": 61, "t": 916, "l": 4, "v": 0.35}, {"p": 68, "t": 920, "l": 4, "v": 0.35}, {"p": 59, "t": 924, "l": 4, "v": 0.35}, {"p": 61, "t": 928, "l": 4, "v": 0.35}, {"p": 68, "t": 932, "l": 4, "v": 0.35}, {"p": 30, "t": 936, "l": 24, "v": 0.45}, {"p": 42, "t": 936, "l": 24, "v": 0.45}, {"p": 57, "t": 936, "l": 4, "v": 0.35}, {"p": 69, "t": 936, "l": 24, "v": 1.0}, {"p": 61, "t": 940, "l": 4, "v": 0.35}, {"p": 66, "t": 944, "l": 4, "v": 0.35}, {"p": 57, "t": 948, "l": 4, "v": 0.35}, {"p": 61, "t": 952, "l": 4, "v": 0.35}, {"p": 66, "t": 956, "l": 4, "v": 0.35}, {"p": 35, "t": 960, "l": 24, "v": 0.45}, {"p": 47, "t": 960, "l": 24, "v": 0.45}, {"p": 55, "t": 960, "l": 4, "v": 0.35}, {"p": 67, "t": 960, "l": 24, "v": 1.0}, {"p": 59, "t": 964, "l": 4, "v": 0.35}, {"p": 62, "t": 968, "l": 4, "v": 0.35}, {"p": 55, "t": 972, "l": 4, "v": 0.35}, {"p": 59, "t": 976, "l": 4, "v": 0.35}, {"p": 62, "t": 980, "l": 4, "v": 0.35}, {"p": 36, "t": 984, "l": 24, "v": 0.45}, {"p": 48, "t": 984, "l": 24, "v": 0.45}, {"p": 54, "t": 984, "l": 4, "v": 0.35}, {"p": 66, "t": 984, "l": 24, "v": 1.0}, {"p": 57, "t": 988, "l": 4, "v": 0.35}, {"p": 63, "t": 992, "l": 4, "v": 0.35}, {"p": 54, "t": 996, "l": 4, "v": 0.35}, {"p": 57, "t": 1000, "l": 4, "v": 0.35}, {"p": 63, "t": 1004, "l": 4, "v": 0.35}, {"p": 37, "t": 1008, "l": 24, "v": 0.45}, {"p": 49, "t": 1008, "l": 4, "v": 0.35}, {"p": 61, "t": 1008, "l": 24, "v": 1.0}, {"p": 54, "t": 1012, "l": 4, "v": 0.35}, {"p": 57, "t": 1016, "l": 4, "v": 0.35}, {"p": 49, "t": 1020, "l": 4, "v": 0.35}, {"p": 54, "t": 1024, "l": 4, "v": 0.35}, {"p": 57, "t": 1028, "l": 4, "v": 0.35}, {"p": 37, "t": 1032, "l": 24, "v": 0.45}, {"p": 49, "t": 1032, "l": 4, "v": 0.35}, {"p": 61, "t": 1032, "l": 12, "v": 1.0}, {"p": 54, "t": 1036, "l": 4, "v": 0.35}, {"p": 56, "t": 1040, "l": 4, "v": 0.35}, {"p": 49, "t": 1044, "l": 4, "v": 0.35}, {"p": 61, "t": 1044, "l": 12, "v": 1.0}, {"p": 53, "t": 1048, "l": 4, "v": 0.35}, {"p": 56, "t": 1052, "l": 4, "v": 0.35}, {"p": 30, "t": 1056, "l": 48, "v": 0.45}, {"p": 37, "t": 1056, "l": 48, "v": 0.45}, {"p": 42, "t": 1056, "l": 48, "v": 0.45}, {"p": 54, "t": 1056, "l": 4, "v": 0.4}, {"p": 57, "t": 1062, "l": 4, "v": 0.4}, {"p": 61, "t": 1068, "l": 4, "v": 0.4}, {"p": 66, "t": 1068, "l": 6, "v": 0.85}, {"p": 57, "t": 1074, "l": 4, "v": 0.4}, {"p": 61, "t": 1074, "l": 6, "v": 0.85}, {"p": 61, "t": 1080, "l": 4, "v": 0.4}, {"p": 66, "t": 1080, "l": 4, "v": 0.85}, {"p": 73, "t": 1080, "l": 18, "v": 1.0}, {"p": 69, "t": 1084, "l": 4, "v": 0.85}, {"p": 61, "t": 1088, "l": 4, "v": 0.85}, {"p": 66, "t": 1092, "l": 4, "v": 0.85}, {"p": 69, "t": 1096, "l": 4, "v": 0.85}, {"p": 73, "t": 1098, "l": 6, "v": 1.0}, {"p": 41, "t": 1104, "l": 48, "v": 0.45}, {"p": 49, "t": 1104, "l": 48, "v": 0.45}, {"p": 53, "t": 1104, "l": 48, "v": 0.45}, {"p": 61, "t": 1104, "l": 4, "v": 0.35}, {"p": 73, "t": 1104, "l": 36, "v": 1.0}, {"p": 68, "t": 1108, "l": 4, "v": 0.35}, {"p": 71, "t": 1112, "l": 4, "v": 0.35}, {"p": 61, "t": 1116, "l": 4, "v": 0.35}, {"p": 68, "t": 1120, "l": 4, "v": 0.35}, {"p": 71, "t": 1124, "l": 4, "v": 0.35}, {"p": 61, "t": 1128, "l": 4, "v": 0.35}, {"p": 68, "t": 1132, "l": 4, "v": 0.35}, {"p": 71, "t": 1136, "l": 4, "v": 0.35}, {"p": 61, "t": 1140, "l": 4, "v": 0.35}, {"p": 73, "t": 1140, "l": 9, "v": 1.0}, {"p": 68, "t": 1144, "l": 4, "v": 0.35}, {"p": 71, "t": 1148, "l": 4, "v": 0.35}, {"p": 73, "t": 1149, "l": 3, "v": 1.0}, {"p": 42, "t": 1152, "l": 24, "v": 0.45}, {"p": 54, "t": 1152, "l": 24, "v": 0.45}, {"p": 61, "t": 1152, "l": 4, "v": 0.35}, {"p": 73, "t": 1152, "l": 24, "v": 1.0}, {"p": 66, "t": 1156, "l": 4, "v": 0.35}, {"p": 69, "t": 1160, "l": 4, "v": 0.35}, {"p": 61, "t": 1164, "l": 4, "v": 0.35}, {"p": 66, "t": 1168, "l": 4, "v": 0.35}, {"p": 69, "t": 1172, "l": 4, "v": 0.35}, {"p": 39, "t": 1176, "l": 12, "v": 0.45}, {"p": 51, "t": 1176, "l": 12, "v": 0.45}, {"p": 60, "t": 1176, "l": 4, "v": 0.35}, {"p": 72, "t": 1176, "l": 12, "v": 1.0}, {"p": 66, "t": 1180, "l": 4, "v": 0.35}, {"p": 69, "t": 1184, "l": 4, "v": 0.35}, {"p": 37, "t": 1188, "l": 12, "v": 0.45}, {"p": 49, "t": 1188, "l": 12, "v": 0.45}, {"p": 61, "t": 1188, "l": 4, "v": 0.35}, {"p": 73, "t": 1188, "l": 12, "v": 1.0}, {"p": 66, "t": 1192, "l": 4, "v": 0.35}, {"p": 69, "t": 1196, "l": 4, "v": 0.35}, {"p": 36, "t": 1200, "l": 36, "v": 0.45}, {"p": 44, "t": 1200, "l": 36, "v": 0.45}, {"p": 48, "t": 1200, "l": 36, "v": 0.45}, {"p": 63, "t": 1200, "l": 4, "v": 0.35}, {"p": 75, "t": 1200, "l": 36, "v": 1.0}, {"p": 66, "t": 1204, "l": 4, "v": 0.35}, {"p": 68, "t": 1208, "l": 4, "v": 0.35}, {"p": 63, "t": 1212, "l": 4, "v": 0.35}, {"p": 66, "t": 1216, "l": 4, "v": 0.35}, {"p": 68, "t": 1220, "l": 4, "v": 0.35}, {"p": 63, "t": 1224, "l": 4, "v": 0.35}, {"p": 66, "t": 1228, "l": 4, "v": 0.35}, {"p": 68, "t": 1232, "l": 4, "v": 0.35}, {"p": 36, "t": 1236, "l": 12, "v": 0.45}, {"p": 44, "t": 1236, "l": 12, "v": 0.45}, {"p": 48, "t": 1236, "l": 12, "v": 0.45}, {"p": 63, "t": 1236, "l": 4, "v": 0.35}, {"p": 75, "t": 1236, "l": 12, "v": 1.0}, {"p": 66, "t": 1240, "l": 4, "v": 0.35}, {"p": 68, "t": 1244, "l": 4, "v": 0.35}, {"p": 37, "t": 1248, "l": 24, "v": 0.45}, {"p": 44, "t": 1248, "l": 24, "v": 0.45}, {"p": 49, "t": 1248, "l": 24, "v": 0.45}, {"p": 64, "t": 1248, "l": 4, "v": 0.35}, {"p": 76, "t": 1248, "l": 24, "v": 1.0}, {"p": 68, "t": 1252, "l": 4, "v": 0.35}, {"p": 73, "t": 1256, "l": 4, "v": 0.35}, {"p": 64, "t": 1260, "l": 4, "v": 0.35}, {"p": 68, "t": 1264, "l": 4, "v": 0.35}, {"p": 73, "t": 1268, "l": 4, "v": 0.35}, {"p": 30, "t": 1272, "l": 12, "v": 0.45}, {"p": 42, "t": 1272, "l": 12, "v": 0.45}, {"p": 63, "t": 1272, "l": 4, "v": 0.35}, {"p": 75, "t": 1272, "l": 12, "v": 1.0}, {"p": 66, "t": 1276, "l": 4, "v": 0.35}, {"p": 69, "t": 1280, "l": 4, "v": 0.35}, {"p": 30, "t": 1284, "l": 12, "v": 0.45}, {"p": 42, "t": 1284, "l": 12, "v": 0.45}, {"p": 61, "t": 1284, "l": 4, "v": 0.35}, {"p": 73, "t": 1284, "l": 12, "v": 1.0}, {"p": 64, "t": 1288, "l": 4, "v": 0.35}, {"p": 70, "t": 1292, "l": 4, "v": 0.35}, {"p": 32, "t": 1296, "l": 48, "v": 0.45}, {"p": 44, "t": 1296, "l": 48, "v": 0.45}, {"p": 72, "t": 1296, "l": 12, "v": 1.0}, {"p": 60, "t": 1300, "l": 4, "v": 0.5}, {"p": 63, "t": 1304, "l": 4, "v": 0.5}, {"p": 68, "t": 1308, "l": 12, "v": 1.0}, {"p": 60, "t": 1312, "l": 4, "v": 0.5}, {"p": 63, "t": 1316, "l": 4, "v": 0.5}, {"p": 69, "t": 1320, "l": 12, "v": 1.0}, {"p": 60, "t": 1324, "l": 4, "v": 0.5}, {"p": 63, "t": 1328, "l": 4, "v": 0.5}, {"p": 66, "t": 1332, "l": 12, "v": 1.0}, {"p": 60, "t": 1336, "l": 4, "v": 0.5}, {"p": 63, "t": 1340, "l": 4, "v": 0.5}, {"p": 32, "t": 1344, "l": 48, "v": 0.45}, {"p": 44, "t": 1344, "l": 48, "v": 0.45}, {"p": 56, "t": 1344, "l": 12, "v": 1.0}, {"p": 60, "t": 1344, "l": 4, "v": 0.5}, {"p": 63, "t": 1348, "l": 4, "v": 0.5}, {"p": 56, "t": 1352, "l": 4, "v": 0.5}, {"p": 57, "t": 1356, "l": 12, "v": 1.0}, {"p": 60, "t": 1356, "l": 4, "v": 0.5}, {"p": 63, "t": 1360, "l": 4, "v": 0.5}, {"p": 57, "t": 1364, "l": 4, "v": 0.5}, {"p": 54, "t": 1368, "l": 12, "v": 1.0}, {"p": 60, "t": 1368, "l": 4, "v": 0.5}, {"p": 63, "t": 1372, "l": 4, "v": 0.5}, {"p": 54, "t": 1376, "l": 4, "v": 0.5}, {"p": 60, "t": 1380, "l": 4, "v": 0.5}, {"p": 63, "t": 1384, "l": 4, "v": 0.5}, {"p": 32, "t": 1392, "l": 48, "v": 0.45}, {"p": 44, "t": 1392, "l": 48, "v": 0.45}, {"p": 52, "t": 1392, "l": 12, "v": 0.45}, {"p": 64, "t": 1392, "l": 4, "v": 0.5}, {"p": 73, "t": 1392, "l": 12, "v": 1.0}, {"p": 68, "t": 1396, "l": 4, "v": 0.5}, {"p": 73, "t": 1400, "l": 4, "v": 0.5}, {"p": 64, "t": 1404, "l": 4, "v": 0.5}, {"p": 76, "t": 1404, "l": 12, "v": 1.0}, {"p": 68, "t": 1408, "l": 4, "v": 0.5}, {"p": 76, "t": 1412, "l": 4, "v": 0.5}, {"p": 64, "t": 1416, "l": 4, "v": 0.5}, {"p": 73, "t": 1416, "l": 12, "v": 1.0}, {"p": 68, "t": 1420, "l": 4, "v": 0.5}, {"p": 73, "t": 1424, "l": 4, "v": 0.5}, {"p": 64, "t": 1428, "l": 4, "v": 0.5}, {"p": 68, "t": 1432, "l": 4, "v": 0.5}, {"p": 32, "t": 1440, "l": 48, "v": 0.45}, {"p": 44, "t": 1440, "l": 48, "v": 0.45}, {"p": 52, "t": 1440, "l": 4, "v": 0.5}, {"p": 61, "t": 1440, "l": 12, "v": 1.0}, {"p": 56, "t": 1444, "l": 4, "v": 0.5}, {"p": 61, "t": 1448, "l": 4, "v": 0.5}, {"p": 52, "t": 1452, "l": 4, "v": 0.5}, {"p": 64, "t": 1452, "l": 12, "v": 1.0}, {"p": 56, "t": 1456, "l": 4, "v": 0.5}, {"p": 64, "t": 1460, "l": 4, "v": 0.5}, {"p": 52, "t": 1464, "l": 4, "v": 0.5}, {"p": 61, "t": 1464, "l": 12, "v": 1.0}, {"p": 56, "t": 1468, "l": 4, "v": 0.5}, {"p": 61, "t": 1472, "l": 4, "v": 0.5}, {"p": 52, "t": 1476, "l": 4, "v": 0.5}, {"p": 56, "t": 1480, "l": 4, "v": 0.5}, {"p": 32, "t": 1488, "l": 48, "v": 0.45}, {"p": 44, "t": 1488, "l": 48, "v": 0.45}, {"p": 51, "t": 1488, "l": 4, "v": 0.45}, {"p": 57, "t": 1492, "l": 4, "v": 0.45}, {"p": 54, "t": 1496, "l": 4, "v": 0.45}, {"p": 60, "t": 1500, "l": 4, "v": 0.5}, {"p": 57, "t": 1504, "l": 4, "v": 0.5}, {"p": 63, "t": 1508, "l": 4, "v": 0.5}, {"p": 60, "t": 1512, "l": 4, "v": 0.5}, {"p": 66, "t": 1516, "l": 4, "v": 0.5}, {"p": 63, "t": 1520, "l": 4, "v": 0.5}, {"p": 69, "t": 1524, "l": 4, "v": 0.5}, {"p": 66, "t": 1528, "l": 4, "v": 0.5}, {"p": 72, "t": 1532, "l": 4, "v": 0.5}, {"p": 32, "t": 1536, "l": 48, "v": 0.45}, {"p": 44, "t": 1536, "l": 48, "v": 0.45}, {"p": 52, "t": 1536, "l": 4, "v": 0.45}, {"p": 61, "t": 1540, "l": 4, "v": 0.45}, {"p": 56, "t": 1544, "l": 4, "v": 0.45}, {"p": 64, "t": 1548, "l": 4, "v": 0.5}, {"p": 61, "t": 1552, "l": 4, "v": 0.5}, {"p": 68, "t": 1556, "l": 4, "v": 0.5}, {"p": 64, "t": 1560, "l": 4, "v": 0.5}, {"p": 73, "t": 1564, "l": 4, "v": 0.5}, {"p": 68, "t": 1568, "l": 4, "v": 0.5}, {"p": 76, "t": 1572, "l": 4, "v": 0.5}, {"p": 73, "t": 1576, "l": 4, "v": 0.5}, {"p": 68, "t": 1580, "l": 4, "v": 0.5}, {"p": 32, "t": 1584, "l": 48, "v": 0.45}, {"p": 44, "t": 1584, "l": 48, "v": 0.45}, {"p": 61, "t": 1584, "l": 4, "v": 0.5}, {"p": 66, "t": 1588, "l": 4, "v": 0.5}, {"p": 64, "t": 1592, "l": 4, "v": 0.5}, {"p": 70, "t": 1596, "l": 4, "v": 0.5}, {"p": 66, "t": 1600, "l": 4, "v": 0.5}, {"p": 73, "t": 1604, "l": 4, "v": 0.5}, {"p": 70, "t": 1608, "l": 4, "v": 0.5}, {"p": 76, "t": 1612, "l": 4, "v": 0.5}, {"p": 73, "t": 1616, "l": 4, "v": 0.5}, {"p": 78, "t": 1620, "l": 4, "v": 0.5}, {"p": 76, "t": 1624, "l": 4, "v": 0.5}, {"p": 82, "t": 1628, "l": 4, "v": 0.5}, {"p": 32, "t": 1632, "l": 48, "v": 0.45}, {"p": 44, "t": 1632, "l": 48, "v": 0.45}, {"p": 66, "t": 1632, "l": 4, "v": 0.55}, {"p": 72, "t": 1636, "l": 4, "v": 0.55}, {"p": 69, "t": 1640, "l": 4, "v": 0.55}, {"p": 75, "t": 1644, "l": 4, "v": 0.55}, {"p": 72, "t": 1648, "l": 4, "v": 0.55}, {"p": 78, "t": 1652, "l": 4, "v": 0.55}, {"p": 75, "t": 1656, "l": 4, "v": 0.55}, {"p": 81, "t": 1660, "l": 4, "v": 0.55}, {"p": 78, "t": 1664, "l": 4, "v": 0.55}, {"p": 84, "t": 1668, "l": 4, "v": 0.55}, {"p": 81, "t": 1672, "l": 4, "v": 0.55}, {"p": 87, "t": 1676, "l": 4, "v": 0.55}, {"p": 32, "t": 1680, "l": 48, "v": 0.45}, {"p": 44, "t": 1680, "l": 48, "v": 0.45}, {"p": 84, "t": 1680, "l": 4, "v": 0.5}, {"p": 78, "t": 1684, "l": 4, "v": 0.5}, {"p": 81, "t": 1688, "l": 4, "v": 0.5}, {"p": 75, "t": 1692, "l": 4, "v": 0.5}, {"p": 78, "t": 1696, "l": 4, "v": 0.5}, {"p": 72, "t": 1700, "l": 4, "v": 0.5}, {"p": 75, "t": 1704, "l": 4, "v": 0.5}, {"p": 69, "t": 1708, "l": 4, "v": 0.5}, {"p": 72, "t": 1712, "l": 4, "v": 0.5}, {"p": 66, "t": 1716, "l": 4, "v": 0.5}, {"p": 69, "t": 1720, "l": 4, "v": 0.5}, {"p": 63, "t": 1724, "l": 4, "v": 0.5}, {"p": 32, "t": 1728, "l": 48, "v": 0.45}, {"p": 44, "t": 1728, "l": 48, "v": 0.45}, {"p": 66, "t": 1728, "l": 4, "v": 0.5}, {"p": 60, "t": 1732, "l": 4, "v": 0.5}, {"p": 63, "t": 1736, "l": 4, "v": 0.5}, {"p": 57, "t": 1740, "l": 4, "v": 0.5}, {"p": 60, "t": 1744, "l": 4, "v": 0.5}, {"p": 54, "t": 1748, "l": 4, "v": 0.5}, {"p": 57, "t": 1752, "l": 4, "v": 0.5}, {"p": 51, "t": 1756, "l": 4, "v": 0.5}, {"p": 54, "t": 1760, "l": 4, "v": 0.5}, {"p": 49, "t": 1764, "l": 12, "v": 1.0}, {"p": 54, "t": 1768, "l": 4, "v": 0.5}, {"p": 57, "t": 1772, "l": 4, "v": 0.5}, {"p": 32, "t": 1776, "l": 48, "v": 0.45}, {"p": 44, "t": 1776, "l": 48, "v": 0.45}, {"p": 48, "t": 1776, "l": 24, "v": 1.0}, {"p": 54, "t": 1780, "l": 4, "v": 0.4}, {"p": 56, "t": 1784, "l": 4, "v": 0.4}, {"p": 57, "t": 1788, "l": 4, "v": 0.4}, {"p": 56, "t": 1792, "l": 4, "v": 0.4}, {"p": 54, "t": 1796, "l": 4, "v": 0.4}, {"p": 51, "t": 1800, "l": 12, "v": 1.0}, {"p": 54, "t": 1804, "l": 4, "v": 0.4}, {"p": 57, "t": 1808, "l": 4, "v": 0.4}, {"p": 49, "t": 1812, "l": 12, "v": 1.0}, {"p": 54, "t": 1816, "l": 4, "v": 0.4}, {"p": 57, "t": 1820, "l": 4, "v": 0.4}, {"p": 32, "t": 1824, "l": 48, "v": 0.45}, {"p": 44, "t": 1824, "l": 48, "v": 0.45}, {"p": 48, "t": 1824, "l": 24, "v": 1.0}, {"p": 54, "t": 1828, "l": 4, "v": 0.4}, {"p": 56, "t": 1832, "l": 4, "v": 0.4}, {"p": 57, "t": 1836, "l": 4, "v": 0.4}, {"p": 56, "t": 1840, "l": 4, "v": 0.4}, {"p": 54, "t": 1844, "l": 4, "v": 0.4}, {"p": 50, "t": 1848, "l": 12, "v": 1.0}, {"p": 54, "t": 1852, "l": 4, "v": 0.4}, {"p": 57, "t": 1856, "l": 4, "v": 0.4}, {"p": 49, "t": 1860, "l": 12, "v": 1.0}, {"p": 54, "t": 1864, "l": 4, "v": 0.4}, {"p": 57, "t": 1868, "l": 4, "v": 0.4}, {"p": 32, "t": 1872, "l": 24, "v": 0.45}, {"p": 44, "t": 1872, "l": 24, "v": 0.45}, {"p": 48, "t": 1872, "l": 24, "v": 1.0}, {"p": 54, "t": 1876, "l": 4, "v": 0.4}, {"p": 56, "t": 1880, "l": 4, "v": 0.4}, {"p": 57, "t": 1884, "l": 4, "v": 0.4}, {"p": 56, "t": 1888, "l": 4, "v": 0.4}, {"p": 54, "t": 1892, "l": 4, "v": 0.4}, {"p": 33, "t": 1896, "l": 24, "v": 0.45}, {"p": 45, "t": 1896, "l": 24, "v": 0.45}, {"p": 49, "t": 1896, "l": 12, "v": 1.0}, {"p": 52, "t": 1900, "l": 4, "v": 0.4}, {"p": 61, "t": 1904, "l": 4, "v": 0.4}, {"p": 49, "t": 1908, "l": 12, "v": 1.0}, {"p": 52, "t": 1912, "l": 4, "v": 0.4}, {"p": 61, "t": 1916, "l": 4, "v": 0.4}, {"p": 30, "t": 1920, "l": 24, "v": 0.45}, {"p": 42, "t": 1920, "l": 24, "v": 0.45}, {"p": 51, "t": 1920, "l": 4, "v": 0.45}, {"p": 57, "t": 1924, "l": 4, "v": 0.45}, {"p": 61, "t": 1928, "l": 4, "v": 0.45}, {"p": 51, "t": 1932, "l": 4, "v": 0.45}, {"p": 57, "t": 1936, "l": 4, "v": 0.45}, {"p": 61, "t": 1940, "l": 4, "v": 0.45}, {"p": 32, "t": 1944, "l": 24, "v": 0.45}, {"p": 44, "t": 1944, "l": 24, "v": 0.45}, {"p": 51, "t": 1944, "l": 4, "v": 0.45}, {"p": 56, "t": 1948, "l": 4, "v": 0.45}, {"p": 60, "t": 1952, "l": 4, "v": 0.45}, {"p": 51, "t": 1956, "l": 4, "v": 0.45}, {"p": 54, "t": 1960, "l": 4, "v": 0.45}, {"p": 60, "t": 1964, "l": 4, "v": 0.45}, {"p": 37, "t": 1968, "l": 48, "v": 0.45}, {"p": 44, "t": 1968, "l": 48, "v": 0.45}, {"p": 49, "t": 1968, "l": 48, "v": 0.45}, {"p": 52, "t": 1968, "l": 4, "v": 0.35}, {"p": 56, "t": 1972, "l": 4, "v": 0.35}, {"p": 61, "t": 1976, "l": 4, "v": 0.35}, {"p": 56, "t": 1980, "l": 4, "v": 0.35}, {"p": 61, "t": 1984, "l": 4, "v": 0.35}, {"p": 64, "t": 1988, "l": 4, "v": 0.35}, {"p": 56, "t": 1992, "l": 4, "v": 0.35}, {"p": 61, "t": 1996, "l": 4, "v": 0.35}, {"p": 64, "t": 2000, "l": 4, "v": 0.35}, {"p": 56, "t": 2004, "l": 4, "v": 0.35}, {"p": 68, "t": 2004, "l": 9, "v": 1.0}, {"p": 61, "t": 2008, "l": 4, "v": 0.35}, {"p": 64, "t": 2012, "l": 4, "v": 0.35}, {"p": 68, "t": 2013, "l": 3, "v": 1.0}, {"p": 36, "t": 2016, "l": 48, "v": 0.45}, {"p": 44, "t": 2016, "l": 48, "v": 0.45}, {"p": 48, "t": 2016, "l": 48, "v": 0.45}, {"p": 56, "t": 2016, "l": 4, "v": 0.35}, {"p": 68, "t": 2016, "l": 36, "v": 1.0}, {"p": 63, "t": 2020, "l": 4, "v": 0.35}, {"p": 66, "t": 2024, "l": 4, "v": 0.35}, {"p": 56, "t": 2028, "l": 4, "v": 0.35}, {"p": 63, "t": 2032, "l": 4, "v": 0.35}, {"p": 66, "t": 2036, "l": 4, "v": 0.35}, {"p": 56, "t": 2040, "l": 4, "v": 0.35}, {"p": 63, "t": 2044, "l": 4, "v": 0.35}, {"p": 66, "t": 2048, "l": 4, "v": 0.35}, {"p": 56, "t": 2052, "l": 4, "v": 0.35}, {"p": 68, "t": 2052, "l": 9, "v": 1.0}, {"p": 63, "t": 2056, "l": 4, "v": 0.35}, {"p": 66, "t": 2060, "l": 4, "v": 0.35}, {"p": 68, "t": 2061, "l": 3, "v": 1.0}, {"p": 37, "t": 2064, "l": 24, "v": 0.45}, {"p": 49, "t": 2064, "l": 24, "v": 0.45}, {"p": 56, "t": 2064, "l": 4, "v": 0.35}, {"p": 68, "t": 2064, "l": 24, "v": 1.0}, {"p": 61, "t": 2068, "l": 4, "v": 0.35}, {"p": 64, "t": 2072, "l": 4, "v": 0.35}, {"p": 56, "t": 2076, "l": 4, "v": 0.35}, {"p": 61, "t": 2080, "l": 4, "v": 0.35}, {"p": 64, "t": 2084, "l": 4, "v": 0.35}, {"p": 30, "t": 2088, "l": 24, "v": 0.45}, {"p": 42, "t": 2088, "l": 24, "v": 0.45}, {"p": 57, "t": 2088, "l": 4, "v": 0.35}, {"p": 69, "t": 2088, "l": 24, "v": 1.0}, {"p": 61, "t": 2092, "l": 4, "v": 0.35}, {"p": 66, "t": 2096, "l": 4, "v": 0.35}, {"p": 57, "t": 2100, "l": 4, "v": 0.35}, {"p": 61, "t": 2104, "l": 4, "v": 0.35}, {"p": 66, "t": 2108, "l": 4, "v": 0.35}, {"p": 35, "t": 2112, "l": 24, "v": 0.45}, {"p": 47, "t": 2112, "l": 24, "v": 0.45}, {"p": 56, "t": 2112, "l": 4, "v": 0.35}, {"p": 68, "t": 2112, "l": 24, "v": 1.0}, {"p": 59, "t": 2116, "l": 4, "v": 0.35}, {"p": 64, "t": 2120, "l": 4, "v": 0.35}, {"p": 56, "t": 2124, "l": 4, "v": 0.35}, {"p": 59, "t": 2128, "l": 4, "v": 0.35}, {"p": 64, "t": 2132, "l": 4, "v": 0.35}, {"p": 35, "t": 2136, "l": 24, "v": 0.45}, {"p": 47, "t": 2136, "l": 24, "v": 0.45}, {"p": 57, "t": 2136, "l": 4, "v": 0.35}, {"p": 66, "t": 2136, "l": 12, "v": 1.0}, {"p": 59, "t": 2140, "l": 4, "v": 0.35}, {"p": 63, "t": 2144, "l": 4, "v": 0.35}, {"p": 57, "t": 2148, "l": 4, "v": 0.35}, {"p": 71, "t": 2148, "l": 12, "v": 1.0}, {"p": 59, "t": 2152, "l": 4, "v": 0.35}, {"p": 63, "t": 2156, "l": 4, "v": 0.35}, {"p": 40, "t": 2160, "l": 48, "v": 0.45}, {"p": 52, "t": 2160, "l": 48, "v": 0.45}, {"p": 56, "t": 2160, "l": 4, "v": 0.35}, {"p": 64, "t": 2160, "l": 12, "v": 1.0}, {"p": 59, "t": 2164, "l": 4, "v": 0.35}, {"p": 64, "t": 2168, "l": 4, "v": 0.35}, {"p": 56, "t": 2172, "l": 4, "v": 0.35}, {"p": 59, "t": 2176, "l": 4, "v": 0.35}, {"p": 64, "t": 2180, "l": 4, "v": 0.35}, {"p": 68, "t": 2180, "l": 4, "v": 1.0}, {"p": 56, "t": 2184, "l": 4, "v": 0.35}, {"p": 59, "t": 2188, "l": 4, "v": 0.35}, {"p": 64, "t": 2192, "l": 4, "v": 0.35}, {"p": 68, "t": 2192, "l": 4, "v": 1.0}, {"p": 56, "t": 2196, "l": 4, "v": 0.35}, {"p": 71, "t": 2196, "l": 9, "v": 1.0}, {"p": 59, "t": 2200, "l": 4, "v": 0.35}, {"p": 64, "t": 2204, "l": 4, "v": 0.35}, {"p": 71, "t": 2205, "l": 3, "v": 1.0}, {"p": 39, "t": 2208, "l": 48, "v": 0.45}, {"p": 51, "t": 2208, "l": 48, "v": 0.45}, {"p": 59, "t": 2208, "l": 4, "v": 0.35}, {"p": 71, "t": 2208, "l": 36, "v": 1.0}, {"p": 66, "t": 2212, "l": 4, "v": 0.35}, {"p": 69, "t": 2216, "l": 4, "v": 0.35}, {"p": 59, "t": 2220, "l": 4, "v": 0.35}, {"p": 66, "t": 2224, "l": 4, "v": 0.35}, {"p": 69, "t": 2228, "l": 4, "v": 0.35}, {"p": 59, "t": 2232, "l": 4, "v": 0.35}, {"p": 66, "t": 2236, "l": 4, "v": 0.35}, {"p": 69, "t": 2240, "l": 4, "v": 0.35}, {"p": 59, "t": 2244, "l": 4, "v": 0.35}, {"p": 71, "t": 2244, "l": 9, "v": 1.0}, {"p": 66, "t": 2248, "l": 4, "v": 0.35}, {"p": 69, "t": 2252, "l": 4, "v": 0.35}, {"p": 71, "t": 2253, "l": 3, "v": 1.0}, {"p": 40, "t": 2256, "l": 24, "v": 0.45}, {"p": 52, "t": 2256, "l": 24, "v": 0.45}, {"p": 59, "t": 2256, "l": 4, "v": 0.35}, {"p": 71, "t": 2256, "l": 24, "v": 1.0}, {"p": 64, "t": 2260, "l": 4, "v": 0.35}, {"p": 68, "t": 2264, "l": 4, "v": 0.35}, {"p": 59, "t": 2268, "l": 4, "v": 0.35}, {"p": 64, "t": 2272, "l": 4, "v": 0.35}, {"p": 68, "t": 2276, "l": 4, "v": 0.35}, {"p": 39, "t": 2280, "l": 12, "v": 0.45}, {"p": 51, "t": 2280, "l": 12, "v": 0.45}, {"p": 60, "t": 2280, "l": 4, "v": 0.35}, {"p": 72, "t": 2280, "l": 12, "v": 1.0}, {"p": 66, "t": 2284, "l": 4, "v": 0.35}, {"p": 68, "t": 2288, "l": 4, "v": 0.35}, {"p": 37, "t": 2292, "l": 12, "v": 0.45}, {"p": 49, "t": 2292, "l": 12, "v": 0.45}, {"p": 61, "t": 2292, "l": 4, "v": 0.35}, {"p": 73, "t": 2292, "l": 12, "v": 1.0}, {"p": 64, "t": 2296, "l": 4, "v": 0.35}, {"p": 68, "t": 2300, "l": 4, "v": 0.35}, {"p": 36, "t": 2304, "l": 24, "v": 0.45}, {"p": 44, "t": 2304, "l": 24, "v": 0.45}, {"p": 48, "t": 2304, "l": 24, "v": 0.45}, {"p": 63, "t": 2304, "l": 4, "v": 0.35}, {"p": 75, "t": 2304, "l": 24, "v": 1.0}, {"p": 66, "t": 2308, "l": 4, "v": 0.35}, {"p": 68, "t": 2312, "l": 4, "v": 0.35}, {"p": 63, "t": 2316, "l": 4, "v": 0.35}, {"p": 66, "t": 2320, "l": 4, "v": 0.35}, {"p": 68, "t": 2324, "l": 4, "v": 0.35}, {"p": 37, "t": 2328, "l": 24, "v": 0.45}, {"p": 44, "t": 2328, "l": 24, "v": 0.45}, {"p": 49, "t": 2328, "l": 24, "v": 0.45}, {"p": 64, "t": 2328, "l": 4, "v": 0.35}, {"p": 76, "t": 2328, "l": 24, "v": 1.0}, {"p": 68, "t": 2332, "l": 4, "v": 0.35}, {"p": 73, "t": 2336, "l": 4, "v": 0.35}, {"p": 64, "t": 2340, "l": 4, "v": 0.35}, {"p": 68, "t": 2344, "l": 4, "v": 0.35}, {"p": 73, "t": 2348, "l": 4, "v": 0.35}, {"p": 30, "t": 2352, "l": 24, "v": 0.45}, {"p": 42, "t": 2352, "l": 24, "v": 0.45}, {"p": 62, "t": 2352, "l": 4, "v": 0.35}, {"p": 74, "t": 2352, "l": 24, "v": 1.0}, {"p": 66, "t": 2356, "l": 4, "v": 0.35}, {"p": 69, "t": 2360, "l": 4, "v": 0.35}, {"p": 62, "t": 2364, "l": 4, "v": 0.35}, {"p": 66, "t": 2368, "l": 4, "v": 0.35}, {"p": 69, "t": 2372, "l": 4, "v": 0.35}, {"p": 32, "t": 2376, "l": 24, "v": 0.45}, {"p": 44, "t": 2376, "l": 24, "v": 0.45}, {"p": 60, "t": 2376, "l": 4, "v": 0.35}, {"p": 72, "t": 2376, "l": 24, "v": 1.0}, {"p": 66, "t": 2380, "l": 4, "v": 0.35}, {"p": 68, "t": 2384, "l": 4, "v": 0.35}, {"p": 60, "t": 2388, "l": 4, "v": 0.35}, {"p": 66, "t": 2392, "l": 4, "v": 0.35}, {"p": 68, "t": 2396, "l": 4, "v": 0.35}, {"p": 37, "t": 2400, "l": 24, "v": 0.45}, {"p": 49, "t": 2400, "l": 24, "v": 0.45}, {"p": 61, "t": 2400, "l": 4, "v": 0.35}, {"p": 73, "t": 2400, "l": 36, "v": 1.0}, {"p": 64, "t": 2404, "l": 4, "v": 0.35}, {"p": 68, "t": 2408, "l": 4, "v": 0.35}, {"p": 61, "t": 2412, "l": 4, "v": 0.35}, {"p": 64, "t": 2416, "l": 4, "v": 0.35}, {"p": 68, "t": 2420, "l": 4, "v": 0.35}, {"p": 30, "t": 2424, "l": 24, "v": 0.45}, {"p": 42, "t": 2424, "l": 24, "v": 0.45}, {"p": 61, "t": 2424, "l": 4, "v": 0.35}, {"p": 65, "t": 2428, "l": 4, "v": 0.35}, {"p": 68, "t": 2432, "l": 4, "v": 0.35}, {"p": 61, "t": 2436, "l": 4, "v": 0.35}, {"p": 73, "t": 2436, "l": 12, "v": 1.0}, {"p": 65, "t": 2440, "l": 4, "v": 0.35}, {"p": 68, "t": 2444, "l": 4, "v": 0.35}, {"p": 37, "t": 2448, "l": 12, "v": 0.45}, {"p": 49, "t": 2448, "l": 12, "v": 0.45}, {"p": 61, "t": 2448, "l": 4, "v": 0.35}, {"p": 74, "t": 2448, "l": 36, "v": 1.0}, {"p": 66, "t": 2452, "l": 4, "v": 0.35}, {"p": 69, "t": 2456, "l": 4, "v": 0.35}, {"p": 42, "t": 2460, "l": 12, "v": 0.45}, {"p": 54, "t": 2460, "l": 12, "v": 0.45}, {"p": 61, "t": 2460, "l": 4, "v": 0.35}, {"p": 66, "t": 2464, "l": 4, "v": 0.35}, {"p": 69, "t": 2468, "l": 4, "v": 0.35}, {"p": 45, "t": 2472, "l": 12, "v": 0.45}, {"p": 57, "t": 2472, "l": 12, "v": 0.45}, {"p": 61, "t": 2472, "l": 4, "v": 0.35}, {"p": 66, "t": 2476, "l": 4, "v": 0.35}, {"p": 69, "t": 2480, "l": 4, "v": 0.35}, {"p": 42, "t": 2484, "l": 12, "v": 0.45}, {"p": 54, "t": 2484, "l": 12, "v": 0.45}, {"p": 61, "t": 2484, "l": 4, "v": 0.35}, {"p": 72, "t": 2484, "l": 12, "v": 1.0}, {"p": 66, "t": 2488, "l": 4, "v": 0.35}, {"p": 69, "t": 2492, "l": 4, "v": 0.35}, {"p": 37, "t": 2496, "l": 24, "v": 0.45}, {"p": 49, "t": 2496, "l": 24, "v": 0.45}, {"p": 61, "t": 2496, "l": 4, "v": 0.35}, {"p": 73, "t": 2496, "l": 36, "v": 1.0}, {"p": 65, "t": 2500, "l": 4, "v": 0.35}, {"p": 68, "t": 2504, "l": 4, "v": 0.35}, {"p": 61, "t": 2508, "l": 4, "v": 0.35}, {"p": 65, "t": 2512, "l": 4, "v": 0.35}, {"p": 68, "t": 2516, "l": 4, "v": 0.35}, {"p": 30, "t": 2520, "l": 24, "v": 0.45}, {"p": 42, "t": 2520, "l": 24, "v": 0.45}, {"p": 61, "t": 2520, "l": 4, "v": 0.35}, {"p": 65, "t": 2524, "l": 4, "v": 0.35}, {"p": 68, "t": 2528, "l": 4, "v": 0.35}, {"p": 61, "t": 2532, "l": 4, "v": 0.35}, {"p": 73, "t": 2532, "l": 12, "v": 1.0}, {"p": 65, "t": 2536, "l": 4, "v": 0.35}, {"p": 68, "t": 2540, "l": 4, "v": 0.35}, {"p": 37, "t": 2544, "l": 12, "v": 0.45}, {"p": 49, "t": 2544, "l": 12, "v": 0.45}, {"p": 61, "t": 2544, "l": 4, "v": 0.35}, {"p": 74, "t": 2544, "l": 36, "v": 1.0}, {"p": 66, "t": 2548, "l": 4, "v": 0.35}, {"p": 69, "t": 2552, "l": 4, "v": 0.35}, {"p": 42, "t": 2556, "l": 12, "v": 0.45}, {"p": 54, "t": 2556, "l": 12, "v": 0.45}, {"p": 61, "t": 2556, "l": 4, "v": 0.35}, {"p": 66, "t": 2560, "l": 4, "v": 0.35}, {"p": 69, "t": 2564, "l": 4, "v": 0.35}, {"p": 45, "t": 2568, "l": 12, "v": 0.45}, {"p": 57, "t": 2568, "l": 12, "v": 0.45}, {"p": 61, "t": 2568, "l": 4, "v": 0.35}, {"p": 66, "t": 2572, "l": 4, "v": 0.35}, {"p": 69, "t": 2576, "l": 4, "v": 0.35}, {"p": 42, "t": 2580, "l": 12, "v": 0.45}, {"p": 54, "t": 2580, "l": 12, "v": 0.45}, {"p": 61, "t": 2580, "l": 4, "v": 0.35}, {"p": 72, "t": 2580, "l": 12, "v": 1.0}, {"p": 66, "t": 2584, "l": 4, "v": 0.35}, {"p": 69, "t": 2588, "l": 4, "v": 0.35}, {"p": 37, "t": 2592, "l": 24, "v": 0.45}, {"p": 49, "t": 2592, "l": 24, "v": 0.45}, {"p": 61, "t": 2592, "l": 4, "v": 0.35}, {"p": 73, "t": 2592, "l": 24, "v": 1.0}, {"p": 65, "t": 2596, "l": 4, "v": 0.35}, {"p": 68, "t": 2600, "l": 4, "v": 0.35}, {"p": 61, "t": 2604, "l": 4, "v": 0.35}, {"p": 65, "t": 2608, "l": 4, "v": 0.35}, {"p": 68, "t": 2612, "l": 4, "v": 0.35}, {"p": 30, "t": 2616, "l": 24, "v": 0.45}, {"p": 42, "t": 2616, "l": 24, "v": 0.45}, {"p": 61, "t": 2616, "l": 4, "v": 0.35}, {"p": 73, "t": 2616, "l": 24, "v": 1.0}, {"p": 66, "t": 2620, "l": 4, "v": 0.35}, {"p": 69, "t": 2624, "l": 4, "v": 0.35}, {"p": 61, "t": 2628, "l": 4, "v": 0.35}, {"p": 66, "t": 2632, "l": 4, "v": 0.35}, {"p": 69, "t": 2636, "l": 4, "v": 0.35}, {"p": 39, "t": 2640, "l": 36, "v": 0.45}, {"p": 51, "t": 2640, "l": 36, "v": 0.45}, {"p": 59, "t": 2640, "l": 4, "v": 0.35}, {"p": 71, "t": 2640, "l": 36, "v": 1.0}, {"p": 66, "t": 2644, "l": 4, "v": 0.35}, {"p": 69, "t": 2648, "l": 4, "v": 0.35}, {"p": 59, "t": 2652, "l": 4, "v": 0.35}, {"p": 66, "t": 2656, "l": 4, "v": 0.35}, {"p": 69, "t": 2660, "l": 4, "v": 0.35}, {"p": 59, "t": 2664, "l": 4, "v": 0.35}, {"p": 66, "t": 2668, "l": 4, "v": 0.35}, {"p": 69, "t": 2672, "l": 4, "v": 0.35}, {"p": 40, "t": 2676, "l": 12, "v": 0.45}, {"p": 52, "t": 2676, "l": 12, "v": 0.45}, {"p": 59, "t": 2676, "l": 4, "v": 0.35}, {"p": 71, "t": 2676, "l": 12, "v": 1.0}, {"p": 64, "t": 2680, "l": 4, "v": 0.35}, {"p": 68, "t": 2684, "l": 4, "v": 0.35}, {"p": 37, "t": 2688, "l": 12, "v": 0.45}, {"p": 49, "t": 2688, "l": 12, "v": 0.45}, {"p": 57, "t": 2688, "l": 3, "v": 0.45}, {"p": 69, "t": 2691, "l": 3, "v": 1.0}, {"p": 64, "t": 2694, "l": 3, "v": 0.45}, {"p": 68, "t": 2697, "l": 3, "v": 0.45}, {"p": 39, "t": 2700, "l": 12, "v": 0.45}, {"p": 51, "t": 2700, "l": 12, "v": 0.45}, {"p": 57, "t": 2700, "l": 3, "v": 0.45}, {"p": 69, "t": 2703, "l": 3, "v": 1.0}, {"p": 63, "t": 2706, "l": 3, "v": 0.45}, {"p": 66, "t": 2709, "l": 3, "v": 0.45}, {"p": 36, "t": 2712, "l": 12, "v": 0.45}, {"p": 48, "t": 2712, "l": 12, "v": 0.45}, {"p": 56, "t": 2712, "l": 3, "v": 0.45}, {"p": 68, "t": 2715, "l": 3, "v": 1.0}, {"p": 63, "t": 2718, "l": 3, "v": 0.45}, {"p": 66, "t": 2721, "l": 3, "v": 0.45}, {"p": 37, "t": 2724, "l": 12, "v": 0.45}, {"p": 49, "t": 2724, "l": 12, "v": 0.45}, {"p": 56, "t": 2724, "l": 3, "v": 0.45}, {"p": 68, "t": 2727, "l": 3, "v": 1.0}, {"p": 61, "t": 2730, "l": 3, "v": 0.45}, {"p": 64, "t": 2733, "l": 3, "v": 0.45}, {"p": 33, "t": 2736, "l": 24, "v": 0.45}, {"p": 45, "t": 2736, "l": 24, "v": 0.45}, {"p": 54, "t": 2736, "l": 4, "v": 0.35}, {"p": 66, "t": 2736, "l": 24, "v": 1.0}, {"p": 61, "t": 2740, "l": 4, "v": 0.35}, {"p": 63, "t": 2744, "l": 4, "v": 0.35}, {"p": 54, "t": 2748, "l": 4, "v": 0.35}, {"p": 61, "t": 2752, "l": 4, "v": 0.35}, {"p": 63, "t": 2756, "l": 4, "v": 0.35}, {"p": 32, "t": 2760, "l": 12, "v": 0.45}, {"p": 44, "t": 2760, "l": 12, "v": 0.45}, {"p": 56, "t": 2760, "l": 4, "v": 0.35}, {"p": 68, "t": 2760, "l": 12, "v": 1.0}, {"p": 61, "t": 2764, "l": 4, "v": 0.35}, {"p": 63, "t": 2768, "l": 4, "v": 0.35}, {"p": 30, "t": 2772, "l": 12, "v": 0.45}, {"p": 42, "t": 2772, "l": 12, "v": 0.45}, {"p": 57, "t": 2772, "l": 4, "v": 0.35}, {"p": 69, "t": 2772, "l": 12, "v": 1.0}, {"p": 61, "t": 2776, "l": 4, "v": 0.35}, {"p": 63, "t": 2780, "l": 4, "v": 0.35}, {"p": 32, "t": 2784, "l": 24, "v": 0.45}, {"p": 44, "t": 2784, "l": 24, "v": 0.45}, {"p": 56, "t": 2784, "l": 4, "v": 0.35}, {"p": 68, "t": 2784, "l": 24, "v": 1.0}, {"p": 61, "t": 2788, "l": 4, "v": 0.35}, {"p": 64, "t": 2792, "l": 4, "v": 0.35}, {"p": 56, "t": 2796, "l": 4, "v": 0.35}, {"p": 61, "t": 2800, "l": 4, "v": 0.35}, {"p": 64, "t": 2804, "l": 4, "v": 0.35}, {"p": 32, "t": 2808, "l": 24, "v": 0.45}, {"p": 44, "t": 2808, "l": 24, "v": 0.45}, {"p": 54, "t": 2808, "l": 4, "v": 0.35}, {"p": 68, "t": 2808, "l": 24, "v": 1.0}, {"p": 60, "t": 2812, "l": 4, "v": 0.35}, {"p": 63, "t": 2816, "l": 4, "v": 0.35}, {"p": 54, "t": 2820, "l": 4, "v": 0.35}, {"p": 60, "t": 2824, "l": 4, "v": 0.35}, {"p": 63, "t": 2828, "l": 4, "v": 0.35}, {"p": 37, "t": 2832, "l": 48, "v": 0.45}, {"p": 44, "t": 2832, "l": 36, "v": 0.45}, {"p": 52, "t": 2832, "l": 4, "v": 0.4}, {"p": 61, "t": 2832, "l": 12, "v": 1.0}, {"p": 56, "t": 2836, "l": 4, "v": 0.4}, {"p": 61, "t": 2840, "l": 4, "v": 0.4}, {"p": 56, "t": 2844, "l": 4, "v": 0.35}, {"p": 61, "t": 2848, "l": 4, "v": 0.35}, {"p": 64, "t": 2852, "l": 4, "v": 0.35}, {"p": 56, "t": 2856, "l": 4, "v": 0.35}, {"p": 61, "t": 2860, "l": 4, "v": 0.35}, {"p": 64, "t": 2864, "l": 4, "v": 0.35}, {"p": 44, "t": 2868, "l": 9, "v": 0.45}, {"p": 56, "t": 2868, "l": 4, "v": 0.35}, {"p": 61, "t": 2872, "l": 4, "v": 0.35}, {"p": 64, "t": 2876, "l": 4, "v": 0.35}, {"p": 44, "t": 2877, "l": 3, "v": 0.45}, {"p": 36, "t": 2880, "l": 48, "v": 0.45}, {"p": 44, "t": 2880, "l": 36, "v": 0.45}, {"p": 56, "t": 2880, "l": 4, "v": 0.35}, {"p": 63, "t": 2884, "l": 4, "v": 0.35}, {"p": 66, "t": 2888, "l": 4, "v": 0.35}, {"p": 56, "t": 2892, "l": 4, "v": 0.35}, {"p": 63, "t": 2896, "l": 4, "v": 0.35}, {"p": 66, "t": 2900, "l": 4, "v": 0.35}, {"p": 56, "t": 2904, "l": 4, "v": 0.35}, {"p": 63, "t": 2908, "l": 4, "v": 0.35}, {"p": 66, "t": 2912, "l": 4, "v": 0.35}, {"p": 44, "t": 2916, "l": 9, "v": 0.45}, {"p": 56, "t": 2916, "l": 4, "v": 0.35}, {"p": 63, "t": 2920, "l": 4, "v": 0.35}, {"p": 66, "t": 2924, "l": 4, "v": 0.35}, {"p": 44, "t": 2925, "l": 3, "v": 0.45}, {"p": 37, "t": 2928, "l": 48, "v": 0.45}, {"p": 44, "t": 2928, "l": 36, "v": 0.45}, {"p": 56, "t": 2928, "l": 4, "v": 0.45}, {"p": 64, "t": 2932, "l": 4, "v": 0.45}, {"p": 61, "t": 2936, "l": 4, "v": 0.45}, {"p": 68, "t": 2940, "l": 4, "v": 0.45}, {"p": 64, "t": 2944, "l": 4, "v": 0.45}, {"p": 73, "t": 2948, "l": 4, "v": 0.45}, {"p": 68, "t": 2952, "l": 4, "v": 0.45}, {"p": 76, "t": 2956, "l": 4, "v": 0.45}, {"p": 73, "t": 2960, "l": 4, "v": 0.45}, {"p": 44, "t": 2964, "l": 9, "v": 0.45}, {"p": 80, "t": 2964, "l": 4, "v": 0.45}, {"p": 76, "t": 2968, "l": 4, "v": 0.45}, {"p": 73, "t": 2972, "l": 4, "v": 0.45}, {"p": 44, "t": 2973, "l": 3, "v": 0.45}, {"p": 32, "t": 2976, "l": 48, "v": 0.45}, {"p": 44, "t": 2976, "l": 36, "v": 0.45}, {"p": 72, "t": 2976, "l": 4, "v": 0.45}, {"p": 75, "t": 2980, "l": 4, "v": 0.45}, {"p": 69, "t": 2984, "l": 4, "v": 0.45}, {"p": 72, "t": 2988, "l": 4, "v": 0.45}, {"p": 66, "t": 2992, "l": 4, "v": 0.45}, {"p": 69, "t": 2996, "l": 4, "v": 0.45}, {"p": 63, "t": 3000, "l": 4, "v": 0.45}, {"p": 66, "t": 3004, "l": 4, "v": 0.45}, {"p": 57, "t": 3008, "l": 4, "v": 0.45}, {"p": 44, "t": 3012, "l": 9, "v": 0.45}, {"p": 60, "t": 3012, "l": 3, "v": 0.45}, {"p": 57, "t": 3015, "l": 3, "v": 0.45}, {"p": 56, "t": 3018, "l": 3, "v": 0.45}, {"p": 44, "t": 3021, "l": 3, "v": 0.45}, {"p": 54, "t": 3021, "l": 3, "v": 0.45}, {"p": 37, "t": 3024, "l": 48, "v": 0.45}, {"p": 44, "t": 3024, "l": 36, "v": 0.45}, {"p": 52, "t": 3024, "l": 4, "v": 0.45}, {"p": 61, "t": 3028, "l": 4, "v": 0.45}, {"p": 64, "t": 3032, "l": 4, "v": 0.45}, {"p": 61, "t": 3036, "l": 4, "v": 0.45}, {"p": 68, "t": 3040, "l": 4, "v": 0.45}, {"p": 64, "t": 3044, "l": 4, "v": 0.45}, {"p": 73, "t": 3048, "l": 4, "v": 0.45}, {"p": 68, "t": 3052, "l": 4, "v": 0.45}, {"p": 76, "t": 3056, "l": 4, "v": 0.45}, {"p": 44, "t": 3060, "l": 9, "v": 0.45}, {"p": 73, "t": 3060, "l": 3, "v": 0.45}, {"p": 80, "t": 3063, "l": 3, "v": 0.45}, {"p": 76, "t": 3066, "l": 3, "v": 0.45}, {"p": 44, "t": 3069, "l": 3, "v": 0.45}, {"p": 73, "t": 3069, "l": 3, "v": 0.45}, {"p": 32, "t": 3072, "l": 48, "v": 0.45}, {"p": 44, "t": 3072, "l": 36, "v": 0.45}, {"p": 72, "t": 3072, "l": 4, "v": 0.45}, {"p": 75, "t": 3076, "l": 4, "v": 0.45}, {"p": 69, "t": 3080, "l": 4, "v": 0.45}, {"p": 72, "t": 3084, "l": 4, "v": 0.45}, {"p": 66, "t": 3088, "l": 4, "v": 0.45}, {"p": 69, "t": 3092, "l": 4, "v": 0.45}, {"p": 63, "t": 3096, "l": 4, "v": 0.45}, {"p": 66, "t": 3100, "l": 4, "v": 0.45}, {"p": 57, "t": 3104, "l": 4, "v": 0.45}, {"p": 44, "t": 3108, "l": 9, "v": 0.45}, {"p": 60, "t": 3108, "l": 3, "v": 0.45}, {"p": 57, "t": 3111, "l": 3, "v": 0.45}, {"p": 56, "t": 3114, "l": 3, "v": 0.45}, {"p": 44, "t": 3117, "l": 3, "v": 0.45}, {"p": 54, "t": 3117, "l": 3, "v": 0.45}, {"p": 37, "t": 3120, "l": 48, "v": 0.45}, {"p": 52, "t": 3120, "l": 4, "v": 0.45}, {"p": 61, "t": 3120, "l": 4, "v": 0.45}, {"p": 56, "t": 3124, "l": 4, "v": 0.45}, {"p": 61, "t": 3128, "l": 4, "v": 0.45}, {"p": 64, "t": 3132, "l": 4, "v": 0.45}, {"p": 61, "t": 3136, "l": 4, "v": 0.45}, {"p": 56, "t": 3140, "l": 4, "v": 0.45}, {"p": 49, "t": 3144, "l": 24, "v": 0.45}, {"p": 52, "t": 3147, "l": 4, "v": 0.45}, {"p": 56, "t": 3151, "l": 4, "v": 0.45}, {"p": 61, "t": 3155, "l": 4, "v": 0.45}, {"p": 56, "t": 3159, "l": 4, "v": 0.45}, {"p": 52, "t": 3163, "l": 4, "v": 0.45}, {"p": 37, "t": 3168, "l": 48, "v": 0.45}, {"p": 44, "t": 3168, "l": 24, "v": 0.45}, {"p": 49, "t": 3171, "l": 4, "v": 0.45}, {"p": 52, "t": 3175, "l": 4, "v": 0.45}, {"p": 56, "t": 3179, "l": 4, "v": 0.45}, {"p": 52, "t": 3183, "l": 4, "v": 0.45}, {"p": 49, "t": 3187, "l": 4, "v": 0.45}, {"p": 44, "t": 3192, "l": 4, "v": 0.45}, {"p": 49, "t": 3196, "l": 4, "v": 0.45}, {"p": 44, "t": 3200, "l": 4, "v": 0.45}, {"p": 40, "t": 3204, "l": 4, "v": 0.45}, {"p": 44, "t": 3208, "l": 4, "v": 0.45}, {"p": 40, "t": 3212, "l": 4, "v": 0.45}, {"p": 37, "t": 3216, "l": 24, "v": 0.45}, {"p": 37, "t": 3228, "l": 24, "v": 0.45}, {"p": 44, "t": 3228, "l": 24, "v": 0.45}, {"p": 49, "t": 3228, "l": 24, "v": 0.45}, {"p": 52, "t": 3228, "l": 24, "v": 1.0}, {"p": 56, "t": 3228, "l": 24, "v": 1.0}, {"p": 61, "t": 3228, "l": 24, "v": 1.0}, {"p": 37, "t": 3264, "l": 48, "v": 0.45}, {"p": 44, "t": 3264, "l": 48, "v": 0.45}, {"p": 49, "t": 3264, "l": 48, "v": 0.45}, {"p": 52, "t": 3264, "l": 48, "v": 1.0}, {"p": 56, "t": 3264, "l": 48, "v": 1.0}, {"p": 61, "t": 3264, "l": 48, "v": 1.0}]}, {"format": "paper-music-song", "version": 1, "title": "カノン（パッヘルベル）", "bpm": 56, "bar": 16, "grid": 4, "notes": [{"p": 50, "t": 0, "l": 4, "v": 0.5}, {"p": 45, "t": 4, "l": 4, "v": 0.5}, {"p": 69, "t": 6, "l": 1, "v": 0.32}, {"p": 47, "t": 8, "l": 4, "v": 0.5}, {"p": 42, "t": 12, "l": 4, "v": 0.5}, {"p": 69, "t": 14, "l": 1, "v": 0.32}, {"p": 43, "t": 16, "l": 4, "v": 0.5}, {"p": 38, "t": 20, "l": 4, "v": 0.5}, {"p": 62, "t": 22, "l": 1, "v": 0.32}, {"p": 43, "t": 24, "l": 4, "v": 0.5}, {"p": 45, "t": 28, "l": 4, "v": 0.5}, {"p": 73, "t": 30, "l": 1, "v": 0.32}, {"p": 50, "t": 32, "l": 4, "v": 0.5}, {"p": 78, "t": 32, "l": 4, "v": 1}, {"p": 45, "t": 36, "l": 4, "v": 0.5}, {"p": 76, "t": 36, "l": 4, "v": 1}, {"p": 73, "t": 38, "l": 1, "v": 0.32}, {"p": 86, "t": 38, "l": 1, "v": 0.3}, {"p": 47, "t": 40, "l": 4, "v": 0.5}, {"p": 74, "t": 40, "l": 4, "v": 1}, {"p": 42, "t": 44, "l": 4, "v": 0.5}, {"p": 73, "t": 44, "l": 4, "v": 1}, {"p": 61, "t": 46, "l": 1, "v": 0.32}, {"p": 43, "t": 48, "l": 4, "v": 0.5}, {"p": 71, "t": 48, "l": 4, "v": 1}, {"p": 38, "t": 52, "l": 4, "v": 0.5}, {"p": 69, "t": 52, "l": 4, "v": 1}, {"p": 66, "t": 54, "l": 1, "v": 0.32}, {"p": 43, "t": 56, "l": 4, "v": 0.5}, {"p": 71, "t": 56, "l": 4, "v": 1}, {"p": 45, "t": 60, "l": 4, "v": 0.5}, {"p": 73, "t": 60, "l": 4, "v": 1}, {"p": 64, "t": 62, "l": 1, "v": 0.32}, {"p": 81, "t": 62, "l": 1, "v": 0.3}, {"p": 50, "t": 64, "l": 4, "v": 0.5}, {"p": 74, "t": 64, "l": 4, "v": 1}, {"p": 45, "t": 68, "l": 4, "v": 0.5}, {"p": 73, "t": 68, "l": 4, "v": 1}, {"p": 64, "t": 70, "l": 1, "v": 0.32}, {"p": 83, "t": 70, "l": 1, "v": 0.3}, {"p": 47, "t": 72, "l": 4, "v": 0.5}, {"p": 71, "t": 72, "l": 4, "v": 1}, {"p": 42, "t": 76, "l": 4, "v": 0.5}, {"p": 69, "t": 76, "l": 4, "v": 1}, {"p": 66, "t": 78, "l": 1, "v": 0.32}, {"p": 43, "t": 80, "l": 4, "v": 0.5}, {"p": 67, "t": 80, "l": 4, "v": 1}, {"p": 38, "t": 84, "l": 4, "v": 0.5}, {"p": 66, "t": 84, "l": 4, "v": 1}, {"p": 57, "t": 86, "l": 1, "v": 0.32}, {"p": 43, "t": 88, "l": 4, "v": 0.5}, {"p": 67, "t": 88, "l": 4, "v": 1}, {"p": 45, "t": 92, "l": 4, "v": 0.5}, {"p": 64, "t": 92, "l": 4, "v": 1}, {"p": 69, "t": 94, "l": 1, "v": 0.32}, {"p": 78, "t": 94, "l": 1, "v": 0.3}, {"p": 50, "t": 96, "l": 4, "v": 0.5}, {"p": 62, "t": 96, "l": 2, "v": 1}, {"p": 66, "t": 98, "l": 2, "v": 1}, {"p": 45, "t": 100, "l": 4, "v": 0.5}, {"p": 69, "t": 100, "l": 2, "v": 1}, {"p": 67, "t": 102, "l": 2, "v": 1}, {"p": 86, "t": 102, "l": 1, "v": 0.3}, {"p": 47, "t": 104, "l": 4, "v": 0.5}, {"p": 66, "t": 104, "l": 2, "v": 1}, {"p": 62, "t": 106, "l": 2, "v": 1}, {"p": 42, "t": 108, "l": 4, "v": 0.5}, {"p": 66, "t": 108, "l": 2, "v": 1}, {"p": 64, "t": 110, "l": 2, "v": 1}, {"p": 69, "t": 110, "l": 1, "v": 0.32}, {"p": 43, "t": 112, "l": 4, "v": 0.5}, {"p": 62, "t": 112, "l": 2, "v": 1}, {"p": 59, "t": 114, "l": 2, "v": 1}, {"p": 38, "t": 116, "l": 4, "v": 0.5}, {"p": 62, "t": 116, "l": 2, "v": 1}, {"p": 69, "t": 118, "l": 2, "v": 1}, {"p": 43, "t": 120, "l": 4, "v": 0.5}, {"p": 67, "t": 120, "l": 2, "v": 1}, {"p": 71, "t": 122, "l": 2, "v": 1}, {"p": 45, "t": 124, "l": 4, "v": 0.5}, {"p": 69, "t": 124, "l": 2, "v": 1}, {"p": 67, "t": 126, "l": 2, "v": 1}, {"p": 73, "t": 126, "l": 1, "v": 0.32}, {"p": 81, "t": 126, "l": 1, "v": 0.3}, {"p": 50, "t": 128, "l": 4, "v": 0.5}, {"p": 66, "t": 128, "l": 2, "v": 1}, {"p": 62, "t": 130, "l": 2, "v": 1}, {"p": 45, "t": 132, "l": 4, "v": 0.5}, {"p": 64, "t": 132, "l": 2, "v": 1}, {"p": 73, "t": 134, "l": 2, "v": 1}, {"p": 90, "t": 134, "l": 1, "v": 0.3}, {"p": 47, "t": 136, "l": 4, "v": 0.5}, {"p": 74, "t": 136, "l": 2, "v": 1}, {"p": 78, "t": 138, "l": 2, "v": 1}, {"p": 42, "t": 140, "l": 4, "v": 0.5}, {"p": 81, "t": 140, "l": 2, "v": 1}, {"p": 61, "t": 142, "l": 1, "v": 0.32}, {"p": 69, "t": 142, "l": 2, "v": 1}, {"p": 43, "t": 144, "l": 4, "v": 0.5}, {"p": 71, "t": 144, "l": 2, "v": 1}, {"p": 67, "t": 146, "l": 2, "v": 1}, {"p": 38, "t": 148, "l": 4, "v": 0.5}, {"p": 69, "t": 148, "l": 2, "v": 1}, {"p": 66, "t": 150, "l": 2, "v": 1}, {"p": 43, "t": 152, "l": 4, "v": 0.5}, {"p": 62, "t": 152, "l": 2, "v": 1}, {"p": 74, "t": 154, "l": 4, "v": 1}, {"p": 45, "t": 156, "l": 4, "v": 0.5}, {"p": 64, "t": 158, "l": 1, "v": 0.32}, {"p": 73, "t": 158, "l": 2, "v": 1}, {"p": 86, "t": 158, "l": 1, "v": 0.3}, {"p": 50, "t": 160, "l": 4, "v": 0.5}, {"p": 74, "t": 160, "l": 1, "v": 1}, {"p": 73, "t": 161, "l": 1, "v": 1}, {"p": 74, "t": 162, "l": 1, "v": 1}, {"p": 62, "t": 163, "l": 1, "v": 1}, {"p": 45, "t": 164, "l": 4, "v": 0.5}, {"p": 61, "t": 164, "l": 1, "v": 1}, {"p": 69, "t": 165, "l": 1, "v": 1}, {"p": 64, "t": 166, "l": 1, "v": 1}, {"p": 66, "t": 167, "l": 1, "v": 1}, {"p": 47, "t": 168, "l": 4, "v": 0.5}, {"p": 62, "t": 168, "l": 1, "v": 1}, {"p": 74, "t": 169, "l": 1, "v": 1}, {"p": 73, "t": 170, "l": 1, "v": 1}, {"p": 71, "t": 171, "l": 1, "v": 1}, {"p": 42, "t": 172, "l": 4, "v": 0.5}, {"p": 73, "t": 172, "l": 1, "v": 1}, {"p": 78, "t": 173, "l": 1, "v": 1}, {"p": 66, "t": 174, "l": 1, "v": 0.32}, {"p": 81, "t": 174, "l": 1, "v": 1}, {"p": 83, "t": 175, "l": 1, "v": 1}, {"p": 43, "t": 176, "l": 4, "v": 0.5}, {"p": 79, "t": 176, "l": 1, "v": 1}, {"p": 78, "t": 177, "l": 1, "v": 1}, {"p": 76, "t": 178, "l": 1, "v": 1}, {"p": 79, "t": 179, "l": 1, "v": 1}, {"p": 38, "t": 180, "l": 4, "v": 0.5}, {"p": 78, "t": 180, "l": 1, "v": 1}, {"p": 76, "t": 181, "l": 1, "v": 1}, {"p": 57, "t": 182, "l": 1, "v": 0.32}, {"p": 74, "t": 182, "l": 1, "v": 1}, {"p": 73, "t": 183, "l": 1, "v": 1}, {"p": 43, "t": 184, "l": 4, "v": 0.5}, {"p": 71, "t": 184, "l": 1, "v": 1}, {"p": 69, "t": 185, "l": 1, "v": 1}, {"p": 67, "t": 186, "l": 1, "v": 1}, {"p": 66, "t": 187, "l": 1, "v": 1}, {"p": 45, "t": 188, "l": 4, "v": 0.5}, {"p": 64, "t": 188, "l": 1, "v": 1}, {"p": 67, "t": 189, "l": 1, "v": 1}, {"p": 66, "t": 190, "l": 1, "v": 1}, {"p": 69, "t": 190, "l": 1, "v": 0.32}, {"p": 64, "t": 191, "l": 1, "v": 1}, {"p": 50, "t": 192, "l": 4, "v": 0.5}, {"p": 62, "t": 192, "l": 1, "v": 1}, {"p": 64, "t": 193, "l": 1, "v": 1}, {"p": 66, "t": 194, "l": 1, "v": 1}, {"p": 67, "t": 195, "l": 1, "v": 1}, {"p": 45, "t": 196, "l": 4, "v": 0.5}, {"p": 69, "t": 196, "l": 1, "v": 1}, {"p": 64, "t": 197, "l": 1, "v": 1}, {"p": 69, "t": 198, "l": 1, "v": 1}, {"p": 67, "t": 199, "l": 1, "v": 1}, {"p": 47, "t": 200, "l": 4, "v": 0.5}, {"p": 66, "t": 200, "l": 1, "v": 1}, {"p": 71, "t": 201, "l": 1, "v": 1}, {"p": 69, "t": 202, "l": 1, "v": 1}, {"p": 67, "t": 203, "l": 1, "v": 1}, {"p": 42, "t": 204, "l": 4, "v": 0.5}, {"p": 69, "t": 204, "l": 1, "v": 1}, {"p": 67, "t": 205, "l": 1, "v": 1}, {"p": 66, "t": 206, "l": 1, "v": 1}, {"p": 64, "t": 207, "l": 1, "v": 1}, {"p": 43, "t": 208, "l": 4, "v": 0.5}, {"p": 62, "t": 208, "l": 1, "v": 1}, {"p": 59, "t": 209, "l": 1, "v": 1}, {"p": 71, "t": 210, "l": 1, "v": 1}, {"p": 73, "t": 211, "l": 1, "v": 1}, {"p": 38, "t": 212, "l": 4, "v": 0.5}, {"p": 74, "t": 212, "l": 1, "v": 1}, {"p": 73, "t": 213, "l": 1, "v": 1}, {"p": 62, "t": 214, "l": 1, "v": 0.32}, {"p": 71, "t": 214, "l": 1, "v": 1}, {"p": 69, "t": 215, "l": 1, "v": 1}, {"p": 43, "t": 216, "l": 4, "v": 0.5}, {"p": 67, "t": 216, "l": 1, "v": 1}, {"p": 66, "t": 217, "l": 1, "v": 1}, {"p": 64, "t": 218, "l": 1, "v": 1}, {"p": 71, "t": 219, "l": 1, "v": 1}, {"p": 45, "t": 220, "l": 4, "v": 0.5}, {"p": 69, "t": 220, "l": 1, "v": 1}, {"p": 71, "t": 221, "l": 1, "v": 1}, {"p": 69, "t": 222, "l": 1, "v": 1}, {"p": 73, "t": 222, "l": 1, "v": 0.32}, {"p": 67, "t": 223, "l": 1, "v": 1}, {"p": 50, "t": 224, "l": 4, "v": 0.5}, {"p": 66, "t": 224, "l": 4, "v": 1}, {"p": 45, "t": 228, "l": 4, "v": 0.5}, {"p": 78, "t": 228, "l": 2, "v": 1}, {"p": 73, "t": 230, "l": 1, "v": 0.32}, {"p": 76, "t": 230, "l": 2, "v": 1}, {"p": 81, "t": 230, "l": 1, "v": 0.3}, {"p": 47, "t": 232, "l": 4, "v": 0.5}, {"p": 74, "t": 232, "l": 2, "v": 1}, {"p": 78, "t": 234, "l": 6, "v": 1}, {"p": 42, "t": 236, "l": 4, "v": 0.5}, {"p": 61, "t": 238, "l": 1, "v": 0.32}, {"p": 43, "t": 240, "l": 4, "v": 0.5}, {"p": 83, "t": 240, "l": 4, "v": 1}, {"p": 38, "t": 244, "l": 4, "v": 0.5}, {"p": 81, "t": 244, "l": 4, "v": 1}, {"p": 66, "t": 246, "l": 1, "v": 0.32}, {"p": 43, "t": 248, "l": 4, "v": 0.5}, {"p": 83, "t": 248, "l": 4, "v": 1}, {"p": 45, "t": 252, "l": 4, "v": 0.5}, {"p": 85, "t": 252, "l": 4, "v": 1}, {"p": 64, "t": 254, "l": 1, "v": 0.32}, {"p": 86, "t": 254, "l": 1, "v": 0.3}]}];
+const PRESET_BAR = {"きらきら星":16, "歓喜の歌":16, "ガラスの海（オリジナル）":12};
+const P_MIN = 24, P_MAX = 95, ROWS = 72;
+/* 表示する音域：曲で使っている音だけに絞って、穴と歯を大きく見せる */
+let VLO = P_MIN, VHI = P_MAX, VR = ROWS;
+function setView(song){
+  let lo = P_MAX, hi = P_MIN;
+  for (const n of song.notes){ lo = Math.min(lo, n.p); hi = Math.max(hi, n.p); }
+  if (lo > hi){ lo = 48; hi = 84; }
+  lo -= 2; hi += 2;
+  while (hi - lo + 1 < 24){ lo--; hi++; }
+  VLO = Math.max(P_MIN, lo); VHI = Math.min(P_MAX, hi); VR = VHI - VLO + 1;
+}
+
+/* ============ 保存（localStorage＋予備） ============ */
+const MEM = {};
+const LS = {
+  get(k){ try { return window.localStorage.getItem(k); } catch(e){ return (k in MEM) ? MEM[k] : null; } },
+  set(k,v){ try { window.localStorage.setItem(k,v); } catch(e){ MEM[k]=v; } },
+  del(k){ try { window.localStorage.removeItem(k); } catch(e){ delete MEM[k]; } }
+};
+const LIB_KEY = "paperMusicBoxV1";
+let uidSeq = 0;
+function uid(){ uidSeq += 1; return "s" + Date.now().toString(36) + uidSeq.toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+
+function fixIds(list){
+  const seen = new Set();
+  for (const s of list){
+    if (!s.id || seen.has(s.id)){ s.id = uid(); }
+    seen.add(s.id);
+  }
+  return list;
+}
+function loadLib(){
+  let lib = { songs: [] };
+  try {
+    const raw = LS.get(LIB_KEY);
+    if (raw){ const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.songs)) lib = parsed; }
+  } catch(e){ /* 壊れていたら空から */ }
+  lib.songs = fixIds(lib.songs.filter(s => s && Array.isArray(s.notes)));
+  return lib;
+}
+function saveLib(){ try { LS.set(LIB_KEY, JSON.stringify(lib)); } catch(e){} }
+let lib = loadLib();
+
+/* ============ 曲データの検証 ============ */
+function validateSong(raw){
+  if (!raw || typeof raw !== "object") return { error: "データの形が違うみたいです。JSONの曲データを貼ってください。" };
+  if (!Array.isArray(raw.notes) || raw.notes.length === 0) return { error: "音符（notes）が見つかりませんでした。" };
+  if (raw.notes.length > 4000) return { error: "音符が多すぎます（4000個まで）。" };
+  const notes = [];
+  let adjusted = 0;
+  for (const n of raw.notes){
+    if (!n || typeof n !== "object") return { error: "音符の形が違うものが混ざっています。" };
+    let p = Math.round(Number(n.p)), t = Math.round(Number(n.t)), l = Math.round(Number(n.l));
+    if (!isFinite(p) || !isFinite(t) || !isFinite(l)) return { error: "音符の数字が読めないものがありました。" };
+    if (p < P_MIN || p > P_MAX){ p = Math.max(P_MIN, Math.min(P_MAX, p)); adjusted++; }
+    if (t < 0) t = 0;
+    if (l < 1) l = 1;
+    const note = { p, t, l };
+    const v = Number(n.v);
+    if (isFinite(v)) note.v = Math.max(0.05, Math.min(1, Math.round(v * 100) / 100));
+    notes.push(note);
+  }
+  notes.sort((a,b) => a.t - b.t || a.p - b.p);
+  let title = (typeof raw.title === "string" && raw.title.trim()) ? raw.title.trim().slice(0, 60) : "無題の曲";
+  let bpm = Math.round(Number(raw.bpm)); if (!isFinite(bpm)) bpm = 84; bpm = Math.max(30, Math.min(240, bpm));
+  let bar = Math.round(Number(raw.bar)); if (!isFinite(bar) || bar < 4 || bar > 64) bar = 16;
+  let grid = Math.round(Number(raw.grid)); if (!isFinite(grid) || grid < 1 || grid > 24) grid = 4;
+  const song = { title, bpm, bar, grid, notes };
+  if (Array.isArray(raw.parts)){
+    const end = notes.reduce((m, n) => Math.max(m, n.t + n.l), 0);
+    const ps = [...new Set(raw.parts.map(x => Math.round(Number(x))).filter(x => isFinite(x) && x > 0 && x < end))].sort((a, b) => a - b).slice(0, 4);
+    if (ps.length) song.parts = [0].concat(ps);
+  }
+  return { song, adjusted };
+}
+function partIndex(song, pos){
+  const ps = song && song.parts; if (!ps || ps.length < 2) return 0;
+  let k = 0; for (let i = 0; i < ps.length; i++) if (pos >= ps[i]) k = i;
+  return k;
+}
+function songEnd(song){ let e = 0; for (const n of song.notes) e = Math.max(e, n.t + n.l); return e; }
+
+/* タイ判定：同じ高さの音で、前の音の余韻（書かれた長さ）の中に始まる音は弾き直さない。
+   先頭の音には、重なった音の終わりまで伸ばした実効の長さ（effL）を持たせる。 */
+function buildTieMap(song){
+  const map = new Map();
+  const byPitch = new Map();
+  for (const n of song.notes){
+    if (!byPitch.has(n.p)) byPitch.set(n.p, []);
+    byPitch.get(n.p).push(n);
+  }
+  for (const list of byPitch.values()){
+    list.sort((a, b) => a.t - b.t);
+    let i = 0;
+    while (i < list.length){
+      const head = list[i];
+      let end = head.t + head.l;
+      let j = i + 1;
+      while (j < list.length && list[j].t < end){ end = Math.max(end, list[j].t + list[j].l); j++; }
+      map.set(head, { tied: false, effL: end - head.t });
+      for (let k = i + 1; k < j; k++) map.set(list[k], { tied: true, effL: list[k].l });
+      i = j;
+    }
+  }
+  return map;
+}
+
+/* ============ 状態 ============ */
+const VOL_KEY = "paperMusicBoxVol", ORIENT_KEY = "paperMusicBoxOrient";
+const state = {
+  song: null, songId: "preset:0",
+  timbre: "metal", mode: "crank",
+  bpm: 92, pos: 0, speed: 0,
+  holding: false, autoPlaying: false,
+  angle: 0, gov: 0,
+  vol: (() => { const v = parseInt(LS.get(VOL_KEY), 10); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 100; })(),
+  orientMode: (() => { const v = LS.get(ORIENT_KEY); return (v === "h" || v === "v" || v === "auto") ? v : "auto"; })(),
+  orient: "h",
+  tieMap: null,
+  needle: 0,
+  look: (() => { const v = LS.get("paperMusicBoxLook"); return v === "paper" ? "paper" : "cyl"; })()
+};
+function volGain(){ return 0.9 * state.vol / 100; }
+function liveSps(){ return Math.max(0.5, state.speed || (state.bpm / 60 * (state.song ? (state.song.grid || 4) : 4))); }
+function allSongs(){
+  const out = [];
+  PRESETS.forEach((s, i) => out.push({ id: "preset:" + i, preset: true, song: normalizedPreset(s) }));
+  lib.songs.forEach(s => out.push({ id: s.id, preset: false, song: s }));
+  return out;
+}
+function normalizedPreset(s){
+  if (!s._norm){ const v = validateSong(s); s = v.song; s.bar = PRESET_BAR[s.title] || s.bar; s._norm = true; }
+  return s;
+}
+function currentEntry(){ return allSongs().find(e => e.id === state.songId) || allSongs()[0]; }
+
+/* ============ 音の仕組み（Web Audio） ============ */
+let AC = null, master = null, wet = null, bright = null;
+const activeOrgan = new Set();
+function ensureAudio(){
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  AC = new Ctx();
+  const chain = buildChain(AC);
+  master = chain.master; wet = chain.wet; bright = chain.bright;
+}
+/* 音の通り道を作る（生演奏用と、音源書き出し用で共用） */
+function buildChain(ctx){
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 6;
+  comp.connect(ctx.destination);
+  const master = ctx.createGain(); master.gain.value = volGain();
+  // 箱の共鳴：胴（ボディ）の響きをほんの少しだけ足す
+  const body1 = ctx.createBiquadFilter(); body1.type = "peaking"; body1.frequency.value = 620; body1.Q.value = 0.8; body1.gain.value = 1.0;
+  const body2 = ctx.createBiquadFilter(); body2.type = "peaking"; body2.frequency.value = 240; body2.Q.value = 0.7; body2.gain.value = 0.5;
+  master.connect(body1); body1.connect(body2); body2.connect(comp);
+  // 残響（リバーブ）：ノイズから作るインパルス応答
+  const dur = 1.5, rate = ctx.sampleRate, len = Math.floor(rate * dur);
+  const ir = ctx.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++){
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++){ d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  }
+  const conv = ctx.createConvolver(); conv.buffer = ir;
+  const wet = ctx.createGain(); wet.gain.value = 0.12;
+  body2.connect(conv); conv.connect(wet); wet.connect(comp);
+  // 軽いエコー（小さな部屋の反響）：音の輪郭を残したまま空間を出す
+  const dl = ctx.createDelay(1); dl.delayTime.value = 0.23;
+  const fb = ctx.createGain(); fb.gain.value = 0.25;
+  const dw = ctx.createGain(); dw.gain.value = 0.09;
+  body2.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dw); dw.connect(comp);
+  /* 澄んだ音用の通り道：箱の低い響きを通さず、高い音を少しだけ持ち上げる */
+  const lowCut = ctx.createBiquadFilter(); lowCut.type = "lowshelf"; lowCut.frequency.value = 260; lowCut.gain.value = -4;
+  const air = ctx.createBiquadFilter(); air.type = "highshelf"; air.frequency.value = 3200; air.gain.value = 4;
+  const bIn = ctx.createGain(); bIn.gain.value = volGain();
+  bIn.connect(lowCut); lowCut.connect(air); air.connect(comp);
+  air.connect(conv); air.connect(dl);
+  return { master, wet, bright: bIn };
+}
+function freqOf(p){ return 440 * Math.pow(2, (p - 69) / 12); }
+
+/* 歯ごとの個体差：音程から決定的に作る乱数（同じ音はいつも同じ性格になる） */
+function toothHash(p, salt){
+  const h = Math.sin(p * 127.1 + salt * 311.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+let noiseBuf = null;
+function getNoiseBuf(){
+  if (noiseBuf) return noiseBuf;
+  const len = Math.floor(AC.sampleRate * 0.1);
+  noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
+function playBox(p, v, plain, when){
+  if (!AC) return;
+  const f = freqOf(p), t = (when !== undefined ? when : AC.currentTime);
+  const vel = (v === undefined ? 1 : v);
+  const det = (toothHash(p, 1) - 0.5) * 8;
+  const gVar = 0.92 + toothHash(p, 2) * 0.16;
+  const dVar = 0.90 + toothHash(p, 3) * 0.20;
+  let T = Math.max(0.9, Math.min(3.4, 2.6 * Math.pow(110 / f, 0.32))) * dVar;
+  if (plain) T *= 0.55;
+  const peak = (0.26 + 0.10 * Math.max(0, (72 - p) / 48)) * vel * gVar * (plain ? 0.85 : 1);
+  let out = master;
+  if (AC.createStereoPanner){
+    const pan = AC.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, (p - 60) / 36)) * 0.18;
+    pan.connect(master); out = pan;
+  }
+  const parts = plain
+    ? [[1, 1.0, 1.0], [4.2, 0.15, 0.25]]
+    : [[1, 1.0, 1.0], [2.0, 0.05, 0.5], [4.2, 0.22, 0.45], [9.4, 0.05, 0.20]];
+  for (const [ratio, amp, dScale] of parts){
+    const o = AC.createOscillator();
+    o.type = "sine"; o.frequency.value = f * ratio;
+    o.detune.value = det;
+    const g = AC.createGain();
+    const d = Math.max(0.25, T * dScale);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak * amp, t + 0.003);
+    if (ratio === 1){
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * amp * 0.45), t + d * 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    } else {
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    }
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + d + 0.05);
+  }
+  const src = AC.createBufferSource(); src.buffer = getNoiseBuf();
+  const bp = AC.createBiquadFilter(); bp.type = "bandpass";
+  bp.frequency.value = Math.max(1800, Math.min(6800, 2400 + f * 1.2));
+  bp.Q.value = 0.9;
+  const ng = AC.createGain();
+  const nPeak = peak * (plain ? 0.30 : 0.45);
+  const nDur = plain ? 0.012 : 0.018;
+  ng.gain.setValueAtTime(nPeak, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + nDur);
+  src.connect(bp); bp.connect(ng); ng.connect(out);
+  src.start(t, Math.random() * 0.05); src.stop(t + nDur + 0.02);
+}
+/* 高級オルゴール：片側を留めた金属の歯の響き（基本音＋約6.27倍＋約17.55倍のずれた倍音）と、はじいた瞬間の「チン」 */
+function playMetalBox(p, v, when){
+  if (!AC) return;
+  const f = freqOf(p), t = (when !== undefined ? when : AC.currentTime);
+  const vel = (v === undefined ? 1 : v);
+  const nyq = AC.sampleRate / 2 - 500;
+  const det = (toothHash(p, 1) - 0.5) * 5;
+  const T = Math.max(1.2, Math.min(4.2, 3.4 * Math.pow(110 / f, 0.28))) * (0.92 + toothHash(p, 3) * 0.16);
+  const peak = (0.24 + 0.06 * Math.max(0, (72 - p) / 48)) * vel;
+  let out = bright || master;
+  if (AC.createStereoPanner){ const pan = AC.createStereoPanner(); pan.pan.value = Math.max(-1, Math.min(1, (p - 60) / 36)) * 0.2; pan.connect(out); out = pan; }
+  /* [倍率, 大きさ, 余韻の長さの割合] */
+  const parts = [[1, 1.0, 1.0], [1.0018, 0.18, 0.9], [2.0, 0.10, 0.45], [6.27, 0.30, 0.22], [17.55, 0.10, 0.07]];
+  for (const [ratio, amp, dScale] of parts){
+    if (f * ratio > nyq) continue;
+    const o = AC.createOscillator(); o.type = "sine"; o.frequency.value = f * ratio; o.detune.value = det;
+    const g = AC.createGain(); const d = Math.max(0.12, T * dScale);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak * amp, t + 0.0015);
+    if (ratio < 1.01){ g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * amp * 0.5), t + d * 0.18); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
+  }
+  /* はじいた瞬間の金属音 */
+  const src = AC.createBufferSource(); src.buffer = getNoiseBuf();
+  const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = Math.min(nyq, Math.max(4200, 3000 + f * 2)); bp.Q.value = 1.4;
+  const ng = AC.createGain(); ng.gain.setValueAtTime(peak * 0.55, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.010);
+  src.connect(bp); bp.connect(ng); ng.connect(out); src.start(t, Math.random() * 0.05); src.stop(t + 0.03);
+}
+function playOrgan(p, durSteps, v, when, spsArg){
+  if (!AC) return;
+  const f = freqOf(p), t = (when !== undefined ? when : AC.currentTime);
+  const sps = Math.max(0.5, spsArg || state.speed || (state.bpm / 60 * (state.song ? (state.song.grid || 4) : 4)));
+  const dur = Math.max(0.12, durSteps / sps);
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0, t);
+  const lvl = 0.12 * (v === undefined ? 1 : v);
+  g.gain.linearRampToValueAtTime(lvl, t + 0.05);
+  g.gain.setValueAtTime(lvl, t + Math.max(0.05, dur - 0.08));
+  g.gain.linearRampToValueAtTime(0, t + dur + 0.10);
+  const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1500; lp.Q.value = 0.4;
+  const o1 = AC.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = f;
+  const o2 = AC.createOscillator(); o2.type = "sawtooth"; o2.frequency.value = f; o2.detune.value = 4;
+  const sub = AC.createOscillator(); sub.type = "sine"; sub.frequency.value = f;
+  const og = AC.createGain(); og.gain.value = 0.5;
+  const sg = AC.createGain(); sg.gain.value = 0.6;
+  o1.connect(og); o2.connect(og); og.connect(lp);
+  sub.connect(sg); sg.connect(lp);
+  lp.connect(g); g.connect(master);
+  o1.start(t); o2.start(t); sub.start(t);
+  const stopAt = t + dur + 0.2;
+  o1.stop(stopAt); o2.stop(stopAt); sub.stop(stopAt);
+  if (when === undefined){
+    const voice = { g, until: stopAt };
+    activeOrgan.add(voice);
+    setTimeout(() => activeOrgan.delete(voice), (dur + 0.4) * 1000);
+  }
+}
+function releaseOrgan(){
+  if (!AC) return;
+  const t = AC.currentTime;
+  for (const v of activeOrgan){
+    try {
+      v.g.gain.cancelScheduledValues(t);
+      v.g.gain.setValueAtTime(v.g.gain.value, t);
+      v.g.gain.linearRampToValueAtTime(0, t + 0.09);
+    } catch(e){}
+  }
+  activeOrgan.clear();
+}
+/* ===== 追加の音色（試聴サンプルで選ばれた3つ） ===== */
+function panOut(p){
+  if (AC.createStereoPanner){
+    const pan = AC.createStereoPanner();
+    pan.pan.value = Math.max(-1, Math.min(1, (p - 60) / 36)) * 0.18;
+    pan.connect(master); return pan;
+  }
+  return master;
+}
+function pluckNoise(t, out, peak, freq, dur){
+  const src = AC.createBufferSource(); src.buffer = getNoiseBuf();
+  const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 0.9;
+  const ng = AC.createGain();
+  ng.gain.setValueAtTime(peak, t);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp); bp.connect(ng); ng.connect(out);
+  src.start(t, Math.random() * 0.05); src.stop(t + dur + 0.02);
+}
+/* ピコピコ：レトロゲーム風。音の長さがそのまま鳴る長さになる。低音は三角波に切り替える（重ねない） */
+function playPiko(p, durSteps, v, when, spsArg){
+  if (!AC) return;
+  const f = freqOf(p), t = (when !== undefined ? when : AC.currentTime);
+  const gate = Math.min(1.4, Math.max(0.07, durSteps / (spsArg || liveSps())));
+  const vel = (v === undefined ? 1 : v);
+  const isBass = p < 52;
+  const lvl = (isBass ? 0.11 : 0.10) * vel;
+  const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(lvl, t + 0.004);
+  g.gain.setValueAtTime(lvl, t + Math.max(0.004, gate - 0.03));
+  g.gain.linearRampToValueAtTime(0, t + gate + 0.03);
+  lp.connect(g); g.connect(master);
+  const o = AC.createOscillator(); o.type = isBass ? "triangle" : "square"; o.frequency.value = f;
+  o.connect(lp); o.start(t); o.stop(t + gate + 0.06);
+}
+/* チェレスタ：オルゴールの親戚。柔らかく夢みたいな音 */
+function playCelesta(p, v, when){
+  if (!AC) return;
+  const f = freqOf(p), t = (when !== undefined ? when : AC.currentTime);
+  const vel = (v === undefined ? 1 : v);
+  const det = (toothHash(p, 1) - 0.5) * 6;
+  const T = Math.max(1.0, Math.min(3.6, 2.9 * Math.pow(110 / f, 0.30)));
+  const peak = (0.24 + 0.08 * Math.max(0, (72 - p) / 48)) * vel;
+  const out = panOut(p);
+  const parts = [[1, 1.0, 1.0], [2.0, 0.12, 0.55], [4.16, 0.07, 0.30]];
+  for (const [ratio, amp, dScale] of parts){
+    const o = AC.createOscillator(); o.type = "sine"; o.frequency.value = f * ratio; o.detune.value = det;
+    const g = AC.createGain();
+    const d = Math.max(0.3, T * dScale);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak * amp, t + 0.008);
+    if (ratio === 1){
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * amp * 0.5), t + d * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    } else {
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    }
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + d + 0.05);
+  }
+  pluckNoise(t, out, peak * 0.12, Math.max(1600, Math.min(6000, 1800 + f)), 0.025);
+}
+/* ハープ：弦をはじく音。倍音が上から順に消えていく */
+function playHarp(p, v, when){
+  if (!AC) return;
+  const f = freqOf(p), t = (when !== undefined ? when : AC.currentTime);
+  const vel = (v === undefined ? 1 : v);
+  const T = Math.max(1.1, Math.min(4.0, 3.2 * Math.pow(110 / f, 0.30)));
+  const peak = (0.25 + 0.09 * Math.max(0, (72 - p) / 48)) * vel;
+  const out = panOut(p);
+  const parts = [[1, 1.0, 1.0], [2, 0.45, 0.65], [3, 0.22, 0.45], [4, 0.11, 0.30], [5, 0.05, 0.20]];
+  for (const [ratio, amp, dScale] of parts){
+    const o = AC.createOscillator(); o.type = "sine"; o.frequency.value = f * ratio;
+    const g = AC.createGain();
+    const d = Math.max(0.25, T * dScale);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak * amp, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + d + 0.05);
+  }
+  pluckNoise(t, out, peak * 0.22, Math.max(1200, Math.min(5200, 900 + f * 0.8)), 0.02);
+}
+
+function voiceAt(timbre, n, when, effL, sps){
+  const v = (n.v === undefined ? 1 : n.v);
+  if (timbre === "metal") playMetalBox(n.p, v, when);
+  else if (timbre === "box") playBox(n.p, v, false, when);
+  else if (timbre === "nito") playBox(n.p, v, true, when);
+  else if (timbre === "organ") playOrgan(n.p, effL, v, when, sps);
+  else if (timbre === "piko") playPiko(n.p, effL, v, when, sps);
+  else if (timbre === "celesta") playCelesta(n.p, v, when);
+  else if (timbre === "harp") playHarp(n.p, v, when);
+}
+function triggerNote(n){
+  const info = state.tieMap ? state.tieMap.get(n) : null;
+  if (info && info.tied) return; /* タイ：前の音の余韻の中なので弾き直さない */
+  voiceAt(state.timbre, n, undefined, info ? info.effL : n.l, undefined);
+}
+
+/* ============ 紙テープの描画 ============ */
+const canvas = document.getElementById("strip");
+const cx2 = canvas.getContext("2d");
+function fitCanvas(){
+  const r = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(300, Math.floor(r.width * dpr));
+  canvas.height = Math.floor(r.height * dpr);
+}
+window.addEventListener("resize", () => applyOrient());
+
+function draw(){
+  const W = canvas.width, H = canvas.height;
+  if (!W || !H) return;
+  const song = state.song; if (!song) return;
+  const dpr = window.devicePixelRatio || 1;
+  const grid = song.grid || 4, bar = song.bar || 16;
+  const pos = state.pos, tieMap = state.tieMap;
+  cx2.clearRect(0, 0, W, H);
+  /* 木の箱の内側 */
+  const wood = cx2.createLinearGradient(0, 0, 0, H);
+  wood.addColorStop(0, "#5c2c19"); wood.addColorStop(1, "#371a0e");
+  cx2.fillStyle = wood; cx2.fillRect(0, 0, W, H);
+  /* 配置：左端に機械、右にシリンダー（上）と櫛（下）。音の高さは左が低く右が高い */
+  const pad = 8 * dpr;
+  const mw = Math.round(Math.max(64 * dpr, Math.min(W * 0.17, 180 * dpr)));
+  const x0 = mw + pad, x1 = W - pad;
+  const cylTop = pad, readY = Math.round(H * 0.60), combBottom = H - pad;
+  const colW = (x1 - x0) / VR;
+  const X = p => x0 + (p - VLO) * colW + colW / 2;
+  let active;
+  if (state.look === "paper"){
+  /* 紙テープ：上から流れてきて、櫛の手前のローラーに吸い込まれていく */
+  const pxStep = (readY - cylTop) / (8 * grid);
+  const visSteps = (readY - cylTop) / pxStep;
+  active = new Set();
+  const pL = x0 - 4 * dpr, pW = x1 - x0 + 8 * dpr;
+  const paperG = cx2.createLinearGradient(pL, 0, pL + pW, 0);
+  paperG.addColorStop(0, "#e9dcb9"); paperG.addColorStop(0.08, "#f6edd8"); paperG.addColorStop(0.92, "#f3e9d2"); paperG.addColorStop(1, "#e4d5ae");
+  cx2.fillStyle = paperG; cx2.fillRect(pL, cylTop, pW, readY - cylTop);
+  cx2.save();
+  cx2.beginPath(); cx2.rect(pL, cylTop, pW, readY - cylTop); cx2.clip();
+  /* 紙の端の送り穴（紙と一緒に流れる） */
+  const holeGap = 14 * dpr, off = (pos * pxStep) % holeGap;
+  cx2.fillStyle = "rgba(90,60,25,.35)";
+  for (let yy = readY + off - holeGap; yy > cylTop - holeGap; yy -= holeGap){
+    cx2.beginPath(); cx2.arc(pL + 5 * dpr, yy, 1.8 * dpr, 0, Math.PI * 2); cx2.fill();
+    cx2.beginPath(); cx2.arc(pL + pW - 5 * dpr, yy, 1.8 * dpr, 0, Math.PI * 2); cx2.fill();
+  }
+  cx2.fillStyle = "rgba(120,90,40,.22)";
+  for (let st = Math.floor(pos / bar) * bar; st < pos + visSteps; st += bar){
+    if (st < pos) continue;
+    cx2.fillRect(pL, readY - (st - pos) * pxStep, pW, Math.max(1, dpr));
+  }
+  /* 穴：音の長さだけ縦に長い穴（オルガニートの紙と同じ） */
+  const slotW = Math.max(2 * dpr, Math.min(7 * dpr, colW * 0.56));
+  for (const n of song.notes){
+    const info = tieMap ? tieMap.get(n) : null;
+    const tied = !!(info && info.tied);
+    const effL = info ? info.effL : n.l;
+    const sounding = !tied && pos >= n.t && pos < n.t + effL;
+    if (sounding) active.add(n.p);
+    if (n.t + n.l < pos - 1 || n.t > pos + visSteps) continue;
+    const x = X(n.p), y = readY - (n.t - pos) * pxStep;
+    const len = Math.max(slotW, n.l * pxStep - 2 * dpr);
+    cx2.globalAlpha = tied ? 0.4 : 1;
+    if (sounding){ cx2.shadowColor = "rgba(255,190,70,.95)"; cx2.shadowBlur = 12 * dpr; cx2.fillStyle = "#ffcf5a"; }
+    else { cx2.shadowBlur = 0; cx2.fillStyle = "#2e1a0c"; }
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(x - slotW / 2, y - len, slotW, len, slotW / 2); else cx2.rect(x - slotW / 2, y - len, slotW, len);
+    cx2.fill();
+    cx2.shadowBlur = 0; cx2.globalAlpha = 1;
+  }
+  cx2.restore();
+  /* 紙を送るローラー */
+  const rg = cx2.createLinearGradient(0, readY - 5 * dpr, 0, readY + 3 * dpr);
+  rg.addColorStop(0, "#4a3410"); rg.addColorStop(0.5, "#d9b36a"); rg.addColorStop(1, "#4a3410");
+  cx2.fillStyle = rg; cx2.fillRect(pL, readY - 5 * dpr, pW, 8 * dpr);
+  } else {
+  /* シリンダー（真鍮の筒）：上下に影を付けて丸く見せる */
+  const cg = cx2.createLinearGradient(0, cylTop, 0, readY);
+  cg.addColorStop(0, "#6e4f17"); cg.addColorStop(0.2, "#cfa752"); cg.addColorStop(0.46, "#f7df9c");
+  cg.addColorStop(0.75, "#c79a40"); cg.addColorStop(1, "#5e4210");
+  cx2.fillStyle = cg;
+  cx2.beginPath();
+  if (cx2.roundRect) cx2.roundRect(x0 - 4 * dpr, cylTop, x1 - x0 + 8 * dpr, readY - cylTop, 10 * dpr); else cx2.rect(x0 - 4 * dpr, cylTop, x1 - x0 + 8 * dpr, readY - cylTop);
+  cx2.fill();
+  cx2.save();
+  cx2.beginPath(); cx2.rect(x0 - 4 * dpr, cylTop, x1 - x0 + 8 * dpr, readY - cylTop); cx2.clip();
+  const pxStep = (readY - cylTop) / (8 * grid);
+  const visSteps = (readY - cylTop) / pxStep;
+  /* 小節の目印（筒をぐるっと回る細い線） */
+  cx2.fillStyle = "rgba(80,52,10,.25)";
+  for (let st = Math.floor(pos / bar) * bar; st < pos + visSteps; st += bar){
+    if (st < pos) continue;
+    cx2.fillRect(x0 - 4 * dpr, readY - (st - pos) * pxStep, x1 - x0 + 8 * dpr, Math.max(1, dpr));
+  }
+  /* ピン：下の読み取り位置（櫛の歯先）に向かって降りてくる */
+  active = new Set();
+  const pinR = Math.max(1.6 * dpr, Math.min(4.2 * dpr, colW * 0.34));
+  for (const n of song.notes){
+    const info = tieMap ? tieMap.get(n) : null;
+    const tied = !!(info && info.tied);
+    const effL = info ? info.effL : n.l;
+    const sounding = !tied && pos >= n.t && pos < n.t + effL;
+    if (sounding) active.add(n.p);
+    if (n.t + n.l < pos - 1 || n.t > pos + visSteps) continue;
+    const x = X(n.p), y = readY - (n.t - pos) * pxStep;
+    const lineL = tied ? n.l : effL;
+    cx2.globalAlpha = tied ? 0.35 : 1;
+    cx2.strokeStyle = sounding ? "rgba(255,240,190,.75)" : "rgba(70,45,8,.28)";
+    cx2.lineWidth = Math.max(1, colW * 0.22); cx2.lineCap = "round";
+    cx2.beginPath(); cx2.moveTo(x, y); cx2.lineTo(x, y - Math.max(0, lineL * pxStep - pinR)); cx2.stroke();
+    if (y <= readY + pinR){
+      if (sounding){ cx2.shadowColor = "rgba(255,230,140,.95)"; cx2.shadowBlur = 12 * dpr; cx2.fillStyle = "#fff4c8"; }
+      else { cx2.shadowBlur = 0; cx2.fillStyle = "#3a2708"; }
+      cx2.beginPath(); cx2.arc(x, y, pinR, 0, Math.PI * 2); cx2.fill();
+      cx2.shadowBlur = 0;
+      if (!sounding){ cx2.fillStyle = "rgba(255,240,200,.55)"; cx2.beginPath(); cx2.arc(x - pinR * 0.35, y - pinR * 0.35, pinR * 0.35, 0, Math.PI * 2); cx2.fill(); }
+    }
+    cx2.globalAlpha = 1;
+  }
+  cx2.restore();
+  }
+  if (state.look !== "paper" && song.parts && song.parts.length > 1){
+    drawPartIndicator(x0 + (x1 - x0) * 0.82, cylTop + 6 * dpr, Math.min(60 * dpr, (readY - cylTop) * 0.46), song.parts.length, dpr);
+  }
+  if (state.look !== "paper"){
+    const capW = Math.max(6 * dpr, (x1 - x0) * 0.02);
+    const capG = cx2.createLinearGradient(0, cylTop, 0, readY);
+    capG.addColorStop(0, "#7d848b"); capG.addColorStop(0.45, "#f1f3f5"); capG.addColorStop(1, "#6f767d");
+    cx2.fillStyle = capG;
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(x1 - capW + 4 * dpr, cylTop + 2 * dpr, capW, readY - cylTop - 4 * dpr, 4 * dpr); else cx2.rect(x1 - capW + 4 * dpr, cylTop + 2 * dpr, capW, readY - cylTop - 4 * dpr);
+    cx2.fill();
+  }
+  /* 櫛：歯先は上（シリンダー側）にそろえ、根元は下の台。左の低い音ほど長い歯 */
+  const tipY = readY + 3 * dpr;
+  const room = combBottom - tipY;
+  const Lmax = room * 0.64, Lmin = room * 0.36;
+  const tw = Math.max(1.4 * dpr, colW * 0.62);
+  for (let p = VLO; p <= VHI; p++){
+    const x = X(p);
+    const len = Lmin + (VHI - p) / Math.max(1, VR - 1) * (Lmax - Lmin);
+    const on = active.has(p);
+    if (on){ cx2.shadowColor = "rgba(255,225,130,.95)"; cx2.shadowBlur = 12 * dpr; cx2.fillStyle = "#fff1b8"; }
+    else { const tg = cx2.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0); tg.addColorStop(0, "#9aa1a9"); tg.addColorStop(0.5, "#eef1f4"); tg.addColorStop(1, "#8d949c"); cx2.fillStyle = tg; }
+    cx2.fillRect(x - tw / 2, tipY, tw, len + 4 * dpr);
+    cx2.shadowBlur = 0;
+  }
+  /* 櫛の台（斜めに細くなっていく板）とネジ */
+  const pg = cx2.createLinearGradient(0, tipY + Lmin, 0, combBottom);
+  pg.addColorStop(0, "#f2f4f6"); pg.addColorStop(0.5, "#c3c9cf"); pg.addColorStop(1, "#8f969d");
+  cx2.fillStyle = pg;
+  cx2.beginPath();
+  cx2.moveTo(x0 - 4 * dpr, tipY + Lmax); cx2.lineTo(x1 + 4 * dpr, tipY + Lmin);
+  cx2.lineTo(x1 + 4 * dpr, combBottom); cx2.lineTo(x0 - 4 * dpr, combBottom); cx2.closePath(); cx2.fill();
+  const screws = Math.max(3, Math.min(8, Math.round((x1 - x0) / (90 * dpr))));
+  for (let i = 0; i < screws; i++){
+    const sx = x0 + (x1 - x0) * (i + 0.5) / screws;
+    const topAt = tipY + Lmax + (Lmin - Lmax) * (sx - x0) / (x1 - x0);
+    const sy = (topAt + combBottom) / 2;
+    const sr = Math.max(3 * dpr, Math.min(8 * dpr, (combBottom - topAt) * 0.28));
+    const sg = cx2.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr);
+    sg.addColorStop(0, "#ffffff"); sg.addColorStop(1, "#8a9198");
+    cx2.fillStyle = sg; cx2.beginPath(); cx2.arc(sx, sy, sr, 0, Math.PI * 2); cx2.fill();
+    cx2.strokeStyle = "rgba(60,66,72,.7)"; cx2.lineWidth = Math.max(1, sr * 0.18);
+    cx2.beginPath(); cx2.moveTo(sx - sr * 0.55, sy); cx2.lineTo(sx + sr * 0.55, sy); cx2.stroke();
+  }
+  /* 左端の機械：ゼンマイの胴・歯車・調速機（くるくる回る羽） */
+  drawMachineEnd(pad, pad, mw - pad * 1.5, H - pad * 2, cylTop, readY, combBottom, dpr);
+}
+function drawMachineEnd(x, y, w, h, cylTop, readY, combBottom, dpr){
+  cx2.save();
+  /* 金色の台座 */
+  const bp = cx2.createLinearGradient(x, y, x + w, y + h);
+  bp.addColorStop(0, "#d8bb72"); bp.addColorStop(0.5, "#c4a45a"); bp.addColorStop(1, "#a88a40");
+  cx2.fillStyle = bp;
+  cx2.beginPath();
+  if (cx2.roundRect) cx2.roundRect(x, y, w + 6 * dpr, h, 8 * dpr); else cx2.rect(x, y, w + 6 * dpr, h);
+  cx2.fill();
+  cx2.fillStyle = "rgba(90,66,20,.55)";
+  for (const [sx, sy] of [[x + 8 * dpr, y + 8 * dpr], [x + 8 * dpr, y + h - 8 * dpr]]){ cx2.beginPath(); cx2.arc(sx, sy, 2.6 * dpr, 0, Math.PI * 2); cx2.fill(); }
+  const grid = state.song ? (state.song.grid || 4) : 4;
+  const pxStep = (readY - cylTop) / (8 * grid);
+  const cylH = readY - cylTop;
+  /* シリンダーの左端に縦に立つ大きな歯車（ふちだけ見えている） */
+  const gw = Math.max(7 * dpr, w * 0.13);
+  drawEdgeGear(x + w + 6 * dpr - gw, cylTop - cylH * 0.06, gw, cylH * 1.12, state.pos * pxStep * 0.8, dpr);
+  /* 大きな歯車とかみ合う、鈍色の小さな歯車（大きい歯車の左、下寄り） */
+  const pw = Math.max(5 * dpr, gw * 0.75);
+  drawPinion(x + w + 6 * dpr - gw - pw + 1 * dpr, cylTop + cylH * 0.48, pw, cylH * 0.52, -state.pos * pxStep * 2.2, dpr);
+  /* 左上の丸いゼンマイの箱（上から見た正面） */
+  const drumR = Math.min(w * 0.36, cylH * 0.34);
+  drawDrum(x + w * 0.42, cylTop + cylH * 0.36, drumR, state.pos * 1.2);
+  drawStopWork(x + w * 0.42, cylTop + cylH * 0.36, drumR, state.pos * 2, dpr);
+  /* 調速機の羽（小さく、くるくる） */
+  const govR = Math.min(w * 0.17, (combBottom - readY) * 0.30);
+  drawGovernor(x + w * 0.24, readY + (combBottom - readY) * 0.30, govR, state.gov);
+  /* 銀色のレバー（止めたり動かしたりするところ） */
+  const lx1 = x + w * 0.74, ly1 = readY + (combBottom - readY) * 0.05;
+  const lx2 = x + w * 0.56, ly2 = combBottom - 4 * dpr;
+  const lg = cx2.createLinearGradient(lx1 - 6 * dpr, 0, lx1 + 6 * dpr, 0);
+  lg.addColorStop(0, "#8d949c"); lg.addColorStop(0.5, "#f4f6f8"); lg.addColorStop(1, "#8d949c");
+  cx2.strokeStyle = lg; cx2.lineCap = "round"; cx2.lineWidth = Math.max(4 * dpr, w * 0.07);
+  cx2.beginPath(); cx2.moveTo(lx1, ly1); cx2.lineTo(lx2, ly2); cx2.stroke();
+  cx2.fillStyle = "#e9ecef"; cx2.beginPath(); cx2.arc(lx1, ly1, Math.max(3.5 * dpr, w * 0.05), 0, Math.PI * 2); cx2.fill();
+  cx2.restore();
+}
+/* ゼンマイの箱の上の小さな仕掛け：くるくる回る「指」と、指が来るたびに1コマずつ進む星形の車。
+   ゼンマイの巻きすぎ・ほどけすぎを止める仕組みをまねている */
+function drawStopWork(cx, cy, R, angleDeg, dpr){
+  cx2.save();
+  const fx = cx - R * 0.18, fy = cy + R * 0.12, fr = R * 0.26;
+  const sx = cx + R * 0.30, sy = cy - R * 0.30, sr = R * 0.34;
+  /* 星形の車：指が1回転するたびに、時間をかけてゆっくり1コマ（72度）進む */
+  const turns = angleDeg / 360, k = Math.floor(turns), frac = turns - k;
+  const t = frac < 0.55 ? 0 : (frac - 0.55) / 0.45;
+  const ease = t * t * (3 - 2 * t);
+  const starA = (18 - (k + ease) * 72) * Math.PI / 180; /* 指と逆向きに回る */
+  const plate = cx2.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr);
+  plate.addColorStop(0, "#ffe9a8"); plate.addColorStop(1, "#b88a35");
+  cx2.translate(sx, sy); cx2.rotate(starA);
+  cx2.fillStyle = plate;
+  cx2.beginPath();
+  for (let i = 0; i < 5; i++){
+    const a0 = i / 5 * Math.PI * 2;
+    cx2.arc(0, 0, sr, a0 + 0.20, a0 + Math.PI * 2 / 5 - 0.20);
+    const mid = a0 + Math.PI * 2 / 5;
+    cx2.lineTo(Math.cos(mid - 0.08) * sr * 0.45, Math.sin(mid - 0.08) * sr * 0.45);
+    cx2.lineTo(Math.cos(mid + 0.08) * sr * 0.45, Math.sin(mid + 0.08) * sr * 0.45);
+  }
+  cx2.closePath(); cx2.fill();
+  cx2.strokeStyle = "rgba(70,46,8,.6)"; cx2.lineWidth = Math.max(1, dpr * 0.8); cx2.stroke();
+  cx2.setTransform(1, 0, 0, 1, 0, 0);
+  const dome = (x, y, r) => {
+    const g = cx2.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#c9ced3"); g.addColorStop(1, "#7d848b");
+    cx2.fillStyle = g; cx2.beginPath(); cx2.arc(x, y, r, 0, Math.PI * 2); cx2.fill();
+  };
+  dome(sx, sy, sr * 0.30);
+  /* 指：ゼンマイと一緒にくるくる回る小さな円盤と、突き出た爪 */
+  const fa = angleDeg * Math.PI / 180;
+  cx2.translate(fx, fy); cx2.rotate(fa);
+  cx2.fillStyle = "#d9b25c";
+  cx2.beginPath(); cx2.arc(0, 0, fr, 0, Math.PI * 2); cx2.fill();
+  cx2.fillStyle = "#c79a40";
+  cx2.beginPath(); cx2.moveTo(fr * 0.6, -fr * 0.28); cx2.lineTo(fr * 1.85, -fr * 0.14); cx2.lineTo(fr * 1.85, fr * 0.14); cx2.lineTo(fr * 0.6, fr * 0.28); cx2.closePath(); cx2.fill();
+  cx2.setTransform(1, 0, 0, 1, 0, 0);
+  dome(fx, fy, fr * 0.55);
+  cx2.restore();
+}
+/* パートの目盛り：1・2・3…の弧と、今のパートを指す針（ゆっくり動く） */
+function drawPartIndicator(cx, top, r, n, dpr){
+  cx2.save();
+  const cy = top + r * 1.15;
+  const spread = Math.min(0.9, 0.32 * (n - 1));
+  /* 後ろの影（シリンダーの奥に立っているように見せる） */
+  cx2.fillStyle = "rgba(26,15,3,.9)";
+  cx2.beginPath();
+  if (cx2.roundRect) cx2.roundRect(cx - r * 1.25, top - r * 0.2, r * 2.5, r * 1.55, r * 0.3); else cx2.rect(cx - r * 1.25, top - r * 0.2, r * 2.5, r * 1.55);
+  cx2.fill();
+  const angOf = i => -Math.PI / 2 + (n === 1 ? 0 : -spread + 2 * spread * i / (n - 1));
+  /* 竪琴のような支え */
+  cx2.strokeStyle = "rgba(240,214,140,.95)"; cx2.lineWidth = Math.max(1.5, 2 * dpr);
+  cx2.beginPath(); cx2.moveTo(cx - r * 0.22, cy + r * 0.05); cx2.quadraticCurveTo(cx - r * 0.42, cy - r * 0.45, cx - r * 0.12, cy - r * 0.62); cx2.stroke();
+  cx2.beginPath(); cx2.moveTo(cx + r * 0.22, cy + r * 0.05); cx2.quadraticCurveTo(cx + r * 0.42, cy - r * 0.45, cx + r * 0.12, cy - r * 0.62); cx2.stroke();
+  /* 弧の板 */
+  const g = cx2.createLinearGradient(cx - r, 0, cx + r, 0);
+  g.addColorStop(0, "#b8913f"); g.addColorStop(0.5, "#fbe7a6"); g.addColorStop(1, "#b8913f");
+  cx2.fillStyle = g;
+  cx2.beginPath();
+  cx2.arc(cx, cy, r, -Math.PI / 2 - spread - 0.32, -Math.PI / 2 + spread + 0.32);
+  cx2.arc(cx, cy, r * 0.66, -Math.PI / 2 + spread + 0.32, -Math.PI / 2 - spread - 0.32, true);
+  cx2.closePath(); cx2.fill();
+  cx2.strokeStyle = "rgba(90,62,12,.7)"; cx2.lineWidth = Math.max(1, dpr); cx2.stroke();
+  /* 数字 */
+  cx2.fillStyle = "#4a3208"; cx2.textAlign = "center"; cx2.textBaseline = "middle";
+  cx2.font = "italic 700 " + Math.max(9, Math.round(r * 0.26)) + "px 'Shippori Mincho B1', serif";
+  for (let i = 0; i < n; i++){ const a = angOf(i); cx2.fillText(String(i + 1), cx + Math.cos(a) * r * 0.83, cy + Math.sin(a) * r * 0.83); }
+  /* 針 */
+  const a = angOf(Math.max(0, Math.min(n - 1, state.needle)));
+  cx2.save(); cx2.translate(cx, cy); cx2.rotate(a + Math.PI / 2);
+  cx2.fillStyle = "#3a2a0c";
+  cx2.beginPath(); cx2.moveTo(0, -r * 1.22); cx2.lineTo(-r * 0.08, -r * 0.98); cx2.lineTo(-r * 0.025, -r * 0.98); cx2.lineTo(-r * 0.02, 0); cx2.lineTo(r * 0.02, 0); cx2.lineTo(r * 0.025, -r * 0.98); cx2.lineTo(r * 0.08, -r * 0.98); cx2.closePath(); cx2.fill();
+  cx2.restore();
+  cx2.fillStyle = "#e9c86f"; cx2.beginPath(); cx2.arc(cx, cy, Math.max(2, r * 0.07), 0, Math.PI * 2); cx2.fill();
+  cx2.restore();
+}
+/* 鈍色の小さな歯車：鋼のような灰色で、ふちから見た形。小さいぶん速く、逆向きに回る */
+function drawPinion(x, y, w, h, roll, dpr){
+  cx2.save();
+  const r = Math.min(w / 2, 4 * dpr);
+  cx2.beginPath();
+  if (cx2.roundRect) cx2.roundRect(x, y, w, h, r); else cx2.rect(x, y, w, h);
+  cx2.clip();
+  const g = cx2.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, "#4a4f55"); g.addColorStop(0.45, "#9aa1a8"); g.addColorStop(1, "#3c4045");
+  cx2.fillStyle = g; cx2.fillRect(x, y, w, h);
+  const tg = 2.6 * dpr, off = ((roll % tg) + tg) % tg;
+  cx2.fillStyle = "rgba(25,28,32,.6)";
+  for (let yy = y - tg + off; yy < y + h; yy += tg) cx2.fillRect(x, yy, w, Math.max(1, dpr * 0.9));
+  const sh = cx2.createLinearGradient(0, y, 0, y + h);
+  sh.addColorStop(0, "rgba(0,0,0,.45)"); sh.addColorStop(0.3, "rgba(0,0,0,0)"); sh.addColorStop(0.7, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.45)");
+  cx2.fillStyle = sh; cx2.fillRect(x, y, w, h);
+  cx2.restore();
+}
+/* ふちから見た歯車：細長いレンズ形で、歯が上から下へ流れて回転を表す */
+function drawEdgeGear(x, y, w, h, roll, dpr){
+  const cxg = x + w / 2, cyg = y + h / 2;
+  cx2.save();
+  cx2.beginPath(); cx2.ellipse(cxg, cyg, w / 2, h / 2, 0, 0, Math.PI * 2); cx2.clip();
+  const g = cx2.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, "#5a3f10"); g.addColorStop(0.25, "#d4ad5c"); g.addColorStop(0.5, "#f6dc98");
+  g.addColorStop(0.75, "#c49a44"); g.addColorStop(1, "#4f370c");
+  cx2.fillStyle = g; cx2.fillRect(x, y, w, h);
+  const tg = 3.2 * dpr, off = ((roll * 2) % tg + tg) % tg;
+  for (let yy = y - tg + off; yy < y + h; yy += tg){
+    const t = (yy - y) / h;
+    const a = 0.25 + 0.4 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
+    cx2.fillStyle = "rgba(50,32,4," + a.toFixed(2) + ")";
+    cx2.fillRect(x, yy, w, Math.max(1, dpr));
+  }
+  cx2.restore();
+}
+/* 横から見た筒：上下に影を付けて丸く見せ、表面の印を縦に流して回転を表す */
+function drawBarrelSide(x, y, w, h, roll, dpr){
+  const g = cx2.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, "#5e4210"); g.addColorStop(0.22, "#c99f4a"); g.addColorStop(0.47, "#f3d78f");
+  g.addColorStop(0.75, "#b88a35"); g.addColorStop(1, "#4f370c");
+  const capW = Math.max(4 * dpr, w * 0.10);
+  /* 左の端面（少しだけ見える丸いフタ） */
+  cx2.fillStyle = "#8a6a2c";
+  cx2.beginPath(); cx2.ellipse(x + capW, y + h / 2, capW, h / 2, 0, 0, Math.PI * 2); cx2.fill();
+  cx2.strokeStyle = "rgba(40,26,4,.6)"; cx2.lineWidth = Math.max(1, dpr);
+  cx2.beginPath(); cx2.ellipse(x + capW, y + h / 2, capW * 0.55, h * 0.18, 0, 0, Math.PI * 2); cx2.stroke();
+  /* 胴体 */
+  const rimW = Math.max(5 * dpr, w * 0.14);
+  const bodyL = x + capW, bodyW = w - capW - rimW;
+  cx2.fillStyle = g; cx2.fillRect(bodyL, y, bodyW, h);
+  cx2.save();
+  cx2.beginPath(); cx2.rect(bodyL, y, bodyW, h); cx2.clip();
+  /* 回る印（ネジ穴の列）：上から下へ流れる */
+  const gap = h * 0.42, off = ((roll % gap) + gap) % gap;
+  for (let yy = y - gap + off; yy < y + h + gap; yy += gap){
+    const t = (yy - y) / h; if (t < -0.05 || t > 1.05) continue;
+    const squash = Math.max(0.15, Math.sin(Math.PI * Math.min(1, Math.max(0, t))));
+    cx2.fillStyle = "rgba(60,40,6," + (0.25 + 0.5 * squash) + ")";
+    cx2.beginPath(); cx2.ellipse(bodyL + bodyW * 0.5, yy, 2.6 * dpr, 2.6 * dpr * squash, 0, 0, Math.PI * 2); cx2.fill();
+  }
+  /* 胴の溝（回っても動かない線） */
+  cx2.fillStyle = "rgba(70,46,8,.35)";
+  cx2.fillRect(bodyL + bodyW * 0.18, y, Math.max(1, dpr), h);
+  cx2.fillRect(bodyL + bodyW * 0.82, y, Math.max(1, dpr), h);
+  cx2.restore();
+  /* 右端の歯車（シリンダーとかみ合う）：歯が縦に流れる */
+  const rg = cx2.createLinearGradient(0, y - 3 * dpr, 0, y + h + 3 * dpr);
+  rg.addColorStop(0, "#5a3f10"); rg.addColorStop(0.5, "#e8c97c"); rg.addColorStop(1, "#5a3f10");
+  cx2.fillStyle = rg; cx2.fillRect(bodyL + bodyW, y - 3 * dpr, rimW, h + 6 * dpr);
+  cx2.save();
+  cx2.beginPath(); cx2.rect(bodyL + bodyW, y - 3 * dpr, rimW, h + 6 * dpr); cx2.clip();
+  const tg = 4 * dpr, toff = ((roll * 3) % tg + tg) % tg;
+  cx2.fillStyle = "rgba(50,32,4,.55)";
+  for (let yy = y - 3 * dpr - tg + toff; yy < y + h + 3 * dpr; yy += tg) cx2.fillRect(bodyL + bodyW, yy, rimW, Math.max(1, dpr * 1.2));
+  cx2.restore();
+}
+function drawOld(){
+  const W = canvas.width, H = canvas.height;
+  if (!W || !H) return;
+  const song = state.song; if (!song) return;
+  const vert = state.orient === "v";
+  cx2.clearRect(0, 0, W, H);
+  // 紙の地
+  const grad = vert ? cx2.createLinearGradient(0, 0, W, 0) : cx2.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#f6edd8"); grad.addColorStop(0.5, "#f3e9d2"); grad.addColorStop(1, "#ecdfc0");
+  cx2.fillStyle = grad; cx2.fillRect(0, 0, W, H);
+  const grid = song.grid || 4, bar = song.bar || 16;
+  const pos = state.pos, tieMap = state.tieMap;
+  const active = new Set();
+  if (!vert){
+    const rowH = H / VR;
+    const pxStep = Math.max(3, W / (11.5 * grid));
+    const readX = W * 0.30;
+    const startStep = pos - readX / pxStep, endStep = pos + (W - readX) / pxStep;
+    for (let p = VLO; p <= VHI; p++){
+      const y = (VHI - p) * rowH;
+      if (p % 12 === 0){ cx2.fillStyle = "rgba(140,110,50,.35)"; cx2.fillRect(0, y, W, 1); }
+      else if (p % 12 === 7){ cx2.fillStyle = "rgba(140,110,50,.12)"; cx2.fillRect(0, y, W, 1); }
+    }
+    cx2.fillStyle = "rgba(120,90,40,.18)";
+    for (let s = Math.floor(startStep / bar) * bar; s < endStep; s += bar){
+      cx2.fillRect(readX + (s - pos) * pxStep, 0, 1, H);
+    }
+    for (const n of song.notes){
+      if (n.t + n.l < startStep || n.t > endStep) continue;
+      const info = tieMap ? tieMap.get(n) : null;
+      const tied = !!(info && info.tied);
+      const effL = info ? info.effL : n.l;
+      const sounding = !tied && pos >= n.t && pos < n.t + effL;
+      if (sounding) active.add(n.p);
+      const x = readX + (n.t - pos) * pxStep;
+      const yc = (VHI - n.p) * rowH + rowH / 2;
+      const lineL = tied ? n.l : effL;
+      cx2.save();
+      cx2.globalAlpha = tied ? 0.35 : 1;
+      cx2.strokeStyle = sounding ? "rgba(255,170,40,.55)" : "rgba(122,90,46,.45)";
+      cx2.lineWidth = Math.max(1.2, rowH * 0.34);
+      cx2.lineCap = "round";
+      cx2.beginPath(); cx2.moveTo(x, yc); cx2.lineTo(x + Math.max(0, lineL * pxStep - 1), yc); cx2.stroke();
+      if (sounding){ cx2.shadowColor = "rgba(255,170,40,.95)"; cx2.shadowBlur = 14; cx2.fillStyle = "#ffb52e"; }
+      else cx2.fillStyle = "#503a26";
+      cx2.beginPath(); cx2.arc(x, yc, Math.max(1.6, rowH * 0.42), 0, Math.PI * 2); cx2.fill();
+      cx2.restore();
+    }
+    drawCombH(readX, rowH, active, H);
+    drawMachineH(W, H);
+  } else {
+    const colW = W / VR;
+    const readY = H * 0.84;
+    const pxStep = Math.max(3, readY / (11.5 * grid));
+    const startStep = pos - (H - readY) / pxStep, endStep = pos + readY / pxStep;
+    for (let p = VLO; p <= VHI; p++){
+      const x = (p - VLO) * colW;
+      if (p % 12 === 0){ cx2.fillStyle = "rgba(140,110,50,.35)"; cx2.fillRect(x, 0, 1, H); }
+      else if (p % 12 === 7){ cx2.fillStyle = "rgba(140,110,50,.12)"; cx2.fillRect(x, 0, 1, H); }
+    }
+    cx2.fillStyle = "rgba(120,90,40,.18)";
+    for (let s = Math.floor(startStep / bar) * bar; s < endStep; s += bar){
+      cx2.fillRect(0, readY - (s - pos) * pxStep, W, 1);
+    }
+    for (const n of song.notes){
+      if (n.t + n.l < startStep || n.t > endStep) continue;
+      const info = tieMap ? tieMap.get(n) : null;
+      const tied = !!(info && info.tied);
+      const effL = info ? info.effL : n.l;
+      const sounding = !tied && pos >= n.t && pos < n.t + effL;
+      if (sounding) active.add(n.p);
+      const xc = (n.p - VLO) * colW + colW / 2;
+      const y = readY - (n.t - pos) * pxStep;
+      const lineL = tied ? n.l : effL;
+      cx2.save();
+      cx2.globalAlpha = tied ? 0.35 : 1;
+      cx2.strokeStyle = sounding ? "rgba(255,170,40,.55)" : "rgba(122,90,46,.45)";
+      cx2.lineWidth = Math.max(1.2, colW * 0.34);
+      cx2.lineCap = "round";
+      cx2.beginPath(); cx2.moveTo(xc, y); cx2.lineTo(xc, y - Math.max(0, lineL * pxStep - 1)); cx2.stroke();
+      if (sounding){ cx2.shadowColor = "rgba(255,170,40,.95)"; cx2.shadowBlur = 14; cx2.fillStyle = "#ffb52e"; }
+      else cx2.fillStyle = "#503a26";
+      cx2.beginPath(); cx2.arc(xc, y, Math.max(1.6, colW * 0.42), 0, Math.PI * 2); cx2.fill();
+      cx2.restore();
+    }
+    drawCombV(readY, colW, active, W);
+    drawMachineV(W, H);
+  }
+}
+/* 櫛（横向き）：歯の先は読み取り線に揃え、根元は土台につなぐ。低い音ほど長い歯 */
+function drawCombH(readX, rowH, active, H){
+  const baseW = 12, minLen = 18, maxLen = 34;
+  cx2.save();
+  for (let p = VLO; p <= VHI; p++){
+    const yc = (VHI - p) * rowH + rowH / 2;
+    const len = minLen + (VHI - p) / VR * (maxLen - minLen);
+    const on = active.has(p);
+    const th = Math.max(1.6, rowH * 0.6);
+    // 根元（土台側の少し暗い部分）：歯の終わりから土台までをつなぐ
+    cx2.fillStyle = "#a8823d";
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(readX + 3 + len, yc - th / 2, maxLen - len, th, th / 2); else cx2.rect(readX + 3 + len, yc - th / 2, maxLen - len, th);
+    cx2.fill();
+    // 歯（明るい部分）
+    if (on){ cx2.shadowColor = "rgba(255,190,60,.95)"; cx2.shadowBlur = 12; }
+    cx2.fillStyle = on ? "#ffd76a" : "#d9b36a";
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(readX + 3, yc - th / 2, len, th, th / 2); else cx2.rect(readX + 3, yc - th / 2, len, th);
+    cx2.fill();
+    cx2.shadowBlur = 0;
+  }
+  const bg = cx2.createLinearGradient(readX + 3 + maxLen, 0, readX + 3 + maxLen + baseW, 0);
+  bg.addColorStop(0, "#8a6a2c"); bg.addColorStop(0.5, "#d9b36a"); bg.addColorStop(1, "#8a6a2c");
+  cx2.fillStyle = bg;
+  cx2.fillRect(readX + 3 + maxLen, 0, baseW, H);
+  cx2.fillStyle = "rgba(90,60,10,.8)";
+  for (let i = 0; i < 6; i++){ const y = H * (i + 0.5) / 6; cx2.beginPath(); cx2.arc(readX + 3 + maxLen + baseW / 2, y, 2.2, 0, Math.PI * 2); cx2.fill(); }
+  cx2.restore();
+}
+/* 櫛（縦向き）：歯の先は読み取り線に揃え、下の土台につなぐ。低い音（左）ほど長い歯 */
+function drawCombV(readY, colW, active, W){
+  const baseH = 12, minLen = 18, maxLen = 34;
+  cx2.save();
+  for (let p = VLO; p <= VHI; p++){
+    const xc = (p - VLO) * colW + colW / 2;
+    const len = minLen + (VHI - p) / VR * (maxLen - minLen);
+    const on = active.has(p);
+    const tw = Math.max(1.6, colW * 0.6);
+    // 根元（土台側の少し暗い部分）
+    cx2.fillStyle = "#a8823d";
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(xc - tw / 2, readY + len, tw, maxLen - len, tw / 2); else cx2.rect(xc - tw / 2, readY + len, tw, maxLen - len);
+    cx2.fill();
+    // 歯（明るい部分）：先は読み取り線に揃える
+    if (on){ cx2.shadowColor = "rgba(255,190,60,.95)"; cx2.shadowBlur = 12; }
+    cx2.fillStyle = on ? "#ffd76a" : "#d9b36a";
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(xc - tw / 2, readY, tw, len, tw / 2); else cx2.rect(xc - tw / 2, readY, tw, len);
+    cx2.fill();
+    cx2.shadowBlur = 0;
+  }
+  const bg = cx2.createLinearGradient(0, readY + maxLen, 0, readY + maxLen + baseH);
+  bg.addColorStop(0, "#8a6a2c"); bg.addColorStop(0.5, "#d9b36a"); bg.addColorStop(1, "#8a6a2c");
+  cx2.fillStyle = bg;
+  cx2.fillRect(0, readY + maxLen, W, baseH);
+  cx2.fillStyle = "rgba(90,60,10,.8)";
+  for (let i = 0; i < 6; i++){ const x = W * (i + 0.5) / 6; cx2.beginPath(); cx2.arc(x, readY + maxLen + baseH / 2, 2.2, 0, Math.PI * 2); cx2.fill(); }
+  cx2.restore();
+}
+
+/* ============ 機械の飾り（ゼンマイ・歯車・調速機） ============ */
+function drawGear(cx, cy, r, teeth, angleDeg, body, dark){
+  cx2.save();
+  cx2.translate(cx, cy);
+  cx2.rotate(angleDeg * Math.PI / 180);
+  cx2.fillStyle = body;
+  const tw = (Math.PI * 2 * r) / teeth * 0.42;
+  for (let i = 0; i < teeth; i++){
+    cx2.save();
+    cx2.rotate(i / teeth * Math.PI * 2);
+    cx2.fillRect(r * 0.82, -tw / 2, r * 0.26, tw);
+    cx2.restore();
+  }
+  cx2.beginPath(); cx2.arc(0, 0, r * 0.88, 0, Math.PI * 2); cx2.fill();
+  cx2.fillStyle = dark;
+  cx2.beginPath(); cx2.arc(0, 0, r * 0.34, 0, Math.PI * 2); cx2.fill();
+  cx2.fillStyle = "#f0d48a";
+  cx2.beginPath(); cx2.arc(0, 0, r * 0.13, 0, Math.PI * 2); cx2.fill();
+  cx2.restore();
+}
+function drawDrum(cx, cy, r, angleDeg){
+  cx2.save();
+  cx2.translate(cx, cy);
+  const g = cx2.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.15, 0, 0, r);
+  g.addColorStop(0, "#e8c97c"); g.addColorStop(0.65, "#c9a24f"); g.addColorStop(1, "#96742e");
+  cx2.fillStyle = g;
+  cx2.beginPath(); cx2.arc(0, 0, r, 0, Math.PI * 2); cx2.fill();
+  cx2.strokeStyle = "rgba(90,60,10,.55)"; cx2.lineWidth = Math.max(1, r * 0.045);
+  cx2.beginPath(); cx2.arc(0, 0, r * 0.78, 0, Math.PI * 2); cx2.stroke();
+  cx2.rotate(angleDeg * Math.PI / 180);
+  cx2.fillStyle = "rgba(90,60,10,.65)";
+  for (let i = 0; i < 3; i++){
+    const a = i / 3 * Math.PI * 2;
+    cx2.beginPath(); cx2.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.07, 0, Math.PI * 2); cx2.fill();
+  }
+  cx2.fillStyle = "#8a6a2c";
+  cx2.beginPath(); cx2.arc(0, 0, r * 0.20, 0, Math.PI * 2); cx2.fill();
+  cx2.strokeStyle = "rgba(50,32,4,.8)"; cx2.lineWidth = Math.max(1.2, r * 0.06);
+  cx2.beginPath(); cx2.moveTo(-r * 0.13, 0); cx2.lineTo(r * 0.13, 0); cx2.stroke();
+  cx2.restore();
+}
+function drawGovernor(cx, cy, r, angleDeg){
+  cx2.save();
+  cx2.translate(cx, cy);
+  cx2.strokeStyle = "#b98f3e"; cx2.lineWidth = Math.max(1.6, r * 0.10);
+  cx2.beginPath(); cx2.arc(0, 0, r, 0, Math.PI * 2); cx2.stroke();
+  cx2.fillStyle = "rgba(90,60,10,.85)";
+  for (let i = 0; i < 4; i++){
+    const a = i / 4 * Math.PI * 2 + 0.4;
+    cx2.beginPath(); cx2.arc(Math.cos(a) * r, Math.sin(a) * r, r * 0.07, 0, Math.PI * 2); cx2.fill();
+  }
+  cx2.rotate(angleDeg * Math.PI / 180);
+  cx2.fillStyle = "rgba(226,192,110,.92)";
+  for (let i = 0; i < 3; i++){
+    cx2.save();
+    cx2.rotate(i / 3 * Math.PI * 2);
+    cx2.beginPath();
+    if (cx2.roundRect) cx2.roundRect(-r * 0.16, -r * 0.86, r * 0.32, r * 0.58, r * 0.14); else cx2.rect(-r * 0.16, -r * 0.86, r * 0.32, r * 0.58);
+    cx2.fill();
+    cx2.restore();
+  }
+  cx2.fillStyle = "#8a6a2c";
+  cx2.beginPath(); cx2.arc(0, 0, r * 0.17, 0, Math.PI * 2); cx2.fill();
+  cx2.restore();
+}
+function machinePlate(x, y, w, h){
+  const g = cx2.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, "#6d5524"); g.addColorStop(0.5, "#54401a"); g.addColorStop(1, "#40300f");
+  cx2.fillStyle = g;
+  cx2.beginPath();
+  if (cx2.roundRect) cx2.roundRect(x, y, w, h, 10); else cx2.rect(x, y, w, h);
+  cx2.fill();
+  cx2.strokeStyle = "rgba(224,192,110,.5)"; cx2.lineWidth = 1.4;
+  cx2.beginPath();
+  if (cx2.roundRect) cx2.roundRect(x, y, w, h, 10); else cx2.rect(x, y, w, h);
+  cx2.stroke();
+  cx2.fillStyle = "rgba(30,20,2,.75)";
+  for (const [sx, sy] of [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]]){
+    cx2.beginPath(); cx2.arc(sx, sy, 2.4, 0, Math.PI * 2); cx2.fill();
+  }
+}
+/* 横向き：左端の機械台（演奏が終わった側の紙の上に置く） */
+function drawMachineH(W, H){
+  const readX = W * 0.30;
+  const mw = Math.max(54, Math.min(W * 0.21, readX - 34));
+  const x = 6, y = H * 0.07, h = H * 0.86;
+  cx2.save();
+  machinePlate(x, y, mw, h);
+  const cxm = x + mw / 2;
+  drawGovernor(cxm, y + h * 0.16, mw * 0.17, state.gov);
+  drawDrum(cxm, y + h * 0.47, mw * 0.315, state.pos * 2.5);
+  drawGear(x + mw * 0.26, y + h * 0.80, mw * 0.165, 10, -state.pos * 9, "#c9a24f", "#8a6a2c");
+  drawGear(x + mw * 0.72, y + h * 0.83, mw * 0.125, 9, state.pos * 13, "#b98f3e", "#77591f");
+  cx2.restore();
+}
+/* 縦向き：上の機械帯 */
+function drawMachineV(W, H){
+  const sh = H * 0.13;
+  cx2.save();
+  machinePlate(0, 0, W, sh);
+  drawDrum(sh * 0.55, sh / 2, sh * 0.36, state.pos * 2.5);
+  drawGear(sh * 1.45, sh / 2, sh * 0.27, 10, -state.pos * 9, "#c9a24f", "#8a6a2c");
+  drawGear(sh * 2.2, sh / 2, sh * 0.20, 9, state.pos * 13, "#b98f3e", "#77591f");
+  drawGovernor(W - sh * 0.55, sh / 2, sh * 0.34, state.gov);
+  cx2.restore();
+}
+
+/* ============ 向き（横／縦）の切り替え ============ */
+function effectiveOrient(){
+  return (window.innerWidth < 600) ? "v" : "h"; /* 狭い画面ではハンドルを楽器のすぐ下に置く */
+}
+function applyOrient(){
+  state.orient = effectiveOrient();
+  document.body.classList.toggle("vertical", state.orient === "v");
+  const btn = document.getElementById("crankBtn");
+  if (btn){
+    if (state.orient === "v") document.getElementById("crankSlot").appendChild(btn);
+    else document.getElementById("crankZone").insertBefore(btn, document.getElementById("crankZone").firstChild);
+  }
+  fitCanvas();
+}
+
+/* ============ 再生の進行 ============ */
+let lastTs = null;
+function fireWindow(song, from, to){
+  for (const n of song.notes){ if (n.t > from && n.t <= to) triggerNote(n); }
+}
+function tick(ts){
+  requestAnimationFrame(tick);
+  if (state.song){ const tgt = partIndex(state.song, state.pos); const d = tgt - state.needle; state.needle += d * 0.04; if (Math.abs(d) < 0.002) state.needle = tgt; }
+  if (lastTs === null) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+  const song = state.song; if (!song) { draw(); return; }
+  const target = state.bpm / 60 * (song.grid || 4); // 1秒あたりのステップ数
+  if (state.mode === "crank"){
+    if (state.holding){ state.speed += (target - state.speed) * Math.min(1, dt * 2.4); }
+    else {
+      state.speed *= Math.exp(-dt * 1.5);
+      if (state.speed < 0.005){ if (state.speed !== 0 && state.timbre === "organ") releaseOrgan(); state.speed = 0; }
+    }
+  } else {
+    const goal = state.autoPlaying ? target : 0;
+    state.speed += (goal - state.speed) * Math.min(1, dt * 7);
+    if (!state.autoPlaying && state.speed < 0.01) state.speed = 0;
+  }
+  if (state.speed > 0){
+    const end = songEnd(song), wrap = end + (song.grid || 4) * 2; // 2拍分の余韻を置いてから頭に戻る
+    let np = state.pos + state.speed * dt;
+    if (np >= wrap){
+      fireWindow(song, state.pos, end);
+      np -= wrap;
+      if (np > 0) fireWindow(song, -1, np);
+    } else {
+      fireWindow(song, state.pos, np);
+    }
+    state.pos = np;
+    state.angle = (state.pos * 28) % 360;
+    state.gov = (state.gov + state.speed * dt * 260) % 360;
+    const knob = document.getElementById("crankKnob");
+    if (knob) knob.style.transform = "rotate(" + state.angle + "deg) translateY(calc(-1 * var(--orbit)))";
+    const bar = song.bar || 16;
+    const lbl = document.getElementById("posLabel");
+    if (lbl) lbl.textContent = (Math.floor(state.pos / bar) + 1) + " 小節 / 全" + Math.ceil(end / bar) + " 小節";
+  }
+  draw();
+}
+
+/* ============ 画面の部品 ============ */
+const $ = id => document.getElementById(id);
+function refreshSongs(){
+  const list = allSongs();
+  const sel = $("songSel");
+  sel.innerHTML = "";
+  for (const e of list){
+    const o = document.createElement("option");
+    o.value = e.id; o.textContent = (e.preset ? "♪ " : "") + e.song.title;
+    sel.appendChild(o);
+  }
+  sel.value = state.songId;
+  const ll = $("libList"); ll.innerHTML = "";
+  for (const e of list){
+    const div = document.createElement("div");
+    div.className = "libItem" + (e.id === state.songId ? " on" : "");
+    const end = songEnd(e.song);
+    div.innerHTML = '<span class="t"></span><span class="meta"></span>';
+    div.querySelector(".t").textContent = e.song.title;
+    div.querySelector(".meta").textContent = (e.preset ? "サンプル · " : "") + (e.song.parts && e.song.parts.length > 1 ? e.song.parts.length + "パート · " : "") + e.song.notes.length + " 音 · " + Math.ceil(end / (e.song.bar || 16)) + " 小節";
+    const dl = document.createElement("button");
+    dl.className = "btn mini"; dl.textContent = "音源";
+    dl.title = "この曲をWAVで保存する";
+    dl.addEventListener("click", ev => { ev.stopPropagation(); downloadAudio(e, dl); });
+    div.appendChild(dl);
+    if (!e.preset){
+      const del = document.createElement("button");
+      del.className = "btn danger mini"; del.textContent = "消す";
+      del.addEventListener("click", ev => {
+        ev.stopPropagation();
+        if (!confirm("「" + e.song.title + "」を消しますか？")) return;
+        lib.songs = lib.songs.filter(s => s.id !== e.id);
+        saveLib();
+        if (state.songId === e.id) selectSong("preset:0"); else refreshSongs();
+      });
+      div.appendChild(del);
+    }
+    div.addEventListener("click", () => selectSong(e.id));
+    ll.appendChild(div);
+  }
+}
+function selectSong(id){
+  state.songId = id;
+  const e = currentEntry();
+  state.song = e.song;
+  state.tieMap = buildTieMap(e.song);
+  setView(e.song);
+  state.pos = 0; state.speed = 0; state.autoPlaying = false;
+  if (state.mode === "auto") $("crankCap").textContent = "再生";
+  state.bpm = e.song.bpm || 92;
+  $("bpmRange").value = state.bpm;
+  $("bpmVal").textContent = "♪=" + state.bpm;
+  $("songTitle").textContent = e.song.title;
+  $("posLabel").textContent = "1 小節 / 全" + Math.ceil(songEnd(e.song) / (e.song.bar || 16)) + " 小節";
+  refreshSongs();
+}
+function segWire(id, fn){
+  const seg = $(id);
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of seg.querySelectorAll("button")) x.classList.toggle("on", x === b);
+    fn(b.dataset.v);
+  });
+}
+segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); });
+segWire("segMode", v => {
+  state.mode = v; state.autoPlaying = false; state.holding = false;
+  $("crankCap").innerHTML = (v === "auto") ? (state.autoPlaying ? "停止" : "再生") : "長押し";
+});
+$("bpmRange").addEventListener("input", e => {
+  state.bpm = Number(e.target.value);
+  $("bpmVal").textContent = "♪=" + state.bpm;
+});
+$("volRange").addEventListener("input", e => {
+  state.vol = Number(e.target.value);
+  LS.set(VOL_KEY, String(state.vol));
+  $("volVal").textContent = state.vol + "%";
+  if (AC && master) master.gain.value = volGain();
+  if (AC && bright) bright.gain.value = volGain();
+});
+segWire("segOrient", v => {
+  state.orientMode = v;
+  LS.set(ORIENT_KEY, v);
+  applyOrient();
+});
+$("songSel").addEventListener("change", e => selectSong(e.target.value));
+segWire("segLook", v => { state.look = v; LS.set("paperMusicBoxLook", v); });
+for (const b of document.querySelectorAll("#segLook button")) b.classList.toggle("on", b.dataset.v === state.look);
+
+const crankBtn = $("crankBtn");
+function crankDown(e){
+  e.preventDefault();
+  ensureAudio();
+  if (state.mode === "auto"){ state.autoPlaying = !state.autoPlaying; $("crankCap").textContent = state.autoPlaying ? "停止" : "再生"; }
+  else state.holding = true;
+}
+function crankUp(){ if (state.mode === "crank") state.holding = false; }
+crankBtn.addEventListener("pointerdown", crankDown);
+window.addEventListener("pointerup", crankUp);
+crankBtn.addEventListener("pointerleave", () => { /* 押しっぱなしは window の pointerup で止める */ });
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); if (!e.repeat) crankDown(e);
+  }
+});
+window.addEventListener("keyup", e => { if (e.code === "Space") crankUp(); });
+
+/* ============ ダイアログ共通 ============ */
+for (const d of document.querySelectorAll("dialog")){
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  for (const b of d.querySelectorAll("[data-close]")) b.addEventListener("click", () => d.close());
+}
+async function copyText(text, msgEl){
+  const ta = msgEl.closest("dialog").querySelector("textarea[readonly]");
+  if (ta){ ta.focus(); ta.select(); }
+  try { await navigator.clipboard.writeText(text); msgEl.textContent = "コピーできました。"; msgEl.className = "msg ok"; }
+  catch(e){
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(e2){}
+    msgEl.textContent = ok ? "コピーできました。" : "自動コピーが使えない環境みたいです。文章が選ばれているので、そのまま長押しや Ctrl+C でコピーしてください。";
+    msgEl.className = "msg " + (ok ? "ok" : "err");
+  }
+}
+
+/* ============ 読み込み／書き出し ============ */
+$("importBtn").addEventListener("click", () => { $("importMsg").textContent = ""; $("importDlg").showModal(); });
+function doImport(text){
+  const msg = $("importMsg");
+  let raw;
+  try { raw = JSON.parse(text); } catch(e){ msg.textContent = "JSONとして読めませんでした。全文が貼れているか確かめてください。"; msg.className = "msg err"; return; }
+  const v = validateSong(raw);
+  if (v.error){ msg.textContent = v.error; msg.className = "msg err"; return; }
+  let song = v.song;
+  if ($("importAppend").checked){
+    const base = currentEntry().song;
+    const bBar = base.bar || 16, bGrid = base.grid || 4;
+    const scale = bGrid / (song.grid || 4);
+    const offset = Math.ceil(songEnd(base) / bBar) * bBar;
+    const added = song.notes.map(n => {
+      const o = { p: n.p, t: offset + Math.round(n.t * scale), l: Math.max(1, Math.round(n.l * scale)) };
+      if (n.v !== undefined) o.v = n.v;
+      return o;
+    });
+    const baseNotes = base.notes.map(n => { const o = { p: n.p, t: n.t, l: n.l }; if (n.v !== undefined) o.v = n.v; return o; });
+    const prev = (base.parts && base.parts.length) ? base.parts.slice() : [0];
+    if (prev.length >= 5){ msg.textContent = "パートは5つまでです。新しい曲として読み込んでください。"; msg.className = "msg err"; return; }
+    const parts = prev.concat([offset]);
+    const baseTitle = base.title.replace(/（\dパート）$/, "");
+    song = { title: (baseTitle + "（" + parts.length + "パート）").slice(0, 60), bpm: base.bpm, bar: bBar, grid: bGrid, notes: baseNotes.concat(added), parts };
+  }
+  song.id = uid();
+  lib.songs.push(song); saveLib();
+  $("importAppend").checked = false;
+  $("importDlg").close();
+  selectSong(song.id);
+}
+$("importDo").addEventListener("click", () => doImport($("importText").value));
+$("importFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { $("importText").value = String(r.result || ""); doImport($("importText").value); };
+  r.readAsText(f);
+});
+$("exportBtn").addEventListener("click", () => {
+  const e = currentEntry();
+  const core = { format: "paper-music-song", version: 1, title: e.song.title, bpm: e.song.bpm, bar: e.song.bar || 16, grid: e.song.grid || 4, notes: e.song.notes };
+  if (e.song.parts) core.parts = e.song.parts.slice(1);
+  $("exportText").value = JSON.stringify(core);
+  $("exportMsg").textContent = "";
+  $("exportDlg").showModal();
+});
+$("exportCopy").addEventListener("click", () => copyText($("exportText").value, $("exportMsg")));
+/* ============ 音源の書き出し（WAV） ============ */
+function wavBlob(buf){
+  const nCh = 2, rate = buf.sampleRate, len = buf.length;
+  const bytes = 44 + len * nCh * 2;
+  const ab = new ArrayBuffer(bytes);
+  const dv = new DataView(ab);
+  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF"); dv.setUint32(4, bytes - 8, true); wstr(8, "WAVE");
+  wstr(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+  dv.setUint16(22, nCh, true); dv.setUint32(24, rate, true);
+  dv.setUint32(28, rate * nCh * 2, true); dv.setUint16(32, nCh * 2, true); dv.setUint16(34, 16, true);
+  wstr(36, "data"); dv.setUint32(40, len * nCh * 2, true);
+  const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+  let off = 44;
+  for (let i = 0; i < len; i++){
+    for (const ch of [L, R]){
+      let x = Math.max(-1, Math.min(1, ch[i]));
+      dv.setInt16(off, x < 0 ? x * 0x8000 : x * 0x7FFF, true); off += 2;
+    }
+  }
+  return new Blob([ab], { type: "audio/wav" });
+}
+async function renderSongWav(song){
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OC) throw new Error("no-offline-audio");
+  const grid = song.grid || 4, bpm = song.bpm || 84;
+  const sps = bpm / 60 * grid;
+  const durSec = songEnd(song) / sps + 3.2; /* 余韻のぶんを足す */
+  const rate = 44100;
+  const oc = new OC(2, Math.ceil(durSec * rate), rate);
+  const saved = { AC: AC, master: master, wet: wet, bright: bright, noiseBuf: noiseBuf };
+  AC = oc; noiseBuf = null;
+  try {
+    const chain = buildChain(oc);
+    master = chain.master; wet = chain.wet; bright = chain.bright;
+    const tieMap = buildTieMap(song);
+    const t0 = 0.05;
+    for (const n of song.notes){
+      const info = tieMap.get(n);
+      if (info && info.tied) continue;
+      voiceAt(state.timbre, n, t0 + n.t / sps, info ? info.effL : n.l, sps);
+    }
+    const buf = await oc.startRendering();
+    return wavBlob(buf);
+  } finally {
+    AC = saved.AC; master = saved.master; wet = saved.wet; bright = saved.bright; noiseBuf = saved.noiseBuf;
+  }
+}
+let dlBusy = false;
+async function downloadAudio(entry, btn){
+  if (dlBusy) return;
+  if (!(window.OfflineAudioContext || window.webkitOfflineAudioContext)){
+    alert("この環境では音源の書き出しができないみたいです。");
+    return;
+  }
+  dlBusy = true;
+  const old = btn.textContent;
+  btn.textContent = "書き出し中…"; btn.disabled = true;
+  state.autoPlaying = false; state.holding = false;
+  try { releaseOrgan(); } catch(e){}
+  try {
+    const blob = await renderSongWav(entry.song);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (entry.song.title || "song") + ".wav";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch(e){
+    alert("書き出しに失敗しました。もう一度試してみてください。");
+  }
+  btn.textContent = old; btn.disabled = false;
+  dlBusy = false;
+}
+
+$("exportDl").addEventListener("click", () => {
+  const blob = new Blob([$("exportText").value], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (currentEntry().song.title || "song") + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+/* ============ 注文票 ============ */
+let ticketMode = "orig";
+const ticketSel = { key: "おまかせ", style: "おまかせ", mood: "穏やか", tempo: "ゆっくり", length: "短め（16小節・30秒ほど）", meter: "4拍子", accomp: "おまかせ", density: "ふつう", form: "おまかせ", ending: "きれいに閉じる", part: "いちばん有名なところ", arrStyle: "オルゴールらしく飾りを足す", arrLen: "短め（16小節ほど）", contLen: "8小節", contDir: "同じ雰囲気で続ける" };
+for (const chips of document.querySelectorAll("#ticketDlg .chips[data-group]")){
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    for (const x of chips.querySelectorAll(".chip")) x.classList.toggle("on", x === b);
+    ticketSel[chips.dataset.group] = b.textContent;
+    buildTicket();
+  });
+}
+document.querySelector("#ticketDlg .chips.hint").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const ta = $("tkScene"); const cur = ta.value.trim();
+  ta.value = cur ? cur + "、" + b.textContent : b.textContent;
+  buildTicket();
+});
+document.querySelector("#ticketDlg .chips.preset").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  $("tkTitle").value = b.dataset.t; $("tkComposer").value = b.dataset.c;
+  buildTicket();
+});
+for (const id of ["tkScene", "tkTitle", "tkComposer"]) $(id).addEventListener("input", buildTicket);
+segWire("segTicket", v => {
+  ticketMode = v;
+  $("tkOrig").hidden = v !== "orig"; $("tkArr").hidden = v !== "arr"; $("tkCont").hidden = v !== "cont";
+  buildTicket();
+});
+const RULES =
+"出力は、次の形式のJSONだけにしてください（説明文は付けないでください）。\n" +
+'{"title":"曲名","bpm":84,"bar":16,"grid":4,"notes":[{"p":72,"t":0,"l":4,"v":1}]}\n' +
+"・p＝音の高さ。MIDIの24〜95（72音）の範囲で。\n" +
+"・t＝始まる位置、l＝長さ。単位は grid で決まります。grid が4なら16分音符1つ分が1です。1小節の長さは bar と同じにしてください（grid4の場合、4/4なら16、3/4と6/8なら12）。\n" +
+"・三連符など16分音符で割り切れないリズムの曲は、grid を 12（1拍＝12）にして、t と l をその単位で書いてください（その場合 4/4 の bar は48）。\n" +
+"・各音には v（音の大きさ0〜1）も付けてください。メロディは1、低音は0.5前後、伴奏や飾りは0.35前後と、役割で差を付けると演奏が整います。\n" +
+"・メロディは主に p=72〜90 あたりの高めの音域に置いてください。本物のオルゴールのように澄んで聞こえます。低音は p=36〜52 あたりに少なめに。\n" +
+"・メロディだけでなく、低音・和音・飾りのアルペジオも入れて、72音の広い音域を使ったオルゴール編曲らしくしてください。\n\n" +
+"オルゴール編曲の約束（編曲職人の知恵です）：\n" +
+"・同じ音を短い間隔で何度も続けて鳴らさないでください。実物のオルゴールでは、まだ震えている歯をはじき直すと上手く鳴りません。前の音の余韻と重なる時は、1つの長い音にまとめてください。\n" +
+"・音を欲張らず、余韻が響く余白を残してください。同時に鳴る音は6個くらいまでにしてください。\n" +
+"・低音は少なく長く、土台として置いてください。メロディを一番際立たせて、内声は控えめにしてください。\n\n" +
+"出力する前に、次のことを自分で見直してください：小節の数と長さが決まりどおりか／pが24〜95に収まっているか／JSONの形が正しいか（カッコやカンマの抜けがないか）。";
+function buildTicket(){
+  let head = "";
+  if (ticketMode === "orig"){
+    const scene = $("tkScene").value.trim() || "（おまかせ。オルゴールに似合う、やさしい場面を想像してください）";
+    const tempoBpm = { "ゆっくり": "bpmは72くらい", "ふつう": "bpmは96くらい", "少し速め": "bpmは120くらい" }[ticketSel.tempo];
+    const lenNote = { "短め（16小節・30秒ほど）": "16小節", "ふつう（32小節・1分ほど）": "32小節" }[ticketSel.length];
+    const meterLine = { "4拍子": "4/4", "3拍子": "3/4", "6/8の揺れる拍子": "6/8" }[ticketSel.meter];
+    const keyLine = { "おまかせ": "", "明るい長調": "調：明るい長調で。\n", "しっとり短調": "調：しっとりした短調で。\n", "和風": "調：和風の響き（ヨナ抜き音階など）で。\n", "ちょっと不思議": "調：ちょっと不思議でファンタジーっぽい響き（教会旋法などを使っても）で。\n" }[ticketSel.key];
+    const styleLine = { "おまかせ": "", "子守唄": "曲の型：子守唄。\n", "ワルツ": "曲の型：ワルツ（3拍子にしてください）。\n", "マーチ": "曲の型：かわいいマーチ。\n", "ゲームの村の曲っぽく": "曲の型：ゲームに出てくる、のどかな村の曲のような雰囲気（特定の作品のメロディは使わずオリジナルで）。\n", "オルゴールの定番っぽく": "曲の型：オルゴールの定番曲のような、やさしく懐かしい雰囲気（オリジナルで）。\n" }[ticketSel.style];
+    const accompLine = { "おまかせ": "", "アルペジオ": "伴奏は、和音を1音ずつ流すアルペジオでお願いします。\n", "三連符（月光みたいに）": "伴奏は、月光の第1楽章のような三連符の分散和音でお願いします（grid は12に）。\n", "和音でゆったり": "伴奏は、和音をゆったり置く形でお願いします。\n" }[ticketSel.accomp];
+    const densityLine = { "すっきり": "音の密度：すっきり（音数は控えめに、余白を多めに）。\n", "ふつう": "", "にぎやか": "音の密度：にぎやか（音数は多めに）。\n" }[ticketSel.density];
+    const formLine = { "おまかせ": "", "静かに始まって盛り上がる": "構成：静かに始まって、少しずつ盛り上がる形で。\n", "テーマを繰り返す": "構成：印象的なテーマを作って、繰り返し登場させてください。\n" }[ticketSel.form];
+    const endingLine = { "きれいに閉じる": "終わり方：最後は主和音で、きれいに閉じてください。\n", "余韻で消えていく": "終わり方：最後は音を減らしていって、余韻で消えていくようにしてください。\n" }[ticketSel.ending];
+    head =
+"「からくり音楽堂」というオルゴールの楽器用に、オリジナルの曲を1曲作ってください。\n" +
+"場面・イメージ：" + scene + "\n" +
+"気分：" + ticketSel.mood + "／速さ：" + ticketSel.tempo + "（" + tempoBpm + "）／長さ：" + lenNote + "／拍子：" + meterLine + "\n" +
+keyLine + styleLine + accompLine + densityLine + formLine + endingLine +
+"既存の曲のメロディをそのまま使わず、オリジナルで作ってください。\n\n";
+  } else if (ticketMode === "arr"){
+    const title = $("tkTitle").value.trim() || "（曲名）";
+    const comp = $("tkComposer").value.trim() || "（作曲者）";
+    const partLine = { "いちばん有名なところ": "いちばん有名なメロディの部分を中心に", "曲の冒頭から": "曲の冒頭から", "おまかせ": "オルゴールで聴いて一番映える部分を選んで" }[ticketSel.part];
+    const styleLine = { "オルゴールらしく飾りを足す": "オルゴールらしく、高い音のきらめく飾りや分散和音を足したアレンジで。", "原曲に忠実に": "メロディと和音はできるだけ原曲に忠実に。", "ゆったり静かに": "テンポを少し落として、ゆったり静かなアレンジで。" }[ticketSel.arrStyle];
+    const len = { "短め（16小節ほど）": "16小節ほど", "ふつう（32小節ほど）": "32小節ほど" }[ticketSel.arrLen];
+    head =
+"「からくり音楽堂」というオルゴールの楽器用に、次の曲をオルゴール編曲してください。\n" +
+"曲：" + title + "（" + comp + "）\n" +
+"使う部分：" + partLine + "、" + len + "。\n" +
+"アレンジ：" + styleLine + "\n" +
+"bpmは原曲の雰囲気に合う速さにしてください。\n" +
+"※作曲者が亡くなってから70年以上たった、著作権の切れた曲だけを編曲してください。そうでない曲、あるいは原曲のメロディをはっきり覚えていない場合は、JSONを出さずに、その旨を一言だけ答えてください。\n\n";
+  } else {
+    const e = currentEntry(); const song = e.song;
+    const bar = song.bar || 16, grid = song.grid || 4;
+    const end = Math.ceil(songEnd(song) / bar) * bar;
+    const from = Math.max(0, end - bar * 2);
+    const tail = song.notes.filter(n => n.t >= from).map(n => { const o = { p: n.p, t: n.t - from, l: n.l }; if (n.v !== undefined) o.v = n.v; return o; });
+    $("tkContTitle").textContent = song.title;
+    const dirLine = { "同じ雰囲気で続ける": "同じ雰囲気のまま、自然に続けてください。", "少し盛り上げる": "少しずつ盛り上げていく続きにしてください。", "ここで静かに終わらせる": "静かに落ち着いていき、最後はきれいに終わる続きにしてください。" }[ticketSel.contDir];
+    head =
+"「からくり音楽堂」というオルゴールの楽器用の曲「" + song.title + "」の、続きを" + ticketSel.contLen + "作ってください。\n" +
+dirLine + "\n" +
+"曲の設定：bpm " + song.bpm + "／bar " + bar + "／grid " + grid + "（続きも必ずこの設定のままにしてください）\n" +
+"ここまでの最後の2小節（tはこの2小節の頭を0にしています）：\n" + JSON.stringify(tail) + "\n" +
+"続きの曲データは、t を続きの頭から0で数えてください（あとでツールが前の曲の後ろにつなげます）。\n\n";
+  }
+  $("ticketText").value = head + RULES;
+}
+$("ticketBtn").addEventListener("click", () => { buildTicket(); $("ticketMsg").textContent = ""; $("ticketDlg").showModal(); });
+$("ticketCopy").addEventListener("click", () => copyText($("ticketText").value, $("ticketMsg")));
+
+/* ============ 開始 ============ */
+$("volRange").value = state.vol;
+$("volVal").textContent = state.vol + "%";
+for (const b of document.querySelectorAll("#segOrient button")) b.classList.toggle("on", b.dataset.v === state.orientMode);
+applyOrient();
+selectSong("preset:0");
+requestAnimationFrame(tick);
+
+/* テスト用に公開 */
+window.PMB = { validateSong, loadLib, PRESETS, state, allSongs, songEnd, buildTieMap, renderSongWav, voiceAt, draw, triggerNote };
+</script>
+</body>
+</html>
