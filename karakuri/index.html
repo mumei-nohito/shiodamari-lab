@@ -1460,7 +1460,8 @@ function tick(ts){
     if (!state.autoPlaying && state.speed < 0.01) state.speed = 0;
   }
   if (state.speed > 0){
-    const end = songEnd(song), wrap = end + (song.grid || 4) * 2; // 2拍分の余韻を置いてから頭に戻る
+    /* 曲の終わりは、最後の音の余韻が消えるまで約4秒待ってから頭に戻る（速さに関係なく同じ秒数） */
+    const end = songEnd(song), wrap = end + Math.max((song.grid || 4) * 2, target * 4);
     let np = state.pos + state.speed * dt;
     if (np >= wrap){
       fireWindow(song, state.pos, end);
