@@ -544,6 +544,7 @@ function ensureAudio(){
   AC = new Ctx();
   const chain = buildChain(AC);
   master = chain.master; wet = chain.wet; bright = chain.bright;
+  prepareTones(state.song, state.timbre);
 }
 /* 音の通り道を作る（生演奏用と、音源書き出し用で共用） */
 function buildChain(ctx){
@@ -797,7 +798,70 @@ function playHarp(p, v, when){
   pluckNoise(t, out, peak * 0.22, Math.max(1200, Math.min(5200, 900 + f * 0.8)), 0.02);
 }
 
+/* ===== 軽い鳴らし方：歯の音を1本ずつ先に録っておき、あとは再生するだけにする =====
+   その場で毎回合成するとスマホでは処理が追いつかず音が途切れるため。 */
+const CACHEABLE = { metal: 1, box: 1, nito: 1, celesta: 1, harp: 1 };
+const toneCache = new Map();   /* "音色:高さ" -> AudioBuffer */
+const tonePending = new Map();
+const TONE_RATE = 44100;
+function renderTone(timbre, p){
+  const key = timbre + ":" + p;
+  if (toneCache.has(key)) return Promise.resolve(toneCache.get(key));
+  if (tonePending.has(key)) return tonePending.get(key);
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OC) return Promise.resolve(null);
+  const len = Math.ceil(4.6 * TONE_RATE);
+  const oc = new OC(2, len, TONE_RATE);
+  const saved = { AC: AC, master: master, bright: bright, noiseBuf: noiseBuf };
+  AC = oc; noiseBuf = null; bright = null;
+  master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination);
+  const n = { p, v: 1 };
+  try { synthVoice(timbre, n, 0, 4, 1); }
+  finally { AC = saved.AC; master = saved.master; bright = saved.bright; noiseBuf = saved.noiseBuf; }
+  const pr = oc.startRendering().then(buf => { toneCache.set(key, buf); tonePending.delete(key); return buf; }).catch(() => { tonePending.delete(key); return null; });
+  tonePending.set(key, pr);
+  return pr;
+}
+/* 曲で使う音だけ、少しずつ先に録っておく */
+let prepToken = 0;
+async function prepareTones(song, timbre){
+  if (!song || !CACHEABLE[timbre]) return;
+  const my = ++prepToken;
+  const pitches = [...new Set(song.notes.map(n => n.p))].sort((a, b) => a - b);
+  for (let i = 0; i < pitches.length; i += 6){
+    if (my !== prepToken) return;
+    await Promise.all(pitches.slice(i, i + 6).map(p => renderTone(timbre, p)));
+  }
+}
+/* 同時に鳴らす数の上限：古い音から静かに止める */
+const MAX_VOICES = 56;
+const liveVoices = [];
+function playCached(buf, timbre, p, v, when){
+  const t = (when !== undefined ? when : AC.currentTime);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const g = AC.createGain(); g.gain.value = v;
+  src.connect(g); g.connect(timbre === "metal" && bright ? bright : master);
+  src.start(Math.max(t, AC.currentTime));
+  const isLive = !(window.OfflineAudioContext && AC instanceof window.OfflineAudioContext);
+  if (isLive){
+    const now = AC.currentTime;
+    for (let i = liveVoices.length - 1; i >= 0; i--) if (liveVoices[i].end < now) liveVoices.splice(i, 1);
+    liveVoices.push({ src, g, end: t + buf.duration });
+    while (liveVoices.length > MAX_VOICES){
+      const o = liveVoices.shift();
+      try { o.g.gain.setTargetAtTime(0, now, 0.03); o.src.stop(now + 0.15); } catch(e){}
+    }
+  }
+}
 function voiceAt(timbre, n, when, effL, sps){
+  if (CACHEABLE[timbre]){
+    const buf = toneCache.get(timbre + ":" + n.p);
+    if (buf){ playCached(buf, timbre, n.p, (n.v === undefined ? 1 : n.v), when); return; }
+    renderTone(timbre, n.p);
+  }
+  synthVoice(timbre, n, when, effL, sps);
+}
+function synthVoice(timbre, n, when, effL, sps){
   const v = (n.v === undefined ? 1 : n.v);
   if (timbre === "metal") playMetalBox(n.p, v, when);
   else if (timbre === "box") playBox(n.p, v, false, when);
@@ -1458,7 +1522,7 @@ function applyOrient(){
 let lastTs = null;
 /* 音を鳴らす時刻：今回進んだ区間 [from, to] の中での位置に合わせて、少しだけ先の時刻に予約する。
    こうすると、画面の更新が飛び飛びになっても（別タブにいる時など）リズムがくずれない */
-const LATENCY = 0.06;
+const LATENCY = 0.09;
 function fireWindow(song, from, to, dt){
   const span = to - from;
   for (const n of song.notes){
@@ -1575,6 +1639,7 @@ function selectSong(id){
   if (e.song.comb === 144 && !state.comb2){ state.comb2 = true; LS.set("paperMusicBoxComb", "144"); for (const b of document.querySelectorAll("#segComb button")) b.classList.toggle("on", b.dataset.v === "144"); }
   state.tieMap = buildTieMap(e.song);
   setView(e.song);
+  prepareTones(e.song, state.timbre);
   state.pos = 0; state.speed = 0; state.autoPlaying = false;
   if (state.mode === "auto") $("crankCap").textContent = "再生";
   state.bpm = e.song.bpm || 92;
@@ -1592,7 +1657,7 @@ function segWire(id, fn){
     fn(b.dataset.v);
   });
 }
-segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); });
+segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); prepareTones(state.song, v); });
 segWire("segMode", v => {
   state.mode = v; state.autoPlaying = false; state.holding = false;
   $("crankCap").innerHTML = (v === "auto") ? (state.autoPlaying ? "停止" : "再生") : "長押し";
@@ -1737,6 +1802,10 @@ async function renderSongWav(song){
   const sps = bpm / 60 * grid;
   const durSec = songEnd(song) / sps + 3.2; /* 余韻のぶんを足す */
   const rate = 44100;
+  if (CACHEABLE[state.timbre]){
+    const pitches = [...new Set(song.notes.map(n => n.p))];
+    for (let i = 0; i < pitches.length; i += 6) await Promise.all(pitches.slice(i, i + 6).map(p => renderTone(state.timbre, p)));
+  }
   const oc = new OC(2, Math.ceil(durSec * rate), rate);
   const saved = { AC: AC, master: master, wet: wet, bright: bright, noiseBuf: noiseBuf };
   AC = oc; noiseBuf = null;
