@@ -535,15 +535,16 @@ function normalizedPreset(s){
 function currentEntry(){ return allSongs().find(e => e.id === state.songId) || allSongs()[0]; }
 
 /* ============ 音の仕組み（Web Audio） ============ */
-let AC = null, master = null, wet = null, bright = null;
+let AC = null, master = null, wet = null, bright = null, liveFx = null;
 const activeOrgan = new Set();
 function ensureAudio(){
   if (AC) { if (AC.state === "suspended") AC.resume(); return; }
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
-  AC = new Ctx();
+  try { AC = new Ctx({ latencyHint: "playback" }); } catch(e){ AC = new Ctx(); }
   const chain = buildChain(AC);
-  master = chain.master; wet = chain.wet; bright = chain.bright;
+  master = chain.master; wet = chain.wet; bright = chain.bright; liveFx = chain.setFx;
+  liveFx(!CACHEABLE[state.timbre]);
   prepareTones(state.song, state.timbre);
 }
 /* 音の通り道を作る（生演奏用と、音源書き出し用で共用） */
@@ -565,19 +566,28 @@ function buildChain(ctx){
   }
   const conv = ctx.createConvolver(); conv.buffer = ir;
   const wet = ctx.createGain(); wet.gain.value = 0.12;
-  body2.connect(conv); conv.connect(wet); wet.connect(comp);
+  const fxSend = ctx.createGain();
+  body2.connect(fxSend); conv.connect(wet); wet.connect(comp);
   // 軽いエコー（小さな部屋の反響）：音の輪郭を残したまま空間を出す
   const dl = ctx.createDelay(1); dl.delayTime.value = 0.23;
   const fb = ctx.createGain(); fb.gain.value = 0.25;
   const dw = ctx.createGain(); dw.gain.value = 0.09;
-  body2.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dw); dw.connect(comp);
+  dl.connect(fb); fb.connect(dl); dl.connect(dw); dw.connect(comp);
   /* 澄んだ音用の通り道：箱の低い響きを通さず、高い音を少しだけ持ち上げる */
   const lowCut = ctx.createBiquadFilter(); lowCut.type = "lowshelf"; lowCut.frequency.value = 260; lowCut.gain.value = -4;
   const air = ctx.createBiquadFilter(); air.type = "highshelf"; air.frequency.value = 3200; air.gain.value = 4;
   const bIn = ctx.createGain(); bIn.gain.value = volGain();
   bIn.connect(lowCut); lowCut.connect(air); air.connect(comp);
-  air.connect(conv); air.connect(dl);
-  return { master, wet, bright: bIn };
+  air.connect(fxSend);
+  /* 響き（リバーブとエコー）は重いので、使う時だけつなぐ。録っておいた歯の音には響きが入っているので不要 */
+  let fxOn = false;
+  const setFx = on => {
+    if (on === fxOn) return; fxOn = on;
+    if (on){ fxSend.connect(conv); fxSend.connect(dl); }
+    else { try { fxSend.disconnect(); } catch(e){} }
+  };
+  setFx(true);
+  return { master, wet, bright: bIn, setFx };
 }
 function freqOf(p){ return 440 * Math.pow(2, (p - 69) / 12); }
 
@@ -801,37 +811,58 @@ function playHarp(p, v, when){
 /* ===== 軽い鳴らし方：歯の音を1本ずつ先に録っておき、あとは再生するだけにする =====
    その場で毎回合成するとスマホでは処理が追いつかず音が途切れるため。 */
 const CACHEABLE = { metal: 1, box: 1, nito: 1, celesta: 1, harp: 1 };
-const toneCache = new Map();   /* "音色:高さ" -> AudioBuffer */
-const tonePending = new Map();
-const TONE_RATE = 44100;
-function renderTone(timbre, p){
-  const key = timbre + ":" + p;
-  if (toneCache.has(key)) return Promise.resolve(toneCache.get(key));
-  if (tonePending.has(key)) return tonePending.get(key);
+let irBuf = null;
+function getIR(){
+  if (irBuf) return irBuf;
+  const len = Math.floor(TONE_RATE * 1.5);
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!OC) return Promise.resolve(null);
-  const len = Math.ceil(4.6 * TONE_RATE);
-  const oc = new OC(2, len, TONE_RATE);
+  const tmp = new OC(2, 1, TONE_RATE);
+  irBuf = tmp.createBuffer(2, len, TONE_RATE);
+  for (let ch = 0; ch < 2; ch++){ const d = irBuf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  return irBuf;
+}
+const toneCache = new Map();   /* "音色:高さ" -> AudioBuffer */
+const TONE_RATE = 44100;
+/* 必要な高さの音を、1つの録音の中に間をあけて並べて一度に録り、あとで1本ずつ切り分ける。
+   響きの下ごしらえ（重い）が1回で済むので、スマホでも固まりにくい */
+const SLOT = 5.6;   /* 1音ぶんの長さ（音の余韻＋響きの余韻） */
+const batchBusy = {};
+async function renderBatch(timbre, pitches){
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OC || !pitches.length) return;
+  const slotLen = Math.ceil(SLOT * TONE_RATE);
+  const oc = new OC(2, slotLen * pitches.length, TONE_RATE);
   const saved = { AC: AC, master: master, bright: bright, noiseBuf: noiseBuf };
   AC = oc; noiseBuf = null; bright = null;
   master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination);
-  const n = { p, v: 1 };
-  try { synthVoice(timbre, n, 0, 4, 1); }
+  const conv = oc.createConvolver(); conv.buffer = getIR();
+  const wetG = oc.createGain(); wetG.gain.value = 0.12;
+  master.connect(conv); conv.connect(wetG); wetG.connect(oc.destination);
+  const dl = oc.createDelay(1); dl.delayTime.value = 0.23;
+  const fb = oc.createGain(); fb.gain.value = 0.25; const dw = oc.createGain(); dw.gain.value = 0.09;
+  master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dw); dw.connect(oc.destination);
+  try { pitches.forEach((p, i) => synthVoice(timbre, { p, v: 1 }, i * SLOT, 4, 1)); }
   finally { AC = saved.AC; master = saved.master; bright = saved.bright; noiseBuf = saved.noiseBuf; }
-  const pr = oc.startRendering().then(buf => { toneCache.set(key, buf); tonePending.delete(key); return buf; }).catch(() => { tonePending.delete(key); return null; });
-  tonePending.set(key, pr);
-  return pr;
+  const all = await oc.startRendering();
+  pitches.forEach((p, i) => {
+    const buf = all.length >= slotLen * (i + 1) ? new AudioBuffer({ length: slotLen, numberOfChannels: 2, sampleRate: TONE_RATE }) : null;
+    if (!buf) return;
+    for (let ch = 0; ch < 2; ch++) buf.copyToChannel(all.getChannelData(ch).subarray(i * slotLen, (i + 1) * slotLen), ch);
+    toneCache.set(timbre + ":" + p, buf);
+  });
 }
-/* 曲で使う音だけ、少しずつ先に録っておく */
+/* 曲で使う音を先に録っておく（同じ音色の録音は1つずつ順番に） */
 let prepToken = 0;
 async function prepareTones(song, timbre){
   if (!song || !CACHEABLE[timbre]) return;
   const my = ++prepToken;
-  const pitches = [...new Set(song.notes.map(n => n.p))].sort((a, b) => a - b);
-  for (let i = 0; i < pitches.length; i += 6){
-    if (my !== prepToken) return;
-    await Promise.all(pitches.slice(i, i + 6).map(p => renderTone(timbre, p)));
-  }
+  while (batchBusy[timbre]) await batchBusy[timbre];
+  if (my !== prepToken) return;
+  const need = [...new Set(song.notes.map(n => n.p))].filter(p => !toneCache.has(timbre + ":" + p)).sort((a, b) => a - b);
+  if (!need.length) return;
+  const job = (async () => { for (let i = 0; i < need.length; i += 24) await renderBatch(timbre, need.slice(i, i + 24)); })();
+  batchBusy[timbre] = job.catch(() => {}).then(() => { batchBusy[timbre] = null; });
+  await batchBusy[timbre];
 }
 /* 同時に鳴らす数の上限：古い音から静かに止める */
 const MAX_VOICES = 56;
@@ -857,7 +888,6 @@ function voiceAt(timbre, n, when, effL, sps){
   if (CACHEABLE[timbre]){
     const buf = toneCache.get(timbre + ":" + n.p);
     if (buf){ playCached(buf, timbre, n.p, (n.v === undefined ? 1 : n.v), when); return; }
-    renderTone(timbre, n.p);
   }
   synthVoice(timbre, n, when, effL, sps);
 }
@@ -888,6 +918,9 @@ function fitCanvas(){
 }
 window.addEventListener("resize", () => applyOrient());
 
+const combLayer = { key: "", cv: document.createElement("canvas") };
+/* タッチ操作の端末（スマホなど）では、ぼかしの光など重い描き方を控える */
+const LOWFX = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 function draw(){
   const W = canvas.width, H = canvas.height;
   if (!W || !H) return;
@@ -944,7 +977,7 @@ function draw(){
     const x = X(n.p) + (state.comb2 ? (tooth ? 1 : -1) * colW * 0.22 : 0), y = readY - (n.t - pos) * pxStep;
     const len = Math.max(slotW, n.l * pxStep - 2 * dpr);
     cx2.globalAlpha = tied ? 0.4 : 1;
-    if (sounding){ cx2.shadowColor = "rgba(255,190,70,.95)"; cx2.shadowBlur = 12 * dpr; cx2.fillStyle = "#ffcf5a"; }
+    if (sounding){ if (!LOWFX){ cx2.shadowColor = "rgba(255,190,70,.95)"; cx2.shadowBlur = 12 * dpr; } cx2.fillStyle = "#ffcf5a"; }
     else { cx2.shadowBlur = 0; cx2.fillStyle = "#2e1a0c"; }
     cx2.beginPath();
     if (cx2.roundRect) cx2.roundRect(x - slotW / 2, y - len, slotW, len, slotW / 2); else cx2.rect(x - slotW / 2, y - len, slotW, len);
@@ -993,7 +1026,7 @@ function draw(){
     cx2.lineWidth = Math.max(1, colW * 0.22); cx2.lineCap = "round";
     cx2.beginPath(); cx2.moveTo(x, y); cx2.lineTo(x, y - Math.max(0, lineL * pxStep - pinR)); cx2.stroke();
     if (y <= readY + pinR){
-      if (sounding){ cx2.shadowColor = "rgba(255,230,140,.95)"; cx2.shadowBlur = 12 * dpr; cx2.fillStyle = "#fff4c8"; }
+      if (sounding){ if (!LOWFX){ cx2.shadowColor = "rgba(255,230,140,.95)"; cx2.shadowBlur = 12 * dpr; } cx2.fillStyle = "#fff4c8"; }
       else { cx2.shadowBlur = 0; cx2.fillStyle = "#3a2708"; }
       cx2.beginPath(); cx2.arc(x, y, pinR, 0, Math.PI * 2); cx2.fill();
       cx2.shadowBlur = 0;
@@ -1021,33 +1054,48 @@ function draw(){
   const Lmax = room * 0.64, Lmin = room * 0.36;
   const teeth = state.comb2 ? 2 : 1;
   const tw = Math.max(1.1 * dpr, colW * (state.comb2 ? 0.34 : 0.62));
-  for (let p = VLO; p <= VHI; p++) for (let k = 0; k < teeth; k++){
-    const x = X(p) + (state.comb2 ? (k ? 1 : -1) * colW * 0.22 : 0);
-    const len = Lmin + (VHI - p) / Math.max(1, VR - 1) * (Lmax - Lmin);
-    const on = state.comb2 ? active.has(p * 2 + k) : active.has(p);
-    if (on){ cx2.shadowColor = "rgba(255,225,130,.95)"; cx2.shadowBlur = 12 * dpr; cx2.fillStyle = "#fff1b8"; }
-    else { const tg = cx2.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0); tg.addColorStop(0, "#9aa1a9"); tg.addColorStop(0.5, "#eef1f4"); tg.addColorStop(1, "#8d949c"); cx2.fillStyle = tg; }
-    cx2.fillRect(x - tw / 2, tipY, tw, len + 4 * dpr);
-    cx2.shadowBlur = 0;
+  const toothX = (p, k) => X(p) + (state.comb2 ? (k ? 1 : -1) * colW * 0.22 : 0);
+  const toothLen = p => Lmin + (VHI - p) / Math.max(1, VR - 1) * (Lmax - Lmin);
+  /* 動かない櫛（歯・台・ネジ）は一度だけ描いて使い回す */
+  const ck = [W, H, VLO, VHI, teeth, x0, x1, tipY, combBottom].join(",");
+  if (combLayer.key !== ck){
+    combLayer.key = ck;
+    combLayer.cv.width = W; combLayer.cv.height = H;
+    const g = combLayer.cv.getContext("2d");
+    g.clearRect(0, 0, W, H);
+    for (let p = VLO; p <= VHI; p++) for (let k = 0; k < teeth; k++){
+      const x = toothX(p, k);
+      const tg = g.createLinearGradient(x - tw / 2, 0, x + tw / 2, 0); tg.addColorStop(0, "#9aa1a9"); tg.addColorStop(0.5, "#eef1f4"); tg.addColorStop(1, "#8d949c");
+      g.fillStyle = tg; g.fillRect(x - tw / 2, tipY, tw, toothLen(p) + 4 * dpr);
+    }
+    const pg = g.createLinearGradient(0, tipY + Lmin, 0, combBottom);
+    pg.addColorStop(0, "#f2f4f6"); pg.addColorStop(0.5, "#c3c9cf"); pg.addColorStop(1, "#8f969d");
+    g.fillStyle = pg;
+    g.beginPath();
+    g.moveTo(x0 - 4 * dpr, tipY + Lmax); g.lineTo(x1 + 4 * dpr, tipY + Lmin);
+    g.lineTo(x1 + 4 * dpr, combBottom); g.lineTo(x0 - 4 * dpr, combBottom); g.closePath(); g.fill();
+    const screws = Math.max(3, Math.min(8, Math.round((x1 - x0) / (90 * dpr))));
+    for (let i = 0; i < screws; i++){
+      const sx = x0 + (x1 - x0) * (i + 0.5) / screws;
+      const topAt = tipY + Lmax + (Lmin - Lmax) * (sx - x0) / (x1 - x0);
+      const sy = (topAt + combBottom) / 2;
+      const sr = Math.max(3 * dpr, Math.min(8 * dpr, (combBottom - topAt) * 0.28));
+      const sg = g.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr);
+      sg.addColorStop(0, "#ffffff"); sg.addColorStop(1, "#8a9198");
+      g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(60,66,72,.7)"; g.lineWidth = Math.max(1, sr * 0.18);
+      g.beginPath(); g.moveTo(sx - sr * 0.55, sy); g.lineTo(sx + sr * 0.55, sy); g.stroke();
+    }
   }
-  /* 櫛の台（斜めに細くなっていく板）とネジ */
-  const pg = cx2.createLinearGradient(0, tipY + Lmin, 0, combBottom);
-  pg.addColorStop(0, "#f2f4f6"); pg.addColorStop(0.5, "#c3c9cf"); pg.addColorStop(1, "#8f969d");
-  cx2.fillStyle = pg;
-  cx2.beginPath();
-  cx2.moveTo(x0 - 4 * dpr, tipY + Lmax); cx2.lineTo(x1 + 4 * dpr, tipY + Lmin);
-  cx2.lineTo(x1 + 4 * dpr, combBottom); cx2.lineTo(x0 - 4 * dpr, combBottom); cx2.closePath(); cx2.fill();
-  const screws = Math.max(3, Math.min(8, Math.round((x1 - x0) / (90 * dpr))));
-  for (let i = 0; i < screws; i++){
-    const sx = x0 + (x1 - x0) * (i + 0.5) / screws;
-    const topAt = tipY + Lmax + (Lmin - Lmax) * (sx - x0) / (x1 - x0);
-    const sy = (topAt + combBottom) / 2;
-    const sr = Math.max(3 * dpr, Math.min(8 * dpr, (combBottom - topAt) * 0.28));
-    const sg = cx2.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr);
-    sg.addColorStop(0, "#ffffff"); sg.addColorStop(1, "#8a9198");
-    cx2.fillStyle = sg; cx2.beginPath(); cx2.arc(sx, sy, sr, 0, Math.PI * 2); cx2.fill();
-    cx2.strokeStyle = "rgba(60,66,72,.7)"; cx2.lineWidth = Math.max(1, sr * 0.18);
-    cx2.beginPath(); cx2.moveTo(sx - sr * 0.55, sy); cx2.lineTo(sx + sr * 0.55, sy); cx2.stroke();
+  cx2.drawImage(combLayer.cv, 0, 0);
+  /* 鳴っている歯だけ上から光らせる */
+  for (const key of active){
+    const p = state.comb2 ? Math.floor(key / 2) : key, k = state.comb2 ? key % 2 : 0;
+    if (p < VLO || p > VHI) continue;
+    const x = toothX(p, k);
+    if (!LOWFX){ cx2.shadowColor = "rgba(255,225,130,.95)"; cx2.shadowBlur = 12 * dpr; }
+    cx2.fillStyle = "#fff1b8"; cx2.fillRect(x - tw / 2, tipY, tw, toothLen(p) + 4 * dpr);
+    cx2.shadowBlur = 0;
   }
   /* 左端の機械：ゼンマイの胴・歯車・調速機（くるくる回る羽） */
   drawMachineEnd(pad, pad, mw - pad * 1.5, H - pad * 2, cylTop, readY, combBottom, dpr);
@@ -1522,7 +1570,7 @@ function applyOrient(){
 let lastTs = null;
 /* 音を鳴らす時刻：今回進んだ区間 [from, to] の中での位置に合わせて、少しだけ先の時刻に予約する。
    こうすると、画面の更新が飛び飛びになっても（別タブにいる時など）リズムがくずれない */
-const LATENCY = 0.09;
+const LATENCY = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? 0.16 : 0.09; /* スマホは余裕を多めに */
 function fireWindow(song, from, to, dt){
   const span = to - from;
   for (const n of song.notes){
@@ -1538,7 +1586,7 @@ let lastAdv = null;
 function advance(){
   const now = performance.now();
   if (lastAdv === null) lastAdv = now;
-  const dt = Math.min(document.hidden ? 1.0 : 0.1, (now - lastAdv) / 1000); lastAdv = now;
+  const dt = Math.min(document.hidden ? 1.0 : 0.25, (now - lastAdv) / 1000); lastAdv = now;
   if (state.song){ const tgt = partIndex(state.song, state.pos); const d = tgt - state.needle; state.needle += d * Math.min(1, dt * 2.4); if (Math.abs(d) < 0.002) state.needle = tgt; }
   const song = state.song; if (!song) return;
   const target = state.bpm / 60 * (song.grid || 4); // 1秒あたりのステップ数
@@ -1657,7 +1705,7 @@ function segWire(id, fn){
     fn(b.dataset.v);
   });
 }
-segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); prepareTones(state.song, v); });
+segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); if (liveFx) liveFx(!CACHEABLE[v]); prepareTones(state.song, v); });
 segWire("segMode", v => {
   state.mode = v; state.autoPlaying = false; state.holding = false;
   $("crankCap").innerHTML = (v === "auto") ? (state.autoPlaying ? "停止" : "再生") : "長押し";
@@ -1802,16 +1850,14 @@ async function renderSongWav(song){
   const sps = bpm / 60 * grid;
   const durSec = songEnd(song) / sps + 3.2; /* 余韻のぶんを足す */
   const rate = 44100;
-  if (CACHEABLE[state.timbre]){
-    const pitches = [...new Set(song.notes.map(n => n.p))];
-    for (let i = 0; i < pitches.length; i += 6) await Promise.all(pitches.slice(i, i + 6).map(p => renderTone(state.timbre, p)));
-  }
+  if (CACHEABLE[state.timbre]) await prepareTones(song, state.timbre);
   const oc = new OC(2, Math.ceil(durSec * rate), rate);
   const saved = { AC: AC, master: master, wet: wet, bright: bright, noiseBuf: noiseBuf };
   AC = oc; noiseBuf = null;
   try {
     const chain = buildChain(oc);
     master = chain.master; wet = chain.wet; bright = chain.bright;
+    chain.setFx(!CACHEABLE[state.timbre]);
     const tieMap = buildTieMap(song);
     const t0 = 0.05;
     for (const n of song.notes){
