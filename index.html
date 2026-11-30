@@ -39,7 +39,7 @@ h1{margin:0 0 16px;font-size:clamp(2rem,6.4vw,3.5rem);line-height:1.35}
 @keyframes swimr{from{transform:translateX(calc(100vw + 120px))}to{transform:translateX(-120px)}}
 @keyframes drift{from{transform:translateY(-10px) rotate(-4deg)}to{transform:translateY(14px) rotate(4deg)}}
 /* 時間帯の住人：昼はカニ、夕方はヤドカリ、夜はメンダコ */
-.cr{position:absolute;display:none;color:rgba(255,255,255,.24)}
+.cr{position:absolute;display:none;color:#fff;opacity:.24} /* パーツの重なりが濃くならないよう、全体をまとめて半透明に */
 .cr svg{display:block;width:100%;height:100%}
 :root[data-theme="light"] .cr-crab,:root[data-theme="dusk"] .cr-hermit,:root[data-theme="dark"] .cr-mendako{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .cr-mendako{display:block}}
