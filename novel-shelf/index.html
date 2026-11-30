@@ -138,6 +138,13 @@
     border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; line-height:1.6; }
   .backupNote span { flex:1; min-width:200px; }
   .pageRow .ptSub { font-weight:400; color:var(--muted); margin-left:8px; }
+  .storeBox { margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px 16px; }
+  .storeBox summary { cursor:pointer; font-size:13px; font-weight:700; padding:10px 0; }
+  .storeBox .inner { display:grid; gap:12px; padding:0 0 14px; font-size:12.5px; line-height:1.7; }
+  .storeRow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .storeRow .st { flex:1; min-width:200px; color:var(--muted); }
+  .storeRow .st b { color:var(--ink); }
+  .storeBox label.chk { display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
   /* 読書設定 */
   .rsPanel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
   .rsPanel .rsRow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0; font-size:12.5px; }
@@ -173,6 +180,15 @@
       <button class="btn ghost small" id="pasteImportBtn">📥 テキストから読み込む</button>
       <input type="file" id="importFile" accept=".json,application/json" style="display:none">
     </div>
+    <details class="storeBox" id="storeBox">
+      <summary>💾 保存と控え</summary>
+      <div class="inner">
+        <div class="storeRow"><span class="st" id="persistState">保存の状態を確認しています…</span><button class="btn ghost small hidden" id="persistBtn">消さないようにお願いする</button></div>
+        <div class="storeRow hidden" id="autoRow"><span class="st" id="autoState"></span><button class="btn ghost small" id="autoPick">保存先ファイルを選ぶ</button><button class="btn ghost small hidden" id="autoResume">自動保存を再開</button><button class="btn ghost small hidden" id="autoOff">自動保存をやめる</button></div>
+        <label class="chk"><input type="checkbox" id="backupAll"><span>AIの作品も、控えのお知らせの対象にする<br><small style="color:var(--muted)">オフのときは、自作の作品があるときだけお知らせします</small></span></label>
+        <p style="margin:0;color:var(--muted)">控えのコツ：ブラウザの設定で、ダウンロードのたびに保存先を選べるようにしておくと、OneDriveやGoogleドライブのフォルダに直接控えを置けます（Firefoxなら「設定」→「一般」→「ダウンロード」で、保存先を毎回指定する設定に切り替え）。控えのファイル名には日付が入ります。</p>
+      </div>
+    </details>
   </section>
 
   <!-- 作品ページ -->
@@ -278,6 +294,7 @@ try { const raw = JSON.parse(LS.get(KEY) || "null"); if (raw && Array.isArray(ra
 function uid() { return "w" + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36); }
 let quotaWarned = false;
 function saveAll() {
+  try { scheduleAutoSave(); } catch (e) { } /* 読み込み直後（準備前）の保存では何もしない */
   if (!LS.set(KEY, JSON.stringify(data)) && !quotaWarned) {
     quotaWarned = true;
     alert("保存容量がいっぱいで保存できなかった…。JSONで書き出して控えを取り、古い作品を整理してみてね。");
@@ -798,17 +815,17 @@ document.getElementById("dlgMainBtn").addEventListener("click", function () {
   } else toast("選択済みだから、長押しでコピーしてね");
 });
 /* ===== 控え（バックアップ）のお知らせ ===== */
-const EXPORT_KEY = "novelLibraryLastExport";
+const EXPORT_KEY = "novelLibraryLastExport", BACKUP_ALL_KEY = "novelLibraryBackupAll";
 function markExported() { LS.set(EXPORT_KEY, String(Date.now())); renderBackupNote(); }
 function renderBackupNote() {
   const box = $("backupNote");
-  const selfWorks = data.works.filter(isSelf);
+  const selfWorks = LS.get(BACKUP_ALL_KEY) === "1" ? data.works.slice() : data.works.filter(isSelf);
   const last = parseInt(LS.get(EXPORT_KEY) || "0", 10) || 0;
   const changed = selfWorks.some(function (w) { return (w.updatedAt || 0) > last; });
   const days = last ? Math.floor((Date.now() - last) / 864e5) : -1;
   const show = selfWorks.length && changed && (days < 0 || days >= 7);
   box.classList.toggle("hidden", !show);
-  if (show) $("backupText").textContent = "自作の原稿は、このブラウザの中にだけ保存されています。"
+  if (show) $("backupText").textContent = (LS.get(BACKUP_ALL_KEY) === "1" ? "本棚の作品は" : "自作の原稿は") + "、このブラウザの中にだけ保存されています。"
     + (days < 0 ? "まだ控えを取っていないみたい。" : "最後に控えを取ってから" + days + "日たちました。")
     + "ブラウザのデータを消すと原稿も消えるので、JSONで書き出しておいてね。";
 }
@@ -850,7 +867,8 @@ document.getElementById("exportBtn").addEventListener("click", function () {
   const blob = new Blob([exportJSON()], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "novel-library.json";
+  const d = new Date(), z = function (n) { return String(n).padStart(2, "0"); };
+  a.download = "novel-library-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".json";
   a.click();
   markExported();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
@@ -886,6 +904,82 @@ function takeHandoff() {
   toast("注文票を受け取ったよ。本文を貼ってね");
   return true;
 }
+/* ===== 保存を守る：永続化のお願い ===== */
+function renderPersist() {
+  const st = $("persistState"), btn = $("persistBtn");
+  if (!(navigator.storage && navigator.storage.persisted)) { st.innerHTML = "このブラウザでは、保存を守るお願いができません。JSONで控えを取ってね。"; return; }
+  navigator.storage.persisted().then(function (ok) {
+    st.innerHTML = ok ? "<b>守られています</b>：容量が足りなくなっても、ブラウザが勝手に消すことはありません（自分で閲覧データを削除したときは消えます）。"
+      : "<b>まだ守られていません</b>：パソコンの容量が足りなくなると、ブラウザが古いデータとして消すことがあります。";
+    btn.classList.toggle("hidden", ok);
+  });
+}
+function askPersist(silent) {
+  if (!(navigator.storage && navigator.storage.persist)) return;
+  navigator.storage.persist().then(function (ok) {
+    renderPersist();
+    if (!silent) toast(ok ? "このブラウザに、本棚を消さないようお願いしたよ" : "許可されなかったみたい…JSONの控えも取っておいてね");
+  });
+}
+$("persistBtn").addEventListener("click", function () { askPersist(false); });
+/* 最初に作品をしまったときに、一度だけお願いする */
+const PERSIST_ASKED = "novelLibraryPersistAsked";
+function maybeAskPersist() { if (LS.get(PERSIST_ASKED)) return; LS.set(PERSIST_ASKED, "1"); askPersist(true); }
+$("wfSave").addEventListener("click", function () { if (data.works.length) maybeAskPersist(); });
+/* ===== 保存先ファイルへの自動保存（Chrome・Edgeなど対応ブラウザのみ） ===== */
+const AUTO_SUPPORTED = typeof window.showSaveFilePicker === "function";
+let autoHandle = null, autoOk = false, autoTimer = null, autoLast = 0;
+function idb() {
+  return new Promise(function (res, rej) {
+    const r = indexedDB.open("novelLibraryFiles", 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+    r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+  });
+}
+function idbSet(k, v) { return idb().then(function (db) { return new Promise(function (res, rej) { const t = db.transaction("kv", "readwrite"); v === null ? t.objectStore("kv").delete(k) : t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }); }
+function idbGet(k) { return idb().then(function (db) { return new Promise(function (res, rej) { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); }); }
+function renderAuto(msg) {
+  if (!AUTO_SUPPORTED) return;
+  $("autoRow").classList.remove("hidden");
+  const t = function (ts) { const d = new Date(ts); return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  $("autoState").innerHTML = msg || (autoHandle && autoOk ? "<b>自動保存中</b>：" + esc(autoHandle.name) + (autoLast ? "（最後の保存 " + t(autoLast) + "）" : "")
+    : autoHandle ? "<b>自動保存がお休み中</b>：" + esc(autoHandle.name) + "。ページを開き直したときは、ボタンで再開してね。"
+    : "パソコンのファイルを保存先に選ぶと、作品をしまうたびにそのファイルへ自動で保存します。ブラウザのデータを消しても、ファイルは残ります。");
+  $("autoPick").textContent = autoHandle ? "保存先を変える" : "保存先ファイルを選ぶ";
+  $("autoResume").classList.toggle("hidden", !(autoHandle && !autoOk));
+  $("autoOff").classList.toggle("hidden", !autoHandle);
+}
+function writeAuto() {
+  if (!autoHandle || !autoOk) return Promise.resolve();
+  return autoHandle.createWritable().then(function (w) { return w.write(exportJSON()).then(function () { return w.close(); }); })
+    .then(function () { autoLast = Date.now(); markExported(); renderAuto(); })
+    .catch(function () { autoOk = false; renderAuto("<b>自動保存できなかった…</b>ファイルが移動・削除されたかもしれません。保存先を選び直してね。"); });
+}
+function scheduleAutoSave() { if (!autoOk) return; clearTimeout(autoTimer); autoTimer = setTimeout(writeAuto, 800); }
+$("autoPick").addEventListener("click", function () {
+  window.showSaveFilePicker({ suggestedName: "novel-library.json", types: [{ description: "本棚のデータ（JSON）", accept: { "application/json": [".json"] } }] })
+    .then(function (hd) { autoHandle = hd; autoOk = true; return idbSet("autoFile", hd); })
+    .then(writeAuto).then(function () { toast("保存先を決めたよ。これからは自動で保存するね"); })
+    .catch(function () { });
+});
+$("autoResume").addEventListener("click", function () {
+  if (!autoHandle) return;
+  autoHandle.requestPermission({ mode: "readwrite" }).then(function (p) { autoOk = p === "granted"; renderAuto(); if (autoOk) writeAuto(); });
+});
+$("autoOff").addEventListener("click", function () {
+  autoHandle = null; autoOk = false; idbSet("autoFile", null).catch(function () { }); renderAuto(); toast("自動保存をやめたよ（ファイルはそのまま残ってるよ）");
+});
+if (AUTO_SUPPORTED) {
+  renderAuto();
+  idbGet("autoFile").then(function (hd) {
+    if (!hd) return;
+    autoHandle = hd;
+    return hd.queryPermission({ mode: "readwrite" }).then(function (p) { autoOk = p === "granted"; renderAuto(); });
+  }).catch(function () { });
+}
+$("backupAll").checked = LS.get(BACKUP_ALL_KEY) === "1";
+$("backupAll").addEventListener("change", function () { LS.set(BACKUP_ALL_KEY, this.checked ? "1" : "0"); renderBackupNote(); });
+renderPersist();
 /* ===== 初期表示 ===== */
 renderAiChips();
 renderShelf();
