@@ -624,6 +624,7 @@ $("wfBody").addEventListener("input", function () {
 $("wfTitle").addEventListener("input", function () { titleAuto = false; });
 /* ===== 作品フォーム ===== */
 let editingWorkId = null, wfAI = "Claude";
+const LAST_AI_KEY = "novelLibraryLastAI"; /* 新しい作品で前回選んだ「書いた人」 */
 function renderWfAiChips() {
   const box = document.getElementById("wfAiChips");
   box.innerHTML = "";
@@ -651,7 +652,8 @@ function applyWfMode() {
 function openWorkForm(id) {
   const w = id ? workById(id) : null;
   editingWorkId = w ? w.id : null;
-  wfAI = w ? (w.ai || "Claude") : "Claude";
+  const lastAI = LS.get(LAST_AI_KEY);
+  wfAI = w ? (w.ai || "Claude") : (AIS.includes(lastAI) ? lastAI : "Claude");
   document.getElementById("workFormTitle").textContent = w ? "作品を編集" : "新しい作品";
   document.getElementById("wfTitle").value = w ? (w.title || "") : "";
   document.getElementById("wfMainGenre").value = w ? (w.mainGenre || "") : "";
@@ -700,6 +702,7 @@ document.getElementById("wfSave").addEventListener("click", function () {
     const w = Object.assign({ id: uid(), createdAt: Date.now(), updatedAt: Date.now(), lastRead: 0,
       pages: [{ id: uid(), title: $("wfPageTitle").value.trim(), body: body, createdAt: Date.now() }] }, fields);
     data.works.push(w);
+    LS.set(LAST_AI_KEY, wfAI);
     saveAll();
     toast(w.status === "done" ? "本棚にしまったよ（完結）" : "本棚にしまったよ");
     openWork(w.id);
