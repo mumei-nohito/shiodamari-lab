@@ -134,6 +134,10 @@
   .bottomNav button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px;
     padding:8px 18px; font-size:12.5px; font-family:inherit; cursor:pointer; }
   .bottomNav button:disabled { opacity:.4; cursor:default; }
+  .backupNote { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--accent-soft); color:var(--ink);
+    border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; line-height:1.6; }
+  .backupNote span { flex:1; min-width:200px; }
+  .pageRow .ptSub { font-weight:400; color:var(--muted); margin-left:8px; }
   /* 読書設定 */
   .rsPanel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
   .rsPanel .rsRow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0; font-size:12.5px; }
@@ -149,7 +153,7 @@
     <div>
       <div class="kicker">NOVEL LIBRARY ／ 本棚</div>
       <h1>小説ライブラリの本棚</h1>
-      <p class="sub"><a href="../novel-library/" style="color:var(--accent)">小説ライブラリ</a>でAIに書いてもらった小説をしまう本棚。作品ごとに、1回の出力＝1ページで収納できます。データはこのブラウザ内に保存されます（時々JSONで書き出して控えを）。</p>
+      <p class="sub"><a href="../novel-library/" style="color:var(--accent)">小説ライブラリ</a>でAIに書いてもらった小説や、自分で書いた小説をしまう本棚。AIの作品は1回の出力＝1ページ、自作の作品は1話ずつ収納できます。データはこのブラウザ内に保存されます（時々JSONで書き出して控えを）。</p>
     </div>
   </header>
 
@@ -160,6 +164,7 @@
       <input class="search" id="searchBox" type="search" placeholder="タイトル・ジャンル・本文を検索">
       <button class="btn" id="addWorkBtn">＋ 新しい作品</button>
     </div>
+    <div class="backupNote hidden" id="backupNote"><span id="backupText"></span><button class="btn small" id="backupBtn">⬇ JSONで書き出す</button></div>
     <div class="grid" id="shelfGrid"></div>
     <div class="foot">
       <button class="btn ghost small" id="exportBtn">⬇ JSONで書き出す</button>
@@ -183,7 +188,7 @@
       <h2 id="workFormTitle" style="font-family:var(--display);margin:2px 0 4px;font-size:20px">新しい作品</h2>
       <label class="flabel">タイトル<small>必須</small></label>
       <input class="finput" id="wfTitle" type="text" placeholder="作品タイトル（本文を貼ると1行目から自動で入ります）">
-      <label class="flabel">生成AI<small>必須</small></label>
+      <label class="flabel">書いた人<small>必須・自分で書いた作品は「自作」</small></label>
       <div class="aiChips" id="wfAiChips"></div>
       <label class="flabel">メインジャンル<small>任意・1つ</small></label>
       <input class="finput" id="wfMainGenre" type="text" placeholder="例：恋愛">
@@ -196,10 +201,12 @@
       </select>
       <label class="flabel">ひとことメモ<small>任意</small></label>
       <input class="finput" id="wfMemo" type="text" placeholder="例：悪役令息もの、続きが気になる">
-      <label class="flabel">注文票（生成に使ったプロンプト）<small>任意・後からでも</small></label>
+      <label class="flabel" id="wfPromptLabel">注文票（生成に使ったプロンプト）<small>任意・後からでも</small></label>
       <textarea class="finput" id="wfPrompt" placeholder="小説ライブラリで作ったプロンプトを貼っておくと、続きを頼む時に見返せます"></textarea>
       <div id="wfFirstPageBox">
-        <label class="flabel">第1ページの本文<small>必須</small></label>
+        <label class="flabel" id="wfFirstTitleLabel">第1ページのタイトル<small>任意</small></label>
+        <input class="finput" id="wfPageTitle" type="text" placeholder="空欄なら「第1ページ」と表示します">
+        <label class="flabel" id="wfBodyLabel">第1ページの本文<small>必須</small></label>
         <textarea class="finput bodyInput" id="wfBody" placeholder="AIが出力した本文をそのまま貼り付け"></textarea>
         <p class="hint">タイトルが空なら、本文の1行目をタイトル候補として入れます。最後に「（完）」があれば、自動で「完結」にします。</p>
       </div>
@@ -216,6 +223,8 @@
     <button class="backLink" id="pageFormBack">‹ 作品ページへ戻る</button>
     <div class="card">
       <h2 id="pageFormTitle" style="font-family:var(--display);margin:2px 0 4px;font-size:20px">続きのページを追加</h2>
+      <label class="flabel" id="pfTitleLabel">このページのタイトル<small>任意</small></label>
+      <input class="finput" id="pfTitle" type="text" placeholder="空欄なら番号だけ表示します">
       <label class="flabel">本文</label>
       <textarea class="finput bodyInput" id="pfBody" placeholder="AIが出力した続きをそのまま貼り付け"></textarea>
       <div class="rowBtns">
@@ -257,7 +266,13 @@ const LS = (function () {
            del: function (k) { if (ok) localStorage.removeItem(k); else delete mem[k]; } };
 })();
 const KEY = "novelLibraryV1", THEME_KEY = "novelLibraryTheme", FS_KEY = "novelLibraryFontSize";
-const AIS = ["Claude", "ChatGPT", "Gemini", "その他"];
+const AIS = ["自作", "Claude", "ChatGPT", "Gemini", "その他"];
+const SELF = "自作";
+function isSelf(w) { return !!w && w.ai === SELF; }
+function unitOf(w) { return isSelf(w) ? "話" : "ページ"; }
+function pageLabel(w, i) { const p = w.pages[i]; return "第" + (i + 1) + unitOf(w) + (p && p.title ? "　" + p.title : ""); }
+function totalChars(w) { return w.pages.reduce(function (s, p) { return s + (p.body || "").replace(/\s/g, "").length; }, 0); }
+function fmtNum(n) { return n.toLocaleString("ja-JP"); }
 let data = { works: [] };
 try { const raw = JSON.parse(LS.get(KEY) || "null"); if (raw && Array.isArray(raw.works)) data = raw; } catch (e) { }
 function uid() { return "w" + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36); }
@@ -373,11 +388,12 @@ function renderShelf() {
     const q = query;
     arr = arr.filter(function (w) {
       return (w.title + " " + (w.mainGenre || "") + " " + (w.tags || []).join(" ") + " " + (w.memo || "")).includes(q)
-        || w.pages.some(function (p) { return (p.body || "").includes(q); });
+        || w.pages.some(function (p) { return ((p.title || "") + " " + (p.body || "")).includes(q); });
     });
   }
+  renderBackupNote();
   if (!data.works.length) {
-    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">本棚はまだ空だよ。<br>「＋ 新しい作品」から、AIに書いてもらった小説をしまってみて。</div>';
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">本棚はまだ空だよ。<br>「＋ 新しい作品」から、AIに書いてもらった小説や自分で書いた小説をしまってみて。</div>';
     return;
   }
   if (!arr.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">条件に合う作品が無かったよ。</div>'; return; }
@@ -388,8 +404,8 @@ function renderShelf() {
     return '<div class="workCard" data-open="' + w.id + '">'
       + '<h3>' + esc(w.title || "（無題）") + '</h3>'
       + '<div class="badges">' + badgesHTML(w) + '</div>'
-      + '<div class="wcMeta">全' + n + 'ページ ・ 更新 ' + fmtDate(w.updatedAt)
-      + (read ? ' ・ 第' + read + 'ページまで読了' : "") + '</div>'
+      + '<div class="wcMeta">全' + n + unitOf(w) + ' ・ ' + fmtNum(totalChars(w)) + '字 ・ 更新 ' + fmtDate(w.updatedAt)
+      + (read ? ' ・ 第' + read + unitOf(w) + 'まで読了' : "") + '</div>'
       + (w.memo ? '<div class="wcMemo">' + esc(w.memo) + '</div>' : "")
       + '<div class="prog"><i style="width:' + pct + '%"></i></div></div>';
   }).join("");
@@ -407,21 +423,22 @@ function openWork(id) {
   currentWorkId = id;
   const box = document.getElementById("viewWork");
   const rows = w.pages.map(function (p, i) {
-    return '<div class="pageRow" data-read="' + i + '"><span class="pt">第' + (i + 1) + 'ページ</span>'
+    return '<div class="pageRow" data-read="' + i + '"><span class="pt">第' + (i + 1) + unitOf(w) + (p.title ? '<span class="ptSub">' + esc(p.title) + '</span>' : "") + '</span>'
       + (w.lastRead === i + 1 ? '<span class="read">しおり</span>' : "")
-      + '<span class="pm">' + (p.body || "").length + '字 ・ ' + fmtDate(p.createdAt) + '</span>'
+      + '<span class="pm">' + fmtNum((p.body || "").replace(/\s/g, "").length) + '字 ・ ' + fmtDate(p.createdAt) + '</span>'
       + '<button class="iconBtn" data-editpage="' + i + '" title="このページを編集">✎</button></div>';
   }).join("");
   box.innerHTML =
     '<button class="backLink" id="wkBack">‹ 本棚へ戻る</button>'
     + '<div class="workHead"><h2>' + esc(w.title || "（無題）") + '</h2>'
     + '<div class="badges">' + badgesHTML(w) + '</div>'
+    + '<div class="wcMeta">全' + w.pages.length + unitOf(w) + ' ・ 合計 ' + fmtNum(totalChars(w)) + '字（空白・改行を除く）</div>'
     + (w.memo ? '<div class="wcMemo" style="-webkit-line-clamp:unset">' + esc(w.memo) + '</div>' : "")
     + '</div>'
-    + (w.prompt ? '<details class="promptBox"><summary>📄 注文票（生成に使ったプロンプト）</summary><pre>' + esc(w.prompt) + '</pre></details>' : "")
+    + (w.prompt ? '<details class="promptBox"><summary>' + (isSelf(w) ? '📝 メモ・設定・プロット' : '📄 注文票（生成に使ったプロンプト）') + '</summary><pre>' + esc(w.prompt) + '</pre></details>' : "")
     + '<div style="margin-top:8px">' + (rows || '<div class="empty">ページがまだ無いよ。</div>') + '</div>'
     + '<div class="rowBtns">'
-    + '<button class="btn" id="wkAddPage">＋ 続きのページを追加</button>'
+    + '<button class="btn" id="wkAddPage">＋ 続きの' + unitOf(w) + 'を追加</button>'
     + '<button class="btn ghost" id="wkRead">▶ 読む</button>'
     + '<button class="btn ghost" id="wkFullText">📄 全文をテキストで表示</button>'
     + '<button class="btn ghost" id="wkEdit">✎ 作品を編集</button>'
@@ -459,7 +476,7 @@ function openReader(idx) {
   const p = w.pages[readerIdx];
   const box = document.getElementById("viewReader");
   const opts = w.pages.map(function (_, i) {
-    return '<option value="' + i + '"' + (i === readerIdx ? " selected" : "") + '>第' + (i + 1) + 'ページ</option>';
+    return '<option value="' + i + '"' + (i === readerIdx ? " selected" : "") + '>' + esc(pageLabel(w, i)) + '</option>';
   }).join("");
   box.innerHTML =
     '<button class="backLink" id="rdBack">‹ 作品ページへ戻る</button>'
@@ -481,13 +498,14 @@ function openReader(idx) {
     + '<button class="chip' + (rs.font === "gothic" ? " on" : "") + '" data-rsf="gothic">ゴシック</button>'
     + '<button class="btn ghost small" id="rsReset" style="margin-left:auto">設定をリセット</button></div>'
     + '</div>'
+    + (p.title ? '<h3 style="font-family:var(--display);font-size:18px;margin:4px 0 12px">' + esc(pageLabel(w, readerIdx)) + '</h3>' : "")
     + '<div class="readerBody" style="font-size:' + fontSize + 'px">' + esc(displayBody(w, readerIdx)) + '</div>'
     + '<div class="readerNav">'
     + '<button class="btn ghost" id="rdPrev"' + (readerIdx === 0 ? " disabled" : "") + '>← 前へ</button>'
     + '<select id="rdJump">' + opts + '</select>'
     + '<button class="btn ghost" id="rdNext"' + (readerIdx >= w.pages.length - 1 ? " disabled" : "") + '>次へ →</button>'
     + '</div>'
-    + (readerIdx >= w.pages.length - 1 ? '<p style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:12px">ここまでが最新ページです' + (w.status === "done" ? "（完結）" : "") + '</p>' : "");
+    + (readerIdx >= w.pages.length - 1 ? '<p style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:12px">ここまでが最新の' + unitOf(w) + 'です' + (w.status === "done" ? "（完結）" : "") + '</p>' : "");
   document.getElementById("rdBack").addEventListener("click", function () { openWork(currentWorkId); });
   document.getElementById("rdPrev").addEventListener("click", function () { openReader(readerIdx - 1); });
   document.getElementById("rdNext").addEventListener("click", function () { openReader(readerIdx + 1); });
@@ -594,7 +612,7 @@ function displayBody(w, idx) {
   return t;
 }
 function fullText(w) {
-  return (w.title || "") + "\n\n" + w.pages.map(function (_, i) { return displayBody(w, i).trim(); }).join("\n\n");
+  return (w.title || "") + "\n\n" + w.pages.map(function (p, i) { return (p.title ? pageLabel(w, i) + "\n\n" : "") + displayBody(w, i).trim(); }).join("\n\n");
 }
 let titleAuto = false;
 $("wfBody").addEventListener("input", function () {
@@ -616,6 +634,19 @@ function renderWfAiChips() {
     b.addEventListener("click", function () { wfAI = ai; renderWfAiChips(); });
     box.appendChild(b);
   });
+  applyWfMode();
+}
+/* 「自作」を選ぶと、欄の名前と説明を書き手向けに切り替える */
+function applyWfMode() {
+  const self = wfAI === SELF, u = self ? "話" : "ページ";
+  $("wfPromptLabel").innerHTML = (self ? "メモ・設定・プロット" : "注文票（生成に使ったプロンプト）") + "<small>任意・後からでも</small>";
+  $("wfPrompt").placeholder = self ? "登場人物の設定、プロット、書きたい場面のメモなど。作品ページでいつでも見返せます"
+    : "小説ライブラリで作ったプロンプトを貼っておくと、続きを頼む時に見返せます";
+  $("wfFirstTitleLabel").innerHTML = "第1" + u + "のタイトル<small>任意</small>";
+  $("wfPageTitle").placeholder = self ? "例：はじまりの雨（空欄なら「第1話」と表示します）" : "空欄なら「第1ページ」と表示します";
+  $("wfBodyLabel").innerHTML = "第1" + u + "の本文<small>必須</small>";
+  $("wfBody").placeholder = self ? "書いた本文を貼り付け" : "AIが出力した本文をそのまま貼り付け";
+  $("wfMemo").placeholder = self ? "例：第二部の構想中、来週までに3話" : "例：悪役令息もの、続きが気になる";
 }
 function openWorkForm(id) {
   const w = id ? workById(id) : null;
@@ -629,6 +660,7 @@ function openWorkForm(id) {
   document.getElementById("wfMemo").value = w ? (w.memo || "") : "";
   document.getElementById("wfPrompt").value = w ? (w.prompt || "") : "";
   document.getElementById("wfBody").value = "";
+  $("wfPageTitle").value = "";
   titleAuto = false;
   document.getElementById("wfFirstPageBox").classList.toggle("hidden", !!w);
   document.getElementById("wfSave").textContent = w ? "保存する" : "本棚にしまう";
@@ -663,10 +695,10 @@ document.getElementById("wfSave").addEventListener("click", function () {
     openWork(w.id);
   } else {
     const body = document.getElementById("wfBody").value;
-    if (!body.trim()) { alert("第1ページの本文を貼ってね"); return; }
+    if (!body.trim()) { alert("第1" + (wfAI === SELF ? "話" : "ページ") + "の本文を貼ってね"); return; }
     if (isDoneText(body)) fields.status = "done";
     const w = Object.assign({ id: uid(), createdAt: Date.now(), updatedAt: Date.now(), lastRead: 0,
-      pages: [{ id: uid(), body: body, createdAt: Date.now() }] }, fields);
+      pages: [{ id: uid(), title: $("wfPageTitle").value.trim(), body: body, createdAt: Date.now() }] }, fields);
     data.works.push(w);
     saveAll();
     toast(w.status === "done" ? "本棚にしまったよ（完結）" : "本棚にしまったよ");
@@ -687,8 +719,13 @@ function openPageForm(idx) {
   if (!w) return;
   editingPageIdx = (idx === null || idx === undefined) ? null : idx;
   const p = editingPageIdx === null ? null : w.pages[editingPageIdx];
-  document.getElementById("pageFormTitle").textContent = p ? ("第" + (editingPageIdx + 1) + "ページを編集") : ("第" + (w.pages.length + 1) + "ページを追加");
+  const u = unitOf(w);
+  document.getElementById("pageFormTitle").textContent = p ? ("第" + (editingPageIdx + 1) + u + "を編集") : ("第" + (w.pages.length + 1) + u + "を追加");
   document.getElementById("pfBody").value = p ? (p.body || "") : "";
+  $("pfTitle").value = p ? (p.title || "") : "";
+  $("pfTitleLabel").innerHTML = "この" + u + "のタイトル<small>任意</small>";
+  $("pfBody").placeholder = isSelf(w) ? "書いた本文を貼り付け" : "AIが出力した続きをそのまま貼り付け";
+  $("pfDelete").textContent = "この" + u + "を消す";
   document.getElementById("pfSave").textContent = p ? "保存する" : "追加する";
   document.getElementById("pfDelete").classList.toggle("hidden", !p);
   show("viewPageForm");
@@ -702,11 +739,12 @@ document.getElementById("pfSave").addEventListener("click", function () {
   const body = document.getElementById("pfBody").value;
   if (!body.trim()) { alert("本文を貼ってね"); return; }
   if (editingPageIdx === null) {
-    w.pages.push({ id: uid(), body: body, createdAt: Date.now() });
-    if (isDoneText(body) && w.status !== "done") { w.status = "done"; toast("第" + w.pages.length + "ページを追加して、完結にしたよ"); }
-    else toast("第" + w.pages.length + "ページを追加したよ");
+    w.pages.push({ id: uid(), title: $("pfTitle").value.trim(), body: body, createdAt: Date.now() });
+    if (isDoneText(body) && w.status !== "done") { w.status = "done"; toast("第" + w.pages.length + unitOf(w) + "を追加して、完結にしたよ"); }
+    else toast("第" + w.pages.length + unitOf(w) + "を追加したよ");
   } else {
     w.pages[editingPageIdx].body = body;
+    w.pages[editingPageIdx].title = $("pfTitle").value.trim();
     toast("保存したよ");
   }
   w.updatedAt = Date.now();
@@ -716,7 +754,7 @@ document.getElementById("pfSave").addEventListener("click", function () {
 document.getElementById("pfDelete").addEventListener("click", function () {
   const w = workById(currentWorkId);
   if (!w || editingPageIdx === null) return;
-  if (!confirm("このページを消しますか？（後ろのページ番号は繰り上がります）")) return;
+  if (!confirm("この" + unitOf(w) + "を消しますか？（後ろの番号は繰り上がります）")) return;
   w.pages.splice(editingPageIdx, 1);
   if ((w.lastRead || 0) > w.pages.length) w.lastRead = w.pages.length;
   w.updatedAt = Date.now();
@@ -756,6 +794,21 @@ document.getElementById("dlgMainBtn").addEventListener("click", function () {
       function () { toast("自動コピーはできなかった…選択済みだから長押しでコピーしてね"); });
   } else toast("選択済みだから、長押しでコピーしてね");
 });
+/* ===== 控え（バックアップ）のお知らせ ===== */
+const EXPORT_KEY = "novelLibraryLastExport";
+function markExported() { LS.set(EXPORT_KEY, String(Date.now())); renderBackupNote(); }
+function renderBackupNote() {
+  const box = $("backupNote");
+  const selfWorks = data.works.filter(isSelf);
+  const last = parseInt(LS.get(EXPORT_KEY) || "0", 10) || 0;
+  const changed = selfWorks.some(function (w) { return (w.updatedAt || 0) > last; });
+  const days = last ? Math.floor((Date.now() - last) / 864e5) : -1;
+  const show = selfWorks.length && changed && (days < 0 || days >= 7);
+  box.classList.toggle("hidden", !show);
+  if (show) $("backupText").textContent = "自作の原稿は、このブラウザの中にだけ保存されています。"
+    + (days < 0 ? "まだ控えを取っていないみたい。" : "最後に控えを取ってから" + days + "日たちました。")
+    + "ブラウザのデータを消すと原稿も消えるので、JSONで書き出しておいてね。";
+}
 /* ===== 書き出し・読み込み ===== */
 function exportJSON() {
   return JSON.stringify({ format: "novel-library", version: 1, exportedAt: new Date().toISOString(), works: data.works }, null, 2);
@@ -781,7 +834,7 @@ function importFromText(text) {
         mainGenre: mg.main, tags: mg.tags, status: w.status === "done" ? "done" : "serial",
         memo: w.memo || "", prompt: w.prompt || "",
         createdAt: w.createdAt || Date.now(), updatedAt: Date.now(), lastRead: 0,
-        pages: w.pages.map(function (p) { return { id: uid(), body: (p && p.body) || "", createdAt: (p && p.createdAt) || Date.now() }; })
+        pages: w.pages.map(function (p) { return { id: uid(), title: (p && typeof p.title === "string") ? p.title : "", body: (p && p.body) || "", createdAt: (p && p.createdAt) || Date.now() }; })
       });
       n++;
     });
@@ -796,11 +849,14 @@ document.getElementById("exportBtn").addEventListener("click", function () {
   a.href = URL.createObjectURL(blob);
   a.download = "novel-library.json";
   a.click();
+  markExported();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
 });
 document.getElementById("textExportBtn").addEventListener("click", function () {
   openTextDlg("本棚の書き出し（JSON）", exportJSON(), "copy", false);
+  markExported();
 });
+$("backupBtn").addEventListener("click", function () { $("exportBtn").click(); });
 document.getElementById("pasteImportBtn").addEventListener("click", function () {
   openTextDlg("テキストから読み込む", "", "import", false);
 });
