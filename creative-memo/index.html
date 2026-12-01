@@ -630,7 +630,53 @@ function avatarEl(p, big){
   else a.textContent = (p.name||'？').trim().slice(0,1) || '？';
   return a;
 }
-function show(id){ ['listView','viewView','editView'].forEach(v => $('#'+v).classList.toggle('hidden', v!==id)); if(id!=='editView') $('#pal').classList.add('hidden'); document.body.classList.toggle('viewing', id==='viewView'); window.scrollTo(0,0); }
+/* ===== ブラウザの「戻る」「進む」に対応（画面を切り替えるたびに足あとを残す） ===== */
+const NAV = { sid: Math.random().toString(36).slice(2), stack: [], restoring: false, cur: null,
+  home: function () { }, dirty: function () { return false; }, ask: function () { return Promise.resolve(true); }, clean: function () { } };
+function navOurs(st) { return !!(st && st.sid === NAV.sid); }
+/* 画面を表示したときに呼ぶ。同じ画面の描き直しや、入力画面から出るときは足あとを増やさず置き換える */
+function navRecord(view, restore, form, key) {
+  if (NAV.restoring) return;
+  const st = history.state, ours = navOurs(st);
+  const replace = !ours || (st.view === view && st.key === (key || "")) || st.form;
+  const state = { sid: NAV.sid, nav: NAV.stack.push(restore) - 1, view: view, key: key || "", form: !!form,
+    prev: replace ? (ours ? st.prev : null) : st.view, depth: replace ? (ours ? st.depth : 0) : st.depth + 1 };
+  try { history[replace ? "replaceState" : "pushState"](state, ""); NAV.cur = state; } catch (e) { }
+}
+/* 「〜へ戻る」ボタン：ひとつ前の足あとがその画面なら、ブラウザの戻ると同じ動きにする */
+function navUp(view, fallback) {
+  const st = history.state;
+  if (navOurs(st) && st.depth > 0 && st.prev === view) history.back(); else fallback();
+}
+/* 入力画面の「やめる」：入力画面に入る前の画面へ戻る */
+function navLeaveForm(fallback) {
+  const st = history.state;
+  if (navOurs(st) && st.form && st.depth > 0) history.back(); else fallback();
+}
+window.addEventListener("popstate", function (e) {
+  if (NAV.dirty()) { /* 書きかけがあるときは、いったん踏みとどまって確認する */
+    try { history.pushState(NAV.cur, ""); } catch (err) { }
+    NAV.ask().then(function (ok) { if (ok) { NAV.clean(); history.back(); } });
+    return;
+  }
+  const st = e.state, fn = navOurs(st) ? NAV.stack[st.nav] : null;
+  NAV.restoring = true;
+  try { (fn || NAV.home)(); } finally { NAV.restoring = false; }
+  if (fn) NAV.cur = st;
+  else { NAV.cur = null; navRecord("home", NAV.home); } /* ページを開き直す前の足あとは、最初の画面に戻す */
+});
+function show(id){ ['listView','viewView','editView'].forEach(v => $('#'+v).classList.toggle('hidden', v!==id)); if(id!=='editView') $('#pal').classList.add('hidden'); document.body.classList.toggle('viewing', id==='viewView'); window.scrollTo(0,0); navRecord(id, navRestoreFor(id), id==='editView', id==='viewView' && current ? current.id : ''); }
+/* その画面をあとで開き直すための手順を、今の状態から作っておく */
+function navHome(){ hist = []; show('listView'); renderList(); }
+function navRestoreFor(id){
+  if(id==='viewView'){ const mid = current && current.id, h = hist.slice(); return () => { if(!all.some(x => x.id===mid)) return navHome(); hist = h.slice(); openView(mid); }; }
+  if(id==='editView'){ const did = draft && draft.id, n = isNew; return () => { const p = all.find(x => x.id===did); if(!n && !p) return navHome(); openEditor(n ? null : p); }; }
+  return navHome;
+}
+NAV.home = () => navHome();
+NAV.dirty = () => dirty && !$('#editView').classList.contains('hidden');
+NAV.ask = () => confirmBox('保存してない変更があるよ。破棄して戻る？',{ok:'破棄する',danger:true});
+NAV.clean = () => { dirty = false; };
 
 /* ---------- テーマ（潮だまり工房の他ツールと共通の設定を使う） ---------- */
 const TM=["time","light","dusk","dark","auto"], TL={time:"時間帯",light:"ライト",dusk:"夕方",dark:"ダーク",auto:"端末設定"}, PH={light:"昼",dusk:"夕方",dark:"夜"}, TK="shiodamari-theme";
@@ -1264,7 +1310,7 @@ function openView(id, mode){
     if(d.scrollHeight > ten + 4) d.style.height = ten + 'px'; else d.classList.add('short');
   });
 }
-$('#viewBack').onclick = () => { hist = []; show('listView'); renderList(); };
+$('#viewBack').onclick = () => navUp('listView', navHome);
 $('#editBtn').onclick = () => openEditor(current);
 $('#bnEdit').onclick = () => openEditor(current);
 $('#bnBack').onclick = () => $('#viewBack').click();
@@ -1442,7 +1488,8 @@ renderPresets();
 
 async function leaveEditor(){
   if(dirty && !await confirmBox('保存してない変更があるよ。破棄して戻る？',{ok:'破棄する',danger:true})) return;
-  if(isNew) show('listView'); else openView(draft.id);
+  dirty = false;
+  navLeaveForm(() => { if(isNew) show('listView'); else openView(draft.id); });
 }
 $('#editBack').onclick = leaveEditor;
 $('#editCancel').onclick = leaveEditor;
@@ -1737,6 +1784,7 @@ async function importText(text){
 
 // 潮だまり工房に置いたときだけ「戻る」リンクを出す
 if(/github\.io$/.test(location.hostname) || location.protocol==='file:') $('#portalBack').classList.remove('hidden');
+navRecord('listView', navHome);
 refresh();
 })();
 </script>

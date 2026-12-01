@@ -375,13 +375,70 @@ window.addEventListener("focus",syncTheme);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncTheme()});
 TM.forEach(v=>{const o=document.createElement("option");o.value=v;$("th").append(o)});$("th").onchange=()=>{tm=$("th").value;try{localStorage.setItem(TK,tm)}catch(e){}tmu()};
 tmu();
+/* ===== ブラウザの「戻る」「進む」に対応（画面を切り替えるたびに足あとを残す） ===== */
+const NAV = { sid: Math.random().toString(36).slice(2), stack: [], restoring: false, cur: null,
+  home: function () { }, dirty: function () { return false; }, ask: function () { return Promise.resolve(true); }, clean: function () { } };
+function navOurs(st) { return !!(st && st.sid === NAV.sid); }
+/* 画面を表示したときに呼ぶ。同じ画面の描き直しや、入力画面から出るときは足あとを増やさず置き換える */
+function navRecord(view, restore, form, key) {
+  if (NAV.restoring) return;
+  const st = history.state, ours = navOurs(st);
+  const replace = !ours || (st.view === view && st.key === (key || "")) || st.form;
+  const state = { sid: NAV.sid, nav: NAV.stack.push(restore) - 1, view: view, key: key || "", form: !!form,
+    prev: replace ? (ours ? st.prev : null) : st.view, depth: replace ? (ours ? st.depth : 0) : st.depth + 1 };
+  try { history[replace ? "replaceState" : "pushState"](state, ""); NAV.cur = state; } catch (e) { }
+}
+/* 「〜へ戻る」ボタン：ひとつ前の足あとがその画面なら、ブラウザの戻ると同じ動きにする */
+function navUp(view, fallback) {
+  const st = history.state;
+  if (navOurs(st) && st.depth > 0 && st.prev === view) history.back(); else fallback();
+}
+/* 入力画面の「やめる」：入力画面に入る前の画面へ戻る */
+function navLeaveForm(fallback) {
+  const st = history.state;
+  if (navOurs(st) && st.form && st.depth > 0) history.back(); else fallback();
+}
+window.addEventListener("popstate", function (e) {
+  if (NAV.dirty()) { /* 書きかけがあるときは、いったん踏みとどまって確認する */
+    try { history.pushState(NAV.cur, ""); } catch (err) { }
+    NAV.ask().then(function (ok) { if (ok) { NAV.clean(); history.back(); } });
+    return;
+  }
+  const st = e.state, fn = navOurs(st) ? NAV.stack[st.nav] : null;
+  NAV.restoring = true;
+  try { (fn || NAV.home)(); } finally { NAV.restoring = false; }
+  if (fn) NAV.cur = st;
+  else { NAV.cur = null; navRecord("home", NAV.home); } /* ページを開き直す前の足あとは、最初の画面に戻す */
+});
 /* ===== 画面遷移 ===== */
 const VIEWS = ["viewShelf", "viewWork", "viewReader", "viewWorkForm", "viewPageForm"];
 function show(id) {
   VIEWS.forEach(function (v) { document.getElementById(v).classList.toggle("hidden", v !== id); });
   document.getElementById("bnWork").disabled = !currentWorkId;
   window.scrollTo(0, 0);
+  navRecord(id, navRestoreFor(id), id === "viewWorkForm" || id === "viewPageForm", id === "viewWork" || id === "viewReader" ? currentWorkId : "");
 }
+/* その画面をあとで開き直すための手順を、今の状態から作っておく */
+function navHome() { renderShelf(); show("viewShelf"); }
+function navRestoreFor(id) {
+  const w = currentWorkId, ri = readerIdx, ew = editingWorkId, ep = editingPageIdx;
+  if (id === "viewWork") return function () { workById(w) ? openWork(w) : navHome(); };
+  if (id === "viewReader") return function () { if (!workById(w)) return navHome(); currentWorkId = w; openReader(ri); };
+  if (id === "viewWorkForm") return function () { openWorkForm(ew && workById(ew) ? ew : null); };
+  if (id === "viewPageForm") return function () { if (!workById(w)) return navHome(); currentWorkId = w; openPageForm(ep); };
+  return navHome;
+}
+/* 書きかけの入力を守る */
+let formDirty = false;
+["wfTitle", "wfPageTitle", "wfMainGenre", "wfTags", "wfMemo", "wfPrompt", "wfBody", "pfTitle", "pfBody"].forEach(function (i) {
+  document.getElementById(i).addEventListener("input", function () { formDirty = true; });
+});
+function inForm() { return !$("viewWorkForm").classList.contains("hidden") || !$("viewPageForm").classList.contains("hidden"); }
+NAV.home = navHome;
+NAV.dirty = function () { return formDirty && inForm(); };
+NAV.ask = function () { return Promise.resolve(confirm("入力中の内容はまだ保存されていません。破棄して戻りますか？")); };
+NAV.clean = function () { formDirty = false; };
+window.addEventListener("beforeunload", function (e) { if (NAV.dirty()) { e.preventDefault(); e.returnValue = ""; } });
 document.getElementById("bnShelf").addEventListener("click", function () { renderShelf(); show("viewShelf"); });
 document.getElementById("bnWork").addEventListener("click", function () { if (currentWorkId) openWork(currentWorkId); });
 /* ===== 本棚 ===== */
@@ -460,7 +517,7 @@ function openWork(id) {
     + '<button class="btn ghost" id="wkFullText">📄 全文をテキストで表示</button>'
     + '<button class="btn ghost" id="wkEdit">✎ 作品を編集</button>'
     + '</div>';
-  document.getElementById("wkBack").addEventListener("click", function () { renderShelf(); show("viewShelf"); });
+  document.getElementById("wkBack").addEventListener("click", function () { navUp("viewShelf", navHome); });
   document.getElementById("wkAddPage").addEventListener("click", function () { openPageForm(null); });
   document.getElementById("wkRead").addEventListener("click", function () {
     openReader(Math.max(0, Math.min((w.lastRead || 1) - 1, w.pages.length - 1)));
@@ -523,7 +580,7 @@ function openReader(idx) {
     + '<button class="btn ghost" id="rdNext"' + (readerIdx >= w.pages.length - 1 ? " disabled" : "") + '>次へ →</button>'
     + '</div>'
     + (readerIdx >= w.pages.length - 1 ? '<p style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:12px">ここまでが最新の' + unitOf(w) + 'です' + (w.status === "done" ? "（完結）" : "") + '</p>' : "");
-  document.getElementById("rdBack").addEventListener("click", function () { openWork(currentWorkId); });
+  document.getElementById("rdBack").addEventListener("click", function () { const w = currentWorkId; navUp("viewWork", function () { openWork(w); }); });
   document.getElementById("rdPrev").addEventListener("click", function () { openReader(readerIdx - 1); });
   document.getElementById("rdNext").addEventListener("click", function () { openReader(readerIdx + 1); });
   document.getElementById("rdJump").addEventListener("change", function () { openReader(parseInt(this.value, 10)); });
@@ -685,11 +742,15 @@ function openWorkForm(id) {
   document.getElementById("wfSave").textContent = w ? "保存する" : "本棚にしまう";
   document.getElementById("wfDelete").classList.toggle("hidden", !w);
   renderWfAiChips();
+  formDirty = false;
   show("viewWorkForm");
 }
 function workFormBack() {
-  if (editingWorkId) openWork(editingWorkId);
-  else { renderShelf(); show("viewShelf"); }
+  formDirty = false;
+  navLeaveForm(function () {
+    if (editingWorkId) openWork(editingWorkId);
+    else { renderShelf(); show("viewShelf"); }
+  });
 }
 document.getElementById("workFormBack").addEventListener("click", workFormBack);
 document.getElementById("wfCancel").addEventListener("click", workFormBack);
@@ -710,6 +771,7 @@ document.getElementById("wfSave").addEventListener("click", function () {
     Object.assign(w, fields);
     w.updatedAt = Date.now();
     saveAll();
+    formDirty = false;
     toast("保存したよ");
     openWork(w.id);
   } else {
@@ -721,6 +783,7 @@ document.getElementById("wfSave").addEventListener("click", function () {
     data.works.push(w);
     LS.set(LAST_AI_KEY, wfAI);
     saveAll();
+    formDirty = false;
     toast(w.status === "done" ? "本棚にしまったよ（完結）" : "本棚にしまったよ");
     openWork(w.id);
   }
@@ -748,9 +811,10 @@ function openPageForm(idx) {
   $("pfDelete").textContent = "この" + u + "を消す";
   document.getElementById("pfSave").textContent = p ? "保存する" : "追加する";
   document.getElementById("pfDelete").classList.toggle("hidden", !p);
+  formDirty = false;
   show("viewPageForm");
 }
-function pageFormBack() { if (currentWorkId) openWork(currentWorkId); }
+function pageFormBack() { formDirty = false; navLeaveForm(function () { if (currentWorkId) openWork(currentWorkId); }); }
 document.getElementById("pageFormBack").addEventListener("click", pageFormBack);
 document.getElementById("pfCancel").addEventListener("click", pageFormBack);
 document.getElementById("pfSave").addEventListener("click", function () {
@@ -769,6 +833,7 @@ document.getElementById("pfSave").addEventListener("click", function () {
   }
   w.updatedAt = Date.now();
   saveAll();
+  formDirty = false;
   openWork(w.id);
 });
 document.getElementById("pfDelete").addEventListener("click", function () {
