@@ -1977,12 +1977,14 @@ void main(){float c=cos(uAng),s=sin(uAng);vec2 r=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);
  vec4 pp=texture(uP,(uC+q)/uS);float pap=mix(.5,pp.r*.6+pp.g*.7,uRo);float f=1.-smoothstep(.78+.2*pap-.18*uRo,1.,d+uRo*.18*(pp.g-.35));if(f<=0.)discard;
  oI=uAdd*f*(1.-uTis);oT=vec4(uTis*f,0,0,0);}`,
  inject:`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT,uRew;
+precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT,uRew,uCap;
 layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
-void main(){vec4 a=texture(uA,v)+texture(uI,v);float t=clamp(texture(uT,v).r,0.,1.);vec4 d=texture(uD,v);
+void main(){vec4 a0=texture(uA,v),ad0=texture(uI,v);vec4 a=a0+ad0;
+ // 水筆：水を「足し続ける」のではなく、ある程度ぬれたらそれ以上は増やさない（白く押し流さないように）
+ if(uCap>0.)a.a=a0.a+min(ad0.a,max(0.,uCap-a0.a));float t=clamp(texture(uT,v).r,0.,1.);vec4 d=texture(uD,v);
  vec4 ad=texture(uI,v);
  // 水を置くと、紙に定着した絵の具がまた溶け出す（水筆ほどよく溶かす＝のばす・バックラン）
- float re=clamp(ad.a*uRew/(1.+(ad.r+ad.g+ad.b)*4.),0.,.45);a.rgb+=d.rgb*re;d.rgb*=1.-re;
+ float re=clamp(ad.a*uRew/(1.+(ad.r+ad.g+ad.b)*4.),0.,.04);a.rgb+=d.rgb*re;d.rgb*=1.-re;
  a.rgb*=1.-t*.92;a.a*=1.-t;d.rgb*=1.-t*uLiftT;a.a=min(a.a,2.5);oA=a;oD=d;}`,
  flow:`#version 300 es
 precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform vec2 uPx;
@@ -2110,7 +2112,7 @@ function wcFrame(){
   const u=wcUse('dab',{uP:WC.Pt});gl.uniform2f(u.uS,W,H);gl.uniform1f(u.uRo,SET.water.gr/100);
   for(const d of WC.q){gl.uniform2f(u.uC,d.x,d.y);gl.uniform1f(u.uR,d.r);gl.uniform1f(u.uAsp,d.asp);gl.uniform1f(u.uAng,d.ang);gl.uniform1f(u.uTis,d.tis);gl.uniform4f(u.uAdd,d.a[0],d.a[1],d.a[2],d.a[3]);wcQuad()}
   gl.disable(gl.BLEND);WC.q=[];
-  const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);gl.uniform1f(ui.uRew,SET.water.kind==='water'?.9:.12);wcQuad();WC.s=1-s;wcClearIT();
+  const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);gl.uniform1f(ui.uRew,SET.water.kind==='water'?.1:.05);gl.uniform1f(ui.uCap,SET.water.kind==='water'?.25+.5*SET.water.wa/100:0);wcQuad();WC.s=1-s;wcClearIT();
  }
  for(let i=0;i<5;i++)wcStep(false);
  const now=performance.now();
