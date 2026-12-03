@@ -1971,10 +1971,10 @@ const WC_SH={
 precision highp float;in vec2 v;uniform sampler2D uL;layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
 void main(){vec4 c=texture(uL,v);vec3 t=mix(vec3(1),c.rgb,c.a);oA=vec4(0);oD=vec4(-log(max(t,vec3(.004))),1);}`,
  dab:`#version 300 es
-precision highp float;in vec2 q;uniform float uR,uAsp,uAng,uTis,uRo;uniform vec4 uAdd;uniform sampler2D uP;uniform vec2 uC,uS;
+precision highp float;in vec2 q;uniform float uR,uAsp,uAng,uTis,uRo,uDryB;uniform vec4 uAdd;uniform sampler2D uP;uniform vec2 uC,uS;
 layout(location=0) out vec4 oI;layout(location=1) out vec4 oT;
 void main(){float c=cos(uAng),s=sin(uAng);vec2 r=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);r.y/=uAsp;float d=length(r)/uR;
- vec4 pp=texture(uP,(uC+q)/uS);float pap=mix(.5,pp.r*.6+pp.g*.7,uRo);float f=1.-smoothstep(.78+.2*pap-.18*uRo,1.,d+uRo*.18*(pp.g-.35));if(f<=0.)discard;
+ vec4 pp=texture(uP,(uC+q)/uS);float pap=mix(.5,pp.r*.6+pp.g*.7,uRo);float f=1.-smoothstep(.78+.2*pap-.18*uRo,1.,d+uRo*.18*(pp.g-.35));float th=uDryB*.85;f*=smoothstep(th-.1,th+.06,pp.r*.8+pp.g*.3);if(f<=0.)discard;
  oI=uAdd*f*(1.-uTis);oT=vec4(uTis*f,0,0,0);}`,
  inject:`#version 300 es
 precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT,uRew,uCap;
@@ -2022,7 +2022,7 @@ void main(){
  if(wn<.002||uDryAll>.5)dep=1.;
  vec3 mv=pn*dep;pn-=mv;
  // 紙の目：くぼみ・繊維に入った絵の具は濃く見える（定着した分にだけかける＝あとからスライダーを変えても前の絵は変わらない）
- vec3 d=texture(uD,v).rgb+mv*clamp(1.+uGran*(.5-pc)*.55+uRough*(fc-.3)*.25,.3,2.);
+ vec3 d=texture(uD,v).rgb+mv*clamp(1.+uGran*(.5-pc)*.3+uRough*(fc-.3)*.1,.5,1.6);
  vec3 lf=d*uLift*smoothstep(uThr,uThr*4.,wn);pn+=lf;d-=lf;
  oA=vec4(min(pn,vec3(8.)),uDryAll>.5?0.:min(wn,2.5));oD=vec4(clamp(d,0.,12.),1);}`,
  out:`#version 300 es
@@ -2061,7 +2061,7 @@ function wcPaper(){
  const c=mk(),x=c.getContext('2d');x.filter='blur(3px) contrast(2.2)';x.drawImage(paperH,0,0);x.filter='none';
  {const g=mk(Math.ceil(W/2),Math.ceil(H/2)),gx=g.getContext('2d'),im=gx.createImageData(g.width,g.height);
   for(let i=0;i<im.data.length;i+=4){const r=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=r;im.data[i+3]=255}
-  gx.putImageData(im,0,0);x.globalAlpha=.7;x.imageSmoothingEnabled=true;x.filter='blur(.6px) contrast(1.6)';x.drawImage(g,0,0,W,H);x.filter='none';x.globalAlpha=1}
+  gx.putImageData(im,0,0);x.globalAlpha=.55;x.imageSmoothingEnabled=true;x.filter='blur(1px) contrast(1.3)';x.drawImage(g,0,0,W,H);x.filter='none';x.globalAlpha=1}
  const blob=x.getImageData(0,0,W,H);
  const f=mk(),y=f.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,W,H);y.lineCap='round';
  const n=Math.round(W*H/60);   // 繊維の本数
@@ -2083,6 +2083,7 @@ function wcUse(name,tex){const gl=WC.gl,P=WC.P[name];gl.useProgram(P.p);let i=0;
 function wcQuad(){WC.gl.drawArrays(WC.gl.TRIANGLE_STRIP,0,4)}
 function wcClearIT(){const gl=WC.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fIT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
 function wcStart(L){
+ WC.load=1;WC.lp=null;   // ひと筆ごとに筆へ絵の具を含ませ直す
  if(WC.active&&WC.L===L)return true;
  wcFinish();
  if(W*H>4.3e6){toast('キャンバスが大きすぎて、水彩は使えないよ（約2000×2000まで）');return false}
@@ -2095,7 +2096,7 @@ function wcStart(L){
  return true;
 }
 function wcParams(){const S=SET.water;return{
- uK:.06+.17*S.sp/100,uPD:.05+.2*S.sp/100,uThr:.03,uEvap:1/(60*5*Math.max(1,S.dry))*1.3,uDep:.004+.01*(1-S.sp/100),uGran:S.gr/100*1.4,uEdge:.05+.12*S.edge/100,uRough:S.gr/100,uLift:.0005}}
+ uK:.06+.17*S.sp/100,uPD:.05+.2*S.sp/100,uThr:.03,uEvap:1/(60*5*Math.max(1,S.dry))*1.3,uDep:.004+.01*(1-S.sp/100),uGran:S.gr/100*1.4,uEdge:.07+.2*S.edge/100,uRough:S.gr/100,uLift:.0005}}
 function wcStep(dryAll){
  const gl=WC.gl,pr=wcParams(),s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);
  const u=wcUse('flow',{uA:WC.A[s],uD:WC.D[s],uP:WC.Pt});gl.uniform2f(u.uPx,1/W,1/H);
@@ -2110,7 +2111,7 @@ function wcFrame(){
  if(WC.q.length){
   gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   const u=wcUse('dab',{uP:WC.Pt});gl.uniform2f(u.uS,W,H);gl.uniform1f(u.uRo,SET.water.gr/100);
-  for(const d of WC.q){gl.uniform2f(u.uC,d.x,d.y);gl.uniform1f(u.uR,d.r);gl.uniform1f(u.uAsp,d.asp);gl.uniform1f(u.uAng,d.ang);gl.uniform1f(u.uTis,d.tis);gl.uniform4f(u.uAdd,d.a[0],d.a[1],d.a[2],d.a[3]);wcQuad()}
+  for(const d of WC.q){gl.uniform2f(u.uC,d.x,d.y);gl.uniform1f(u.uR,d.r);gl.uniform1f(u.uAsp,d.asp);gl.uniform1f(u.uAng,d.ang);gl.uniform1f(u.uTis,d.tis);gl.uniform1f(u.uDryB,d.dry||0);gl.uniform4f(u.uAdd,d.a[0],d.a[1],d.a[2],d.a[3]);wcQuad()}
   gl.disable(gl.BLEND);WC.q=[];
   const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);gl.uniform1f(ui.uRew,SET.water.kind==='water'?.1:.05);gl.uniform1f(ui.uCap,SET.water.kind==='water'?.25+.5*SET.water.wa/100:0);wcQuad();WC.s=1-s;wcClearIT();
  }
@@ -2128,11 +2129,13 @@ const wcGuard=()=>{if(WC.active)wcFinish()};
 function wcDab(x,y,r,pr){
  const S=SET.water,k=S.kind,[cr,cg,cb]=hexRgb(color),abs=[cr,cg,cb].map(v=>-Math.log(Math.max(v/255,.02)));
  const water=(.25+1.1*S.wa/100)*(.45+.55*pr)*.22,pig=(S.pg/100)*1.25*(.35+.65*pr);
- const d={x,y,r,asp:1,ang:0,tis:0,a:[0,0,0,0]};
+ // 筆の含み：描き進むほど水と絵の具が減り、減ってくると紙の山にだけ付く（かすれ）
+ let ld=1;if(k!=='water'&&k!=='tissue'){if(WC.lp){const dd=Math.hypot(x-WC.lp[0],y-WC.lp[1]);WC.load=Math.max(0,WC.load-dd/(Math.max(r,3)*2*(9+22*S.wa/100)))}WC.lp=[x,y];ld=WC.load}
+ const d={x,y,r,asp:1,ang:0,tis:0,a:[0,0,0,0],dry:Math.min(.55,Math.max(0,(.4-ld)/.4))};
  if(k==='flat'){d.asp=.32;d.ang=-.785}
  if(k==='tissue'){d.tis=.16*(.4+.6*pr)}
  else if(k==='water'){d.a=[0,0,0,water*1.3]}
- else d.a=[abs[0]*pig*water,abs[1]*pig*water,abs[2]*pig*water,water];
+ else{const wl=water*(.25+.75*ld),pl=water*(.75+.25*ld)*(1+d.dry*.8);d.a=[abs[0]*pig*pl,abs[1]*pig*pl,abs[2]*pig*pl,wl]}   // 含みが減ると水は減るけど色は濃いまま（かすれ）
  WC.q.push(d);
  WC.until=performance.now()+S.dry*1000*1.6+800;
  if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
