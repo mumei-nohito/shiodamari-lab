@@ -6,6 +6,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -257,6 +258,36 @@ footer{position:relative;z-index:1;text-align:center;font-size:.82rem;color:var(
 .ap{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
+
+/* カレンダー */
+.scr{--red:#d6455a;--blue:#2f6fd0}.scr[data-ph=dark]{--red:#ff8f9b;--blue:#86b8ff}
+.ai.cali{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.ai.cali small{font-size:10px;font-weight:700;color:var(--c)}.ai.cali b{font-size:24px;color:#0b2e3b}
+.ihd .ai.cali b{font-size:18px}.ihd .ai.cali small{font-size:8px}
+.cnav{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.cnav b{flex:1;text-align:center;font-size:17px}
+.scr .cb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ac);border:1px solid var(--line)}
+.scr .ctd{padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ac);font-size:12px;font-weight:700}
+.cw,.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.cw span{font-size:11px;color:var(--mut);padding-bottom:4px}
+.cw span:first-child,.cd.sun,.cd.hol{color:var(--red)}.cw span:last-child,.cd.sat{color:var(--blue)}
+.scr .cd{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.cd.out{visibility:hidden}
+.cd>span:first-child{width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cd.today>span:first-child{background:var(--ac);color:var(--s2);font-weight:700}
+.scr .cd.sel{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.mks{display:flex;gap:3px;height:6px}
+.mk{display:inline-block;width:6px;height:6px;border-radius:50%;vertical-align:middle}
+.mk.nw{background:radial-gradient(circle at 30% 30%,#fff,#5fd4de);box-shadow:0 0 0 1px rgba(11,122,147,.45)}
+.mk.me{background:#ef9346}
+.cleg{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin-top:6px}
+.cday{margin-top:10px;padding-top:12px;border-top:1px dotted var(--line)}
+.cdt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.hn{font-size:12px;color:var(--red);border:1px solid currentColor;border-radius:999px;padding:0 8px}
+.cnw{list-style:none;margin:8px 0 0;padding:0}
+.cnw li{font-size:13px;line-height:1.55;padding:7px 10px;margin-top:6px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.cmemo{display:block;box-sizing:border-box;width:100%;min-height:72px;margin-top:10px;padding:8px 10px;resize:vertical;font:inherit;font-size:16px;line-height:1.5;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px}
+.cmemo:focus{outline:2px solid var(--ac);outline-offset:1px}
 </style></head>
 <body>
 <div id="bub" aria-hidden="true"></div>
@@ -387,7 +418,19 @@ if(!ON)document.querySelectorAll("a[href]").forEach(a=>{const h=a.getAttribute("
 
 const JL="icons/icon-192.png";
 const CC={"画像生成":"#ef7b86","ものづくり":"#38a882","読みもの":"#8b78d4","おあそび":"#ef9346"};
-const NEWS=[{d:"12/1",t:"トップに時間帯の住人が来ました。昼はカニ、夕方はヤドカリ、夜はメンダコ。"},{d:"12/1",t:"小説ライブラリの本棚が、自分で書いた小説にも対応しました。"},{d:"11/29",t:"おあそびに「からくり音楽堂」が入りました。"},{d:"11/28",t:"おあそびに「潮だまりタロット」が入りました。"}];
+const NEWS=[{d:"2026-12-03",t:"海の底で、このスマホが見つかりました。クラゲの工房アイコンもできました。"},
+{d:"2026-12-01",t:"トップに時間帯の住人が来ました。昼はカニ、夕方はヤドカリ、夜はメンダコ。"},
+{d:"2026-12-01",t:"小説ライブラリの本棚が、自分で書いた小説にも対応しました。"},
+{d:"2026-11-29",t:"おあそびに「からくり音楽堂」が入りました。"},
+{d:"2026-11-28",t:"おあそびに「潮だまりタロット」が入りました。"},
+{d:"2026-11-25",t:"「工房について」のページができました。"},
+{d:"2026-11-15",t:"ものづくりに「AI創作メモ保管庫」が入りました。"},
+{d:"2026-11-14",t:"読みものコーナーができて、「小説ライブラリ」と「小説ライブラリの本棚」が入りました。"},
+{d:"2026-10-26",t:"ものづくりコーナーができて、「本棚ラボ」が入りました。"},
+{d:"2026-10-23",t:"「世界の伝統衣装ガチャ抽選機」が入りました。"},
+{d:"2026-10-22",t:"「ハロウィン仮装ガチャ抽選機」が入りました。"},
+{d:"2026-10-21",t:"潮だまり工房がひらきました。最初の道具は「マーメイドガチャ抽選機」。"}];
+const md=s=>+s.slice(5,7)+"/"+ +s.slice(8,10);
 const TN={light:"満潮",dusk:"夕凪",dark:"夜の潮"};
 const ico=i=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${i}"/></svg>`;
 const pm=$("#pm"),scr=$("#scr"),sunk=$("#sunk");
@@ -396,22 +439,25 @@ const pm=$("#pm"),scr=$("#scr"),sunk=$("#sunk");
 const APPS=[],reg=o=>(APPS.push(o),APPS.length-1),ALL=[];
 SITE.forEach(c=>c.tools.forEach(t=>{if(t.soon)return;t.c=CC[c.name];t.cat=c.name;t.k=reg({type:"tool",n:t.n,d:t.d,t:t.t,c:t.c,i:t.i});ALL.push(t)}));
 const toolHTML=t=>`<a class="ap" data-k="${t.k}" href="${U(t.u)}"${TGT}><span class="ai tl" style="--c:${t.c}">${ico(t.i)}</span><span class="al">${t.n.replace(/抽選機$/,"")}</span></a>`;
-const SP=[{type:"clock",n:"時計",i:"clock",c:"#0b7a93",d:"作業用のタイマー。時間になるとハンドベルの音で知らせます。作業と休憩のくり返しもできます。"},
+const WD="日月火水木金土",p2=n=>String(n).padStart(2,"0");
+const icoHTML=o=>o.img?`<span class="ai im"><img src="${JL}" alt=""></span>`:o.cal?(d=>`<span class="ai tl cali" style="--c:${o.c}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b></span>`)(new Date()):`<span class="ai tl" style="--c:${o.c}">${ico(o.i)}</span>`;
+const SP=[{type:"cal",n:"カレンダー",cal:1,c:"#e0566a",d:"土日と祝日の色分け、工房の更新日の泡マーク、日付ごとのひとことメモ。メモはこのブラウザの中にだけ保存されます。"},
+{type:"clock",n:"時計",i:"clock",c:"#0b7a93",d:"作業用のタイマー。時間になるとハンドベルの音で知らせます。作業と休憩のくり返しもできます。"},
 {type:"wall",n:"壁紙",i:"wall",c:"#2d97bb",d:"ホーム画面の待ち受けを、好きな画像に変えられます。画像はこのブラウザの中にだけ保存されます。"},
 {type:"about",n:"工房について",img:1,d:"潮だまり工房と、作った人のこと。"}];
 let h="";
 SITE.forEach(c=>{const ts=c.tools.filter(t=>!t.soon);if(!ts.length)return;const k=reg({type:"fold",n:c.name,d:c.desc,c:CC[c.name],tools:ts});
 h+=`<button type="button" class="ap" data-k="${k}"><span class="ai fd" style="--c:${CC[c.name]}">${ts.slice(0,4).map(t=>ico(t.i)).join("")}</span><span class="al">${c.name}</span></button>`});
-SP.forEach(o=>{const k=reg(o);h+=`<button type="button" class="ap" data-k="${k}">${o.img?`<span class="ai im"><img src="${JL}" alt=""></span>`:`<span class="ai tl" style="--c:${o.c}">${ico(o.i)}</span>`}<span class="al">${o.n}</span></button>`});
+SP.forEach(o=>{const k=reg(o);h+=`<button type="button" class="ap" data-k="${k}">${icoHTML(o)}<span class="al">${o.n}</span></button>`});
 $("#ag").innerHTML=h;
 
 /* 通知 */
-$("#nt").innerHTML=`<span class="ni"><img src="${JL}" alt=""></span><span><span class="nh"><b>潮だまり工房</b><time>${NEWS[0].d}</time></span><span class="nb">${NEWS[0].t}</span></span><span class="nc">${NEWS.length}</span>`;
-$("#ntl").innerHTML=NEWS.map(n=>`<p><time>${n.d}</time>${n.t}</p>`).join("");
+const NL=NEWS.slice(0,5);
+$("#nt").innerHTML=`<span class="ni"><img src="${JL}" alt=""></span><span><span class="nh"><b>潮だまり工房</b><time>${md(NL[0].d)}</time></span><span class="nb">${NL[0].t}</span></span><span class="nc">${NL.length}</span>`;
+$("#ntl").innerHTML=NL.map(n=>`<p><time>${md(n.d)}</time>${n.t}</p>`).join("")+`<p class="ihn">もっと前のお知らせは、カレンダーの泡マークから見られます</p>`;
 $("#nt").onclick=()=>{const l=$("#ntl");l.hidden=!l.hidden;$("#nt").setAttribute("aria-expanded",!l.hidden)};
 
 /* 時計・状態バー */
-const WD="日月火水木金土",p2=n=>String(n).padStart(2,"0");
 function clk(){const d=new Date(),t=d.getHours()+":"+p2(d.getMinutes());$("#sbt").textContent=t;$("#dbig").textContent=t;$("#dd").textContent=`${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`}
 clk();setInterval(clk,1000);
 let bat=100;setInterval(()=>{bat=Math.max(5,bat-1);$("#bat").textContent=bat+"%"},90000);
@@ -438,7 +484,35 @@ const head=t=>(t.n+(t.t||[]).join("")+t.cat).toLowerCase().includes(v),deep=t=>[
 openFold(`「${e.target.value.trim()}」の検索結果`,[...ALL.filter(head),...ALL.filter(t=>!head(t)&&deep(t))])};
 function goHome(){$("#lp").hidden=true;$("#app").hidden=true;$("#fo").hidden=true;$("#ntl").hidden=true;$("#nt").setAttribute("aria-expanded","false");scr.classList.remove("ina")}
 $("#bk").onclick=goHome;
+/* カレンダー：祝日は決まりから計算するので、毎年の書き足しはいらない */
+const ymd=(y,m,d)=>`${y}-${p2(m+1)}-${p2(d)}`,kd=d=>ymd(d.getFullYear(),d.getMonth(),d.getDate()),HC={};
+function holidays(y){if(HC[y])return HC[y];const H={},set=(m,d,n)=>{H[ymd(y,m,d)]=n};
+const mon=(m,k)=>1+((8-new Date(y,m,1).getDay())%7)+(k-1)*7,t=y-1980;
+set(0,1,"元日");set(0,mon(0,2),"成人の日");set(1,11,"建国記念の日");if(y>=2020)set(1,23,"天皇誕生日");
+set(2,Math.floor(20.8431+.242194*t-Math.floor(t/4)),"春分の日");set(3,29,"昭和の日");set(4,3,"憲法記念日");set(4,4,"みどりの日");set(4,5,"こどもの日");
+const SPD={2020:[[6,23],[6,24],[7,10]],2021:[[6,22],[6,23],[7,8]]}[y];/* オリンピックの年だけ国が動かした分 */
+if(SPD){set(...SPD[0],"海の日");set(...SPD[1],"スポーツの日");set(...SPD[2],"山の日")}else{set(6,mon(6,3),"海の日");set(7,11,"山の日");set(9,mon(9,2),"スポーツの日")}
+set(8,mon(8,3),"敬老の日");set(8,Math.floor(23.2488+.242194*t-Math.floor(t/4)),"秋分の日");set(10,3,"文化の日");set(10,23,"勤労感謝の日");
+const base=Object.keys(H);
+for(let d=new Date(y,0,2);d.getFullYear()===y;d.setDate(d.getDate()+1)){const k=kd(d),a=new Date(d),b=new Date(d);a.setDate(a.getDate()-1);b.setDate(b.getDate()+1);
+if(!H[k]&&d.getDay()!==0&&H[kd(a)]&&H[kd(b)])H[k]="国民の休日"}
+base.forEach(k=>{const d=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));if(d.getDay()!==0)return;do d.setDate(d.getDate()+1);while(H[kd(d)]);H[kd(d)]="振替休日"});
+return HC[y]=H}
+const MK="shiodamari-cal-memo";let MEMO={};try{MEMO=JSON.parse(localStorage.getItem(MK)||"{}")||{}}catch(e){}
+let CY,CM,SEL;
+function calRender(){const H=holidays(CY),first=new Date(CY,CM,1).getDay(),n=new Date(CY,CM+1,0).getDate(),tk=kd(new Date());
+$("#cti").textContent=`${CY}年${CM+1}月`;let g="";for(let i=0;i<first;i++)g+=`<span class="cd out"></span>`;
+for(let d=1;d<=n;d++){const k=ymd(CY,CM,d),w=(first+d-1)%7,nw=NEWS.some(x=>x.d===k),me=!!MEMO[k];
+g+=`<button type="button" class="cd${w===0?" sun":""}${w===6?" sat":""}${H[k]?" hol":""}${k===tk?" today":""}${k===SEL?" sel":""}" data-d="${k}" aria-label="${CY}年${CM+1}月${d}日${H[k]?" "+H[k]:""}${nw?" 更新あり":""}${me?" メモあり":""}"><span>${d}</span><span class="mks">${nw?'<i class="mk nw"></i>':""}${me?'<i class="mk me"></i>':""}</span></button>`}
+$("#cg").innerHTML=g;calDay()}
+function calDay(){const y=+SEL.slice(0,4),m=+SEL.slice(5,7)-1,d=+SEL.slice(8,10),hn=holidays(y)[SEL],nw=NEWS.filter(x=>x.d===SEL);
+$("#cday").innerHTML=`<div class="cdt">${m+1}月${d}日(${WD[new Date(y,m,d).getDay()]})${hn?`<span class="hn">${hn}</span>`:""}</div>`+(nw.length?`<ul class="cnw">${nw.map(x=>`<li>${x.t}</li>`).join("")}</ul>`:"")+`<textarea class="cmemo" id="cmemo" placeholder="ひとことメモ（このブラウザの中にだけ保存されます）" aria-label="${m+1}月${d}日のメモ"></textarea>`;
+const ta=$("#cmemo");ta.value=MEMO[SEL]||"";ta.oninput=()=>{const v=ta.value;v.trim()?MEMO[SEL]=v:delete MEMO[SEL];try{localStorage.setItem(MK,JSON.stringify(MEMO))}catch(e){}
+const c=document.querySelector(`.cd[data-d="${SEL}"] .mks`);if(c){const has=!!c.querySelector(".me");if(!!MEMO[SEL]!==has)has?c.querySelector(".me").remove():c.insertAdjacentHTML("beforeend",'<i class="mk me"></i>')}}}
 const TPL={
+cal:()=>`<div class="cnav"><button type="button" class="cb" id="cpv" aria-label="前の月">‹</button><b id="cti"></b><button type="button" class="cb" id="cnx" aria-label="次の月">›</button><button type="button" class="ctd" id="ctd">今日</button></div>
+<div class="cw" aria-hidden="true">${[...WD].map(w=>`<span>${w}</span>`).join("")}</div><div class="cg" id="cg"></div>
+<div class="cleg"><span><i class="mk nw"></i> 工房の更新</span><span><i class="mk me"></i> メモ</span></div><div class="cday" id="cday"></div>`,
 clock:()=>`<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" class="rb"/><circle cx="100" cy="100" r="86" class="rf" id="rf"/></svg><div class="rc"><b id="rem"></b><span id="phs"></span></div></div>
 <div class="chips">${[5,15,25,50].map(m=>`<button type="button" class="chip" data-m="${m}">${m}分</button>`).join("")}</div>
 <div class="row"><button type="button" class="pill" id="tm1" aria-label="1分へらす">−1分</button><button type="button" class="pill pri" id="tgo"></button><button type="button" class="pill" id="tp1" aria-label="1分ふやす">＋1分</button></div>
@@ -457,7 +531,7 @@ about:()=>`<div class="abt"><img class="av" src="${JL}" alt=""><b class="nm">無
 <a class="cr2" href="${U("about/")}"${TGT}><span>工房について</span><small>くわしいページへ</small></a></div>`};
 function openApp(o){$("#apt").textContent=o.n;$("#apb").innerHTML=TPL[o.type]();$("#app").hidden=false;scr.classList.add("ina");INIT[o.type]&&INIT[o.type]();$("#bk").focus()}
 scr.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;if(lpF){lpF=false;e.preventDefault();return}const o=APPS[b.dataset.k];if(o.type==="tool")return;e.preventDefault();act(o)});
-function infoHTML(o,touch){const ic=o.img?`<span class="ai im"><img src="${JL}" alt=""></span>`:o.type==="fold"?`<span class="ai fd" style="--c:${o.c}">${o.tools.slice(0,4).map(t=>ico(t.i)).join("")}</span>`:`<span class="ai tl" style="--c:${o.c}">${ico(o.i)}</span>`;
+function infoHTML(o,touch){const ic=o.img||o.cal?icoHTML(o):o.type==="fold"?`<span class="ai fd" style="--c:${o.c}">${o.tools.slice(0,4).map(t=>ico(t.i)).join("")}</span>`:`<span class="ai tl" style="--c:${o.c}">${ico(o.i)}</span>`;
 return `<div class="ihd">${ic}<b>${o.n}</b></div><p>${o.d}</p>`+(o.t?`<ul class="tg">${o.t.map(x=>`<li>${x}</li>`).join("")}</ul>`:"")+(o.type==="fold"?`<p class="ihn">中のアプリ：${o.tools.map(t=>t.n).join("、")}</p>`:"")+(touch?"":`<p class="ihn">${o.type==="tool"?"クリックで開きます":o.type==="fold"?"クリックでフォルダを開きます":"クリックでアプリを開きます"}</p>`)}
 const info=o=>{$("#ib").innerHTML=infoHTML(o)};
 const act=o=>o.type==="fold"?openFold(o.n,o.tools):openApp(o);
@@ -491,7 +565,11 @@ let AC=null;function bellInit(){try{AC=AC||new(window.AudioContext||window.webki
 function bell(){if(!T.snd||!AC)return;const t0=AC.currentTime;[0,.55].forEach(dl=>[[1,1],[2.4,.35],[3.9,.18],[5.4,.08]].forEach(([r,g])=>{const o=AC.createOscillator(),v=AC.createGain();o.type="sine";o.frequency.value=1046*r;v.gain.setValueAtTime(0,t0+dl);v.gain.linearRampToValueAtTime(.2*g,t0+dl+.006);v.gain.exponentialRampToValueAtTime(.0001,t0+dl+1.6/Math.sqrt(r));o.connect(v);v.connect(AC.destination);o.start(t0+dl);o.stop(t0+dl+1.8)}))}
 function tdone(){bell();buzz();if(T.cyc){T.work=T.work?0:1;T.left=tdur();T.end=Date.now()+T.left*1000;toast(T.work?"休憩おわり。またひと区切りぶん、いってらっしゃい":"おつかれさま。5分休憩しよう")}else{T.run=0;T.work=1;T.left=T.w*60;toast("時間だよ。おつかれさま")}}
 setInterval(()=>{if(T.run&&tl()<=0)tdone();trender()},250);
-const INIT={clock(){trender();$("#tcy").checked=!!T.cyc;$("#tsn").checked=!!T.snd;
+const INIT={cal(){const t=new Date();CY=t.getFullYear();CM=t.getMonth();SEL=kd(t);calRender();
+const mv=s=>{CM+=s;if(CM<0){CM=11;CY--}if(CM>11){CM=0;CY++}calRender()};
+$("#cpv").onclick=()=>mv(-1);$("#cnx").onclick=()=>mv(1);$("#ctd").onclick=()=>{const t=new Date();CY=t.getFullYear();CM=t.getMonth();SEL=kd(t);calRender()};
+$("#cg").onclick=e=>{const b=e.target.closest(".cd[data-d]");if(!b)return;SEL=b.dataset.d;document.querySelectorAll(".cd.sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");calDay()}},
+clock(){trender();$("#tcy").checked=!!T.cyc;$("#tsn").checked=!!T.snd;
 $("#tgo").onclick=()=>{bellInit();if(T.run){T.left=tl();T.run=0}else{if(T.left<=0)T.left=tdur();T.end=Date.now()+T.left*1000;T.run=1}trender()};
 document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{T.w=+c.dataset.m;T.work=1;T.left=T.w*60;if(T.run)T.end=Date.now()+T.left*1000;tsave();trender()});
 const adj=d=>{if(T.run){T.end=Math.max(Date.now()+1000,T.end+d*60000)}else if(T.work){T.w=Math.min(180,Math.max(1,T.w+d));T.left=T.w*60;tsave()}else T.left=Math.max(60,T.left+d*60);trender()};
