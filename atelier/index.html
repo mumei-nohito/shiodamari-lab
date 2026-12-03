@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>なぎさアトリエ（仮）</title>
+<title>なぎさアトリエ</title>
 <link rel="icon" href="../icons/favicon-32.png">
 <script>
 /* 潮だまり工房の表示モード（時間帯・ライト・夕方・ダーク）に合わせる */
@@ -31,7 +31,17 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 #zoomlbl{min-width:46px;text-align:center;color:var(--sub)}
 #tools{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;overflow-y:auto}
 .tool{width:52px;border:1px solid transparent;background:none;border-radius:10px;padding:5px 0 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
-.tool .ic{font-size:20px;line-height:1}
+.tool .ic{line-height:1;display:flex}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tool{color:var(--ink)}
+.tool .ico{width:24px;height:24px;opacity:.82}
+.tool:hover .ico{opacity:1}
+.tool.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--panel)}
+.tool.on .nm{color:var(--panel)!important}
+.tool.on .ico{opacity:1}
+.hb .ico{width:17px;height:17px;display:inline-block;vertical-align:-3.5px}
+.hb.main .ico,.hb.on .ico{stroke:currentColor}
+#tlDot{display:inline-flex}
 .tool .nm{font-size:9.5px;color:var(--sub);white-space:nowrap}
 .tool:hover{background:var(--accent2)}
 .tool.on{background:var(--accent2);border-color:var(--accent)}
@@ -124,6 +134,9 @@ body.nopanel #pgrip{display:none}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #saved{font-size:11px;color:var(--sub);white-space:nowrap}
 #panelBtn{display:none}
+.wkinds{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 6px}
+.wkinds button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 0;font-size:12px;cursor:pointer}
+.wkinds button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #tlBtn.rec{border-color:#e0464f;color:#e0464f}
 #tlBtn.rec #tlDot{animation:tlb 1.2s infinite}
 @keyframes tlb{50%{opacity:.25}}
@@ -266,12 +279,36 @@ body.nopanel #panel{display:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 2.5l5 6.5-5 12.5-5-12.5z"/><path d="M12 13.5V21.5"/><circle cx="12" cy="11.5" r="1.4"/><path d="M8.6 7.3h6.8"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/><path d="M4 16l4 4"/><path d="M5.2 18.8l-1.2 1.2" stroke-width="2.6"/></symbol>
+<symbol id="i-air" viewBox="0 0 24 24"><rect x="3" y="9" width="11" height="6" rx="2"/><path d="M14 11h4l2-2M14 13h3"/><path d="M8 9V6h3"/><circle cx="20.5" cy="15.5" r=".6"/><circle cx="18.5" cy="17.5" r=".6"/><circle cx="21" cy="19" r=".6"/></symbol>
+<symbol id="i-eraser" viewBox="0 0 24 24"><path d="M3.5 15.5l9-9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H7.5z"/><path d="M8.5 10.5l6 6"/><path d="M11 20h9"/></symbol>
+<symbol id="i-fill" viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M12 4L9.5 1.5"/><path d="M20.5 15.5c1 1.6 1.4 2.6 1.4 3.2a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.6 1.4-3.2z"/></symbol>
+<symbol id="i-picker" viewBox="0 0 24 24"><path d="M17.5 2.8a2.6 2.6 0 0 1 3.7 3.7l-3 3-3.7-3.7z"/><path d="M15.6 8.4l-9.4 9.4-1.7 3.2 3.2-1.7 9.4-9.4"/><path d="M13 7l4 4"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3.3-5a1.5 1.5 0 0 1 2.5-1.7L8 14"/></symbol>
+<symbol id="i-marker" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="1.2"/><path d="M9 6h6"/><path d="M9.6 15l-.6 4h6l-.6-4"/><path d="M10 19l2 3 2-3"/></symbol>
+<symbol id="i-blender" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="1.2" stroke-dasharray="2 1.6"/><path d="M9.6 15l-.6 4h6l-.6-4"/><path d="M10 19l2 3 2-3"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="9" r="1.2"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M21 3c-4 1.5-8 5.5-10 8.5l2.5 2.5c3-2 7-6 7.5-11z"/><path d="M10 12.5c-2.5 0-4 1.8-4 3.8 0 1.6-.9 2.7-2.5 3.2 4 1.8 8.6.4 9-3.5"/><path d="M5.5 7.5c.9 1.4 1.3 2.3 1.3 2.9a1.3 1.3 0 0 1-2.6 0c0-.6.4-1.5 1.3-2.9z"/></symbol>
+<symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7L3 17h6z"/><path d="M15 7l6 10h-6z"/></symbol>
+<symbol id="i-gray" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M12.5 12v6M9.5 15h6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="5"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</defs></svg>
 <div id="app">
 <header>
- <a class="hb" id="homeLink" href="../" title="潮だまり工房へ戻る">←<span class="wide"> 工房</span></a>
- <h1>🐚<span class="ttl"> なぎさアトリエ <small>（仮）</small></span></h1>
- <button class="hb" id="undoBtn" title="元に戻す（Ctrl+Z）">↩</button>
- <button class="hb" id="redoBtn" title="やり直す（Ctrl+Y）">↪</button>
+ <a class="hb" id="homeLink" href="../" title="潮だまり工房へ戻る"><svg class="ico"><use href="#i-back"/></svg><span class="wide"> 工房</span></a>
+ <h1>🐚<span class="ttl"> なぎさアトリエ</span></h1>
+ <button class="hb" id="undoBtn" title="元に戻す（Ctrl+Z）"><svg class="ico"><use href="#i-undo"/></svg></button>
+ <button class="hb" id="redoBtn" title="やり直す（Ctrl+Y）"><svg class="ico"><use href="#i-redo"/></svg></button>
  <span class="sp"></span>
  <button id="wetChip" title="クリックで、濡れてるところを色で表示／非表示"><span id="wetIc">☀</span><span id="wetTx">かわいてる</span><span class="bar"><i id="wetBar"></i></span></button>
  <span id="viewBadge"></span>
@@ -281,12 +318,12 @@ body.nopanel #panel{display:none}
  <button class="hb" id="zinBtn" title="拡大">＋</button>
  <button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button>
  <button class="hb wide" id="oneBtn" title="100%で表示">100%</button>
- <button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot">⏺</span><span class="wide" id="tlTx"> 記録</span></button>
- <button class="hb" id="aimBtn" title="ずらして描く（指で描くとき、ペン先を指の少し上に出す）">🎯</button>
- <button class="hb" id="flipBtn" title="左右反転して見る（F）">⇋</button>
- <button class="hb" id="grayBtn" title="白黒で見る（Shift+G）">◐</button>
- <button class="hb" id="newBtn" title="新規・キャンバスサイズ">🗒<span class="wide"> 新規</span></button>
- <div class="mwrap"><button class="hb" id="menuBtn" title="メニュー">☰<span class="wide"> メニュー</span></button>
+ <button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot"><svg class="ico"><use href="#i-rec"/></svg></span><span class="wide" id="tlTx"> 記録</span></button>
+ <button class="hb" id="aimBtn" title="ずらして描く（指で描くとき、ペン先を指の少し上に出す）"><svg class="ico"><use href="#i-aim"/></svg></button>
+ <button class="hb" id="flipBtn" title="左右反転して見る（F）"><svg class="ico"><use href="#i-flip"/></svg></button>
+ <button class="hb" id="grayBtn" title="白黒で見る（Shift+G）"><svg class="ico"><use href="#i-gray"/></svg></button>
+ <button class="hb" id="newBtn" title="新規・キャンバスサイズ"><svg class="ico"><use href="#i-new"/></svg><span class="wide"> 新規</span></button>
+ <div class="mwrap"><button class="hb" id="menuBtn" title="メニュー"><svg class="ico"><use href="#i-menu"/></svg><span class="wide"> メニュー</span></button>
   <div id="menu">
    <div class="mh">パネルの表示</div>
    <div id="menuPanels"></div>
@@ -311,22 +348,22 @@ body.nopanel #panel{display:none}
    <button class="mi" id="mUnfold">▾ パネルを全部ひらく</button>
   </div>
  </div>
- <button class="hb main" id="pngBtn" title="保存（Ctrl+S）">💾<span class="wide"> 保存</span></button>
+ <button class="hb main" id="pngBtn" title="保存（Ctrl+S）"><svg class="ico"><use href="#i-save"/></svg><span class="wide"> 保存</span></button>
  <button class="hb" id="panelBtn">⚙</button>
 </header>
 <nav id="tools">
- <button class="tool" data-tool="pen" title="ペン（B）"><span class="ic">✒️</span><span class="nm">ペン</span></button>
- <button class="tool" data-tool="pencil" title="鉛筆（N）"><span class="ic">✏️</span><span class="nm">鉛筆</span></button>
- <button class="tool" data-tool="air" title="エアブラシ（A）"><span class="ic">🌫️</span><span class="nm">エアブラシ</span></button>
- <button class="tool" data-tool="eraser" title="消しゴム（E）"><span class="ic">🧽</span><span class="nm">消しゴム</span></button>
- <button class="tool" data-tool="fill" title="塗りつぶし（G）"><span class="ic">🪣</span><span class="nm">塗りつぶし</span></button>
- <button class="tool" data-tool="picker" title="スポイト（I／Altを押しながら）"><span class="ic">💧</span><span class="nm">スポイト</span></button>
- <button class="tool" data-tool="move"><span class="ic">✥</span><span class="nm">移動</span></button>
- <button class="tool" data-tool="hand" title="手のひら（スペースを押しながら）"><span class="ic">✋</span><span class="nm">手のひら</span></button>
+ <button class="tool" data-tool="pen" title="ペン（B）"><span class="ic"><svg class="ico"><use href="#i-pen"/></svg></span><span class="nm">ペン</span></button>
+ <button class="tool" data-tool="pencil" title="鉛筆（N）"><span class="ic"><svg class="ico"><use href="#i-pencil"/></svg></span><span class="nm">鉛筆</span></button>
+ <button class="tool" data-tool="air" title="エアブラシ（A）"><span class="ic"><svg class="ico"><use href="#i-air"/></svg></span><span class="nm">エアブラシ</span></button>
+ <button class="tool" data-tool="eraser" title="消しゴム（E）"><span class="ic"><svg class="ico"><use href="#i-eraser"/></svg></span><span class="nm">消しゴム</span></button>
+ <button class="tool" data-tool="fill" title="塗りつぶし（G）"><span class="ic"><svg class="ico"><use href="#i-fill"/></svg></span><span class="nm">塗りつぶし</span></button>
+ <button class="tool" data-tool="picker" title="スポイト（I／Altを押しながら）"><span class="ic"><svg class="ico"><use href="#i-picker"/></svg></span><span class="nm">スポイト</span></button>
+ <button class="tool" data-tool="move"><span class="ic"><svg class="ico"><use href="#i-move"/></svg></span><span class="nm">移動</span></button>
+ <button class="tool" data-tool="hand" title="手のひら（スペースを押しながら）"><span class="ic"><svg class="ico"><use href="#i-hand"/></svg></span><span class="nm">手のひら</span></button>
  <div class="tsep"></div>
- <button class="tool" data-tool="marker"><span class="ic">🖍️</span><span class="nm">マーカー</span></button>
- <button class="tool" data-tool="blender"><span class="ic">🫧</span><span class="nm">透明ﾌﾞﾚﾝﾀﾞｰ</span></button>
- <button class="tool" disabled title="準備中！"><span class="ic">🎨</span><span class="nm">水彩</span></button>
+ <button class="tool" data-tool="marker"><span class="ic"><svg class="ico"><use href="#i-marker"/></svg></span><span class="nm">マーカー</span></button>
+ <button class="tool" data-tool="blender"><span class="ic"><svg class="ico"><use href="#i-blender"/></svg></span><span class="nm">透明ﾌﾞﾚﾝﾀﾞｰ</span></button>
+ <button class="tool" data-tool="water"><span class="ic"><svg class="ico"><use href="#i-water"/></svg></span><span class="nm">水彩</span></button>
 </nav>
 <main id="stage">
  <div id="board"><canvas id="view"></canvas></div>
@@ -377,6 +414,16 @@ body.nopanel #panel{display:none}
   <div class="row" id="rowTol" style="display:none"><label>許容範囲</label><input type="range" id="tol" min="0" max="100" value="20"><span class="val" id="tolV">20</span></div>
   <div class="row" id="rowGrow" style="display:none"><label>はみ出し</label><input type="range" id="grow" min="0" max="4" value="1"><span class="val" id="growV">1</span></div>
   <label class="chk" id="rowRef" style="display:none"><input type="checkbox" id="refAll" checked>ほかのレイヤーの線も見て塗る</label>
+  <div id="rowWater">
+   <div class="wkinds" id="wKinds"><button data-k="round">丸筆</button><button data-k="flat">平筆</button><button data-k="water">水筆</button><button data-k="tissue">ティッシュ</button></div>
+   <div class="row"><label>水の量</label><input type="range" id="wWa" min="0" max="100"><span class="val" id="wWaV"></span></div>
+   <div class="row" id="rowWPg"><label>絵の具の濃さ</label><input type="range" id="wPg" min="5" max="100"><span class="val" id="wPgV"></span></div>
+   <div class="row"><label>にじみ</label><input type="range" id="wSp" min="0" max="100"><span class="val" id="wSpV"></span></div>
+   <div class="row"><label>ふちの濃さ</label><input type="range" id="wEd" min="0" max="100"><span class="val" id="wEdV"></span></div>
+   <div class="row"><label>乾くまで</label><input type="range" id="wDry" min="2" max="30"><span class="val" id="wDryV"></span></div>
+   <div class="row"><label>紙の目</label><input type="range" id="wGr" min="0" max="100"><span class="val" id="wGrV"></span></div>
+   <button class="hb" id="wDryNow" style="width:100%;margin:4px 0">💨 いますぐ乾かす</button>
+  </div>
   <div class="row" id="rowDry"><label>乾くまで</label><input type="range" id="dry" min="1" max="15" value="3"><span class="val" id="dryV">3秒</span></div>
   <div class="row" id="rowBleed"><label>にじみ</label><input type="range" id="bleed" min="0" max="10" value="3"><span class="val" id="bleedV">3</span></div>
   <button class="hb" id="advBtn" style="width:100%;margin:4px 0 6px">⚙ 入り抜き・筆圧のくわしい設定</button>
@@ -483,9 +530,10 @@ const BR={
  air:   {name:'エアブラシ',soft:true,spacing:.1,sizeP:false,min:1,flow:p=>.025+.09*p},
  eraser:{name:'消しゴム',soft:false,spacing:.07,sizeP:true,min:.3,flow:p=>1,erase:true,washable:true},
  marker:{name:'マーカー',soft:false,spacing:.05,sizeP:true,min:.6,flow:p=>1,marker:true},
+ water:{name:'水彩',soft:false,spacing:.12,sizeP:true,min:.35,flow:p=>1,water:true},
  blender:{name:'透明ブレンダー',soft:false,spacing:.05,sizeP:true,min:.6,flow:p=>1,blender:true},
 };
-const SET={pen:{size:6,op:100,stab:3,wash:true,tin:0,tout:0,minS:12,minA:4},pencil:{size:8,op:100,stab:2,tin:0,tout:0,minS:60,minA:25},air:{size:80,op:100,stab:1},eraser:{size:24,op:100,stab:1,wash:false,tin:0,tout:0,minS:30,minA:10},marker:{size:18,op:45,stab:2,dry:3,bleed:3,tin:0,tout:0,minS:60},blender:{size:30,op:60,stab:2,minS:60}};
+const SET={water:{size:40,op:100,stab:1,kind:'round',wa:60,pg:60,sp:55,dry:8,gr:35,edge:60},pen:{size:6,op:100,stab:3,wash:true,tin:0,tout:0,minS:12,minA:4},pencil:{size:8,op:100,stab:2,tin:0,tout:0,minS:60,minA:25},air:{size:80,op:100,stab:1},eraser:{size:24,op:100,stab:1,wash:false,tin:0,tout:0,minS:30,minA:10},marker:{size:18,op:45,stab:2,dry:3,bleed:3,tin:0,tout:0,minS:60},blender:{size:30,op:60,stab:2,minS:60}};
 let pgam=50,lastRawP=null;const pcurve=p=>Math.pow(Math.min(1,Math.max(0,p)),Math.pow(2,(pgam-50)/25));
 let tool='pen',color='#2b3a55',mouseDyn=false,fillTol=20,fillGrow=1,refAll=true;
 
@@ -535,6 +583,9 @@ function markWet(L){
 }
 let wetEndT=0,showWet=false;
 function updWetChip(){
+ if(WC.active||tool==='water'){const c=$('wetChip'),left=WC.active?Math.max(0,(WC.until-performance.now())/1000):0,sec=SET.water.dry*1.6+.8;
+  c.classList.add('show');c.classList.toggle('wet',WC.active);c.classList.remove('on');$('wetIc').textContent=WC.active?'💧':'☀';
+  $('wetTx').textContent=WC.active?(stroke?'水彩 ぬらしてる…':`水彩 ぬれてる あと${left.toFixed(1)}秒`):'かわいてる';$('wetBar').style.width=(WC.active?Math.min(100,left/sec*100):0)+'%';return}
  const c=$('wetChip'),isM=tool==='marker',sec=SET.marker.dry,left=wetL!==null?Math.max(0,sec-(performance.now()-wetEndT)/1000):0;
  c.classList.toggle('show',isM||left>0);c.classList.toggle('wet',left>0);c.classList.toggle('on',showWet);
  $('wetIc').textContent=left>0?'💧':'☀';$('wetTx').textContent=left>0?`ぬれてる あと${left.toFixed(1)}秒`:'かわいてる';$('wetBar').style.width=(left>0?left/sec*100:0)+'%';
@@ -585,7 +636,7 @@ function applyBuf(ctx,L,Rg){
  dr(ctx,src,R);reset(ctx);
 }
 function layerImg(L){
- if(!stroke||stroke.layer!==L)return L.canvas;
+ if(!stroke||stroke.layer!==L||stroke.brush.water)return L.canvas;
  if(!stroke.live0){lctx.globalCompositeOperation='copy';lctx.globalAlpha=1;lctx.drawImage(L.canvas,0,0);reset(lctx);stroke.live0=true}
  else{
   // 透明ブレンダーは周りの色を混ぜるので線全体、それ以外は「新しく描いたところ」だけ計算し直す
@@ -652,8 +703,8 @@ function doAct(a,back){
  }
  render();refreshLayers();dirty();
 }
-function undo(){if(stroke)return;const a=undoS.pop();if(!a)return;doAct(a,true);redoS.push(a);updU();tlSnap()}
-function redo(){if(stroke)return;const a=redoS.pop();if(!a)return;doAct(a,false);undoS.push(a);updU();tlSnap()}
+function undo(){if(stroke)return;wcGuard();const a=undoS.pop();if(!a)return;doAct(a,true);redoS.push(a);updU();tlSnap()}
+function redo(){if(stroke)return;wcGuard();const a=redoS.pop();if(!a)return;doAct(a,false);undoS.push(a);updU();tlSnap()}
 
 /* ---------- 表示（拡大・移動） ---------- */
 const stage=$('stage'),board=$('board'),cursorEl=$('cursor');
@@ -755,6 +806,7 @@ const washOn=()=>{const B=BR[tool];return!!(B&&WASH_OK&&(B.pencil||B.marker||(B.
 const washA=p=>{const mn=(SET[tool]&&SET[tool].minA!=null?SET[tool].minA:4)/100;return Math.max(.02,Math.min(1,mn+(1-mn)*Math.pow(Math.max(0,p),.85)))};
 function stamp(x,y,p,pa=p,m=1){   // p＝太さ用の筆圧、pa＝濃さ用の筆圧、m＝入り抜きでかける太さの倍率
  const s=stroke,B=s.brush,r=Math.max(.3,radius(B,p)*m);
+ if(B.water){wcDab(x,y,r,pa);const b=s.bb;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r);return}
  if(s.wash&&B.marker){
   // マーカー：にじみは「ぼかし」で後から作らず、ふちのやわらかい丸を最初から置く（Firefoxでぼかし計算が重いため）
   const bw=markerBlur()*2,R2=r+bw;bctx.globalAlpha=1;bctx.globalCompositeOperation='lighten';
@@ -816,19 +868,21 @@ function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&2
 function beginStroke(e,p){
  const L=layers[cur];
  if(!L.visible){toast('非表示のレイヤーには描けないよ');return}
+ if(BR[tool].water){if(!wcStart(L))return}else if(WC.active&&WC.L===L)wcFinish();
  const B=BR[tool],mono=B.erase||B.blender;let[r,g,b]=mono?[0,0,0]:hexRgb(color);
  if(B.marker){const a=SET.marker.op/100;[r,g,b]=[r,g,b].map(v=>Math.round(255-(255-v)*a))}
  stroke={layer:L,brush:B,opacity:SET[tool].op/100,col:mono?'#000':`rgb(${r},${g},${b})`,rgba:a=>`rgba(${r},${g},${b},${a})`,
   bb:[1e9,1e9,-1e9,-1e9],last:null,rem:0,sm:{x:p.x,y:p.y},smp:1,raw:p,pid:e.pointerId,
   lt:e.timeStamp,lcx:e.clientX,lcy:e.clientY,ptype:e.pointerType,mp:.55,line:e.shiftKey?{x:p.x,y:p.y}:null,path:[],dist:0,down:p};
  stroke.wash=washOn();clearBuf();
+ if(B.water)pushU({t:'px',L,r:{x:0,y:0,w:W,h:H},before:snap(L,{x:0,y:0,w:W,h:H})});   // 水彩は乾くまで絵が変わり続けるので、描きはじめの絵を覚えておく
  if(B.marker&&wetL===L.id){wsx.globalCompositeOperation='copy';wsx.drawImage(wet,0,0);wsx.globalCompositeOperation='source-over';stroke.wetOn=true}   // ひと筆のあいだは、描き始めた瞬間の乾き具合で固定（場所によって計算時刻がずれて四角いムラが出ないように）
  const pr=e.pointerType==='mouse'?(mouseDyn?.55:1):pressureOf(e);
  stroke.smp=pr;
  if(stroke.line){stroke.line.p=e.pointerType==='pen'?Math.max(.5,pr):1;feed(p.x,p.y,stroke.line.p)}
  else if(e.pointerType==='pen')stroke.waitFirst=true;   // ペンは押した瞬間の筆圧があてにならないことがあるので、最初の移動の筆圧から描き始める
  else{stroke.win=[{x:p.x,y:p.y,p:pr}];feed(p.x,p.y,pr)}
- if(!mono)addRecent(color);
+ if(!mono&&!(B.water&&SET.water.kind!=='round'&&SET.water.kind!=='flat'))addRecent(color);
 }
 function moveStroke(e){
  const s=stroke;let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
@@ -853,6 +907,7 @@ function endStroke(cancel){
   // 手ぶれ補正で遅れていた残り：古い点から順に抜いていき、最後に触れていた位置・筆圧まで本物どおりにつなぐ
   const w=s.win||[];while(w.length>1){w.shift();const a=avgWin(w);feed(a.x,a.y,a.p)}}
  replayTaper();
+ if(s.brush.water){stroke=null;render();return}
  const L=s.layer,r=sRect();
  if(r.w>0&&r.h>0){
   // 描いている間に見えていた結果（live）をそのままレイヤーに写す。見た目と仕上がりがずれないように
@@ -924,7 +979,7 @@ function showCursor(e){
 }
 function updCursorSize(){if(!BR[tool])return;const d=Math.max(4,SET[tool].size*vs.s);cursorEl.style.width=cursorEl.style.height=d+'px'}
 function updStageCursor(){stage.style.cursor=(spaceDown||tool==='hand')?'grab':tool==='move'?'move':ownCur()?'none':tool==='picker'?'copy':tool==='fill'?'cell':'crosshair';if(lastCur)showCursor(lastCur)}
-function shiftLayers(ids,dx,dy){
+function shiftLayers(ids,dx,dy){wcGuard();
  if(!dx&&!dy){render();return}
  const items=[];
  for(const id of ids){const L=byId(id);if(!L)continue;const c=mk(),x=c.getContext('2d');x.drawImage(L.canvas,dx,dy);items.push({L,before:L.canvas,after:c});L.canvas=c;L.ctx=x;updThumb(L)}
@@ -933,7 +988,7 @@ function shiftLayers(ids,dx,dy){
 }
 
 /* ---------- 塗りつぶし ---------- */
-function floodFill(fx,fy){
+function floodFill(fx,fy){wcGuard();
  const L=layers[cur];if(!L.visible){toast('非表示のレイヤーには描けないよ');return}
  const sx=Math.floor(fx),sy=Math.floor(fy);if(sx<0||sy<0||sx>=W||sy>=H)return;
  let src;
@@ -971,7 +1026,7 @@ function floodFill(fx,fy){
 function updThumb(L){if(!L.thumb)return;const t=L.thumb.getContext('2d');t.clearRect(0,0,96,72);t.drawImage(L.canvas,0,0,96,72)}
 function structSnap(){return{order:layers.slice(),fo:layers.map(l=>l.folder||null),folders:folders.map(f=>({...f})),cur:layers[cur],selF}}
 function applySnap(sn){layers=sn.order.slice();layers.forEach((l,i)=>l.folder=sn.fo[i]);folders=sn.folders.map(f=>({...f}));cur=Math.max(0,layers.indexOf(sn.cur));selF=sn.selF&&fById(sn.selF)?sn.selF:null}
-function structOp(fn){const before=structSnap();fn();normalize();const after=structSnap();pushU({t:'struct',before,after});render();refreshLayers()}
+function structOp(fn){wcGuard();const before=structSnap();fn();normalize();const after=structSnap();pushU({t:'struct',before,after});render();refreshLayers()}
 // 同じフォルダのレイヤーが、一覧の中でとなり合うように並べ直す
 function normalize(){
  const curL=layers[cur],out=[],done=new Set();
@@ -1112,7 +1167,7 @@ $('lClip').onchange=e=>{layers[cur].clip=e.target.checked;render();refreshLayers
 let lnum=1;
 $('lAdd').onclick=()=>{const L=newLayer('レイヤー'+(++lnum));let i=cur+1;if(selF){const ms=members(selF);L.folder=selF;i=ms.length?layers.indexOf(ms[ms.length-1])+1:layers.length}else L.folder=layers[cur]?layers[cur].folder:null;selF=null;layers.splice(i,0,L);const prev=cur;cur=i;pushU({t:'add',L,i,prev});render();refreshLayers()};
 $('lDup').onclick=()=>{const S=layers[cur],L=newLayer(S.name+'のコピー');L.ctx.drawImage(S.canvas,0,0);Object.assign(L,{opacity:S.opacity,lock:S.lock,clip:S.clip,visible:S.visible,blend:S.blend,folder:S.folder});const i=cur+1;layers.splice(i,0,L);const prev=cur;cur=i;pushU({t:'add',L,i,prev});render();refreshLayers()};
-$('lDel').onclick=()=>{if(selF){folderDelete(selF);return}if(layers.length<=1)return;const i=cur,L=layers[i];layers.splice(i,1);cur=Math.min(i,layers.length-1);pushU({t:'del',L,i});render();refreshLayers();toast('削除したよ（↩で戻せる）')};
+$('lDel').onclick=()=>{wcGuard();if(selF){folderDelete(selF);return}if(layers.length<=1)return;const i=cur,L=layers[i];layers.splice(i,1);cur=Math.min(i,layers.length-1);pushU({t:'del',L,i});render();refreshLayers();toast('削除したよ（↩で戻せる）')};
 function folderDelete(fid){const F=fById(fid),ms=members(fid);
  openDlg(`「${F.name}」を削除`,`<div class="note">${ms.length?`中に${ms.length}枚のレイヤーがあるよ。どうする？`:'空のフォルダだよ。'}</div>`,
   [{label:'やめる',run:()=>{}},
@@ -1121,9 +1176,9 @@ function folderDelete(fid){const F=fById(fid),ms=members(fid);
  $('dlgT').textContent=`「${F.name}」を削除`;
 }
 function mergeInto(up,lo){lo.ctx.globalAlpha=up.opacity;lo.ctx.globalCompositeOperation=(up.clip||lo.lock)?'source-atop':(up.blend||'source-over');lo.ctx.drawImage(up.canvas,0,0);lo.ctx.globalAlpha=1;lo.ctx.globalCompositeOperation='source-over';updThumb(lo)}
-$('lMerge').onclick=()=>{if(cur<=0)return;const up=layers[cur],lo=layers[cur-1];if(!up.visible){toast('非表示のレイヤーは結合できないよ');return}
+$('lMerge').onclick=()=>{wcGuard();if(cur<=0)return;const up=layers[cur],lo=layers[cur-1];if(!up.visible){toast('非表示のレイヤーは結合できないよ');return}
  const before=snap(lo,{x:0,y:0,w:W,h:H}),i=cur;mergeInto(up,lo);layers.splice(i,1);cur=i-1;pushU({t:'merge',upper:up,lower:lo,i,before});render();refreshLayers()};
-$('lClear').onclick=()=>{const L=layers[cur],r={x:0,y:0,w:W,h:H},before=snap(L,r);L.ctx.clearRect(0,0,W,H);pushU({t:'px',L,r,before});render();updThumb(L)};
+$('lClear').onclick=()=>{wcGuard();const L=layers[cur],r={x:0,y:0,w:W,h:H},before=snap(L,r);L.ctx.clearRect(0,0,W,H);pushU({t:'px',L,r,before});render();updThumb(L)};
 
 /* ---------- 色 ---------- */
 const SW=['#2b3a55','#000000','#5b5b66','#9a9aa6','#ffffff','#6b4a3a','#c98b5f','#f2d2b6',
@@ -1275,7 +1330,8 @@ $('curColor').oninput=e=>setColor(e.target.value);
 /* ---------- ツール切り替え ---------- */
 function setTool(t){
  tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
- const isB=!!BR[t],isF=t==='fill',isM=t==='marker';
+ const isB=!!BR[t],isF=t==='fill',isM=t==='marker',isW=t==='water';
+ $('rowWater').style.display=isW?'':'none';if(isW)updWaterUI();
  ['rowDry','rowBleed'].forEach(id=>$(id).style.display=isM?'':'none');
  const S0=SET[t]||{};$('rowTaper').style.display=(isB&&S0.tin!==undefined)?'':'none';$('advBtn').style.display=(isB&&S0.tin!==undefined)?'':'none';if(!(isB&&S0.tin!==undefined))$('adv').classList.remove('show');$('advT').textContent=(isB?BR[t].name:'')+'のくわしい設定';$('rowMinS').style.display=(isB&&S0.minS!=null&&BR[t].sizeP)?'':'none';
  if(isB){if(S0.tin!==undefined){$('tin').value=S0.tin;$('tout').value=S0.tout;$('tinV').textContent=S0.tin?S0.tin+'px':'なし';$('toutV').textContent=S0.tout?S0.tout+'px':'なし'}
@@ -1285,9 +1341,9 @@ function setTool(t){
  $('rowWash').style.display=(BR[t]&&BR[t].washable&&WASH_OK)?'':'none';if(BR[t]&&BR[t].washable)$('wash').checked=!!SET[t].wash;
  document.querySelector('#rowOp label').textContent=isM?'インクの濃さ':t==='blender'?'強さ':'不透明度';
  $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':'手のひら';
- ['rowPrev','rowSize','rowChips','rowOp','rowStab','rowMouse'].forEach(id=>$(id).style.display=isB?'':'none');
+ ['rowPrev','rowSize','rowChips','rowOp','rowStab','rowMouse'].forEach(id=>$(id).style.display=isB?'':'none');if(isW){$('rowOp').style.display='none';$('rowPrev').style.display='none'}
  ['rowTol','rowGrow','rowRef'].forEach(id=>$(id).style.display=isF?'':'none');
- $('brushNote').textContent=isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
+ $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
  if(isM){$('dry').value=SET.marker.dry;$('dryV').textContent=SET.marker.dry+'秒';$('bleed').value=SET.marker.bleed;$('bleedV').textContent=SET.marker.bleed}
  if(isB){const s=SET[t];setSize(s.size);$('opacity').value=s.op;$('opV').textContent=s.op;$('stab').value=s.stab;$('stabV').textContent=s.stab}
  updStageCursor();if(lastCur)showCursor(lastCur);updWetChip();
@@ -1296,11 +1352,17 @@ document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b
 $('size').oninput=e=>setSize(e.target.value);$('sizeN').onchange=e=>setSize(e.target.value);$('sizeN').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()};
 $('opacity').oninput=e=>{SET[tool].op=+e.target.value;$('opV').textContent=e.target.value;drawPreview();saveSettings()};
 $('stab').oninput=e=>{SET[tool].stab=+e.target.value;$('stabV').textContent=e.target.value;saveSettings()};
+function updWaterUI(){const S=SET.water;document.querySelectorAll('#wKinds button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.kind));
+ for(const[id,k,f]of[['wWa','wa',v=>v],['wPg','pg',v=>v],['wSp','sp',v=>v],['wEd','edge',v=>v],['wDry','dry',v=>v+'秒'],['wGr','gr',v=>v]]){$(id).value=S[k];$(id+'V').textContent=f(S[k])}
+ $('rowWPg').style.display=(S.kind==='round'||S.kind==='flat')?'':'none'}
+document.querySelectorAll('#wKinds button').forEach(b=>b.onclick=()=>{SET.water.kind=b.dataset.k;updWaterUI();saveSettings()});
+for(const[id,k,f]of[['wWa','wa',v=>v],['wPg','pg',v=>v],['wSp','sp',v=>v],['wEd','edge',v=>v],['wDry','dry',v=>v+'秒'],['wGr','gr',v=>v]])$(id).oninput=e=>{SET.water[k]=+e.target.value;$(id+'V').textContent=f(SET.water[k]);saveSettings()};
+$('wDryNow').onclick=()=>{if(WC.active){wcFinish();toast('💨 いますぐ乾かしたよ')}else toast('もう乾いてるよ')};
 $('dry').oninput=e=>{SET.marker.dry=+e.target.value;$('dryV').textContent=e.target.value+'秒';saveSettings()};
 $('bleed').oninput=e=>{SET.marker.bleed=+e.target.value;$('bleedV').textContent=e.target.value;drawPreview();saveSettings()};
 $('wash').onchange=e=>{if(SET[tool])SET[tool].wash=e.target.checked;updMinA();drawPreview();saveSettings()};
 function updMinA(){const B=BR[tool],S=SET[tool];$('rowMinA').style.display=(B&&WASH_OK&&(B.pencil||(B.washable&&S&&S.wash)))?'':'none'}
-$('wetChip').onclick=()=>{showWet=!showWet;updWetChip();render();toast(showWet?'濡れてるところを水色で表示中':'表示をもとに戻したよ')};
+$('wetChip').onclick=()=>{if(WC.active){wcFinish();toast('💨 いますぐ乾かしたよ');return}showWet=!showWet;updWetChip();render();toast(showWet?'濡れてるところを水色で表示中':'表示をもとに戻したよ')};
 $('advBtn').onclick=()=>{$('adv').classList.toggle('show')};$('advX').onclick=()=>$('adv').classList.remove('show');
 {let dg=null;const h=$('advH'),w=$('adv');
  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=w.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
@@ -1328,6 +1390,7 @@ const ACTIONS=[
  {id:'fill',name:'塗りつぶし',def:['G'],run:()=>setTool('fill')},
  {id:'picker',name:'スポイト',def:['I'],run:()=>setTool('picker')},
  {id:'marker',name:'マーカー',def:['M'],run:()=>setTool('marker')},
+ {id:'water',name:'水彩',def:['W'],run:()=>setTool('water')},
  {id:'blender',name:'透明ブレンダー',def:['K'],run:()=>setTool('blender')},
  {id:'move',name:'移動',def:['V'],run:()=>setTool('move')},
  {id:'hand',name:'手のひら',def:['H'],run:()=>setTool('hand')},
@@ -1442,7 +1505,7 @@ function canvasDlg(mode){
  $('cw').oninput=chk;$('ch').oninput=chk;$('cswap').onclick=()=>{const t=$('cw').value;$('cw').value=$('ch').value;$('ch').value=t;chk()};
  ['cw','ch'].forEach(id=>$(id).onkeydown=e=>e.stopPropagation());
 }
-function resizeDoc(w,h,mode,anchor){
+function resizeDoc(w,h,mode,anchor){wcGuard();
  if(stroke)endStroke(true);
  const cx=Math.round((w-W)/2),cy=Math.round((h-H)/2),AN={c:[cx,cy],tl:[0,0],b:[cx,h-H],t:[cx,0],r:[w-W,cy],l:[0,cy]},[ox,oy]=AN[anchor]||[cx,cy],old=layers;
  wetL=null;
@@ -1501,7 +1564,7 @@ function dirty(){$('saved').textContent='';clearTimeout(saveT);saveT=setTimeout(
 const toBlobP=(c,type='image/png')=>new Promise(r=>c.toBlob(r,type));
 function thumbCanvas(max=240){const k=Math.min(max/W,max/H,1),c=mk(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)));c.getContext('2d').drawImage(view,0,0,c.width,c.height);return c}
 async function saveDoc(){
- if(!db||!curId)return;clearTimeout(saveT);saveT=null;
+ if(!db||!curId)return;if(WC.active){dirty();return}   // 水彩が乾くまでは保存を少し待つclearTimeout(saveT);saveT=null;
  try{
   const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await toBlobP(L.canvas)})));
   const thumb=await toBlobP(thumbCanvas());
@@ -1509,7 +1572,7 @@ async function saveDoc(){
   $('saved').textContent=ok?'☁ 自動保存ずみ':'⚠ 自動保存できなかった';
  }catch(e){$('saved').textContent='⚠ 自動保存できなかった'}
 }
-async function applyWork(d){
+async function applyWork(d){wcGuard();
  if(d.w&&d.h&&(d.w!==W||d.h!==H)){W=d.w;H=d.h;allocBuffers()}
  const out=[];
  for(const s of d.layers){const L=newLayer(s.name);Object.assign(L,{opacity:s.opacity,visible:s.visible,lock:s.lock,clip:s.clip,blend:s.blend||'source-over',folder:s.folder||null});
@@ -1654,7 +1717,7 @@ function monoCurve(pts){   // 点をなめらかにつなぐカーブ（行き�
  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
  for(let x=0;x<256;x++){let y;if(x<=P[0][0])y=P[0][1];else if(x>=P[n-1][0])y=P[n-1][1];else{let i=0;while(x>P[i+1][0])i++;const h=dx[i],u=(x-P[i][0])/h,h00=2*u*u*u-3*u*u+1,h10=u*u*u-2*u*u+u,h01=-2*u*u*u+3*u*u,h11=u*u*u-u*u;y=h00*P[i][1]+h10*h*t[i]+h01*P[i+1][1]+h11*h*t[i+1]}lut[x]=Math.round(y)}
  return lut}
-function adjDlg(){
+function adjDlg(){wcGuard();
  if(stroke)return;
  const targets=layers.filter(l=>sel.has(l.id)&&l.visible);if(!targets.length){toast('表示されてるレイヤーを選んでね');return}
  const r={x:0,y:0,w:W,h:H},orig=targets.map(L=>({L,canvas:L.canvas,ctx:L.ctx,img:snap(L,r)}));
@@ -1891,6 +1954,163 @@ $('newBtn').onclick=()=>canvasDlg('new');
 let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- はじまり ---------- */
+/* ==================== 🎨 水彩（WebGL2）====================
+   紙の上の「水」と「水に浮いた絵の具」と「紙に染みこんだ絵の具」を、画素ごとに計算する。
+   ・水は、ぬれているところをつたって広がる（紙の目でふちがギザギザになる＝にじみ）
+   ・絵の具は水といっしょに流れ、水が少ない「ふち」へ寄っていく（乾くとふちが濃くなる）
+   ・水が減るほど紙に定着していく。紙のくぼみには多めにたまる（紙の目＝粒状感）
+   ・色は「光をどれだけ吸うか」で持っているので、重ねると絵の具らしく濁って暗くなる      */
+const WC={ok:null,gl:null,cv:null,active:false,L:null,s:0,q:[],until:0,raf:0,w:0,h:0};
+const WC_VS=`#version 300 es
+in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+const WC_DAB_VS=`#version 300 es
+in vec2 p;uniform vec2 uC,uS;uniform float uR;out vec2 q;
+void main(){q=p*uR*1.15;vec2 px=uC+q;gl_Position=vec4(px/uS*2.-1.,0,1);}`;
+const WC_SH={
+ init:`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D uL;layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
+void main(){vec4 c=texture(uL,v);vec3 t=mix(vec3(1),c.rgb,c.a);oA=vec4(0);oD=vec4(-log(max(t,vec3(.004))),1);}`,
+ dab:`#version 300 es
+precision highp float;in vec2 q;uniform float uR,uAsp,uAng,uTis;uniform vec4 uAdd;uniform sampler2D uP;uniform vec2 uC,uS;
+layout(location=0) out vec4 oI;layout(location=1) out vec4 oT;
+void main(){float c=cos(uAng),s=sin(uAng);vec2 r=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);r.y/=uAsp;float d=length(r)/uR;
+ float pap=texture(uP,(uC+q)/uS).r;float f=1.-smoothstep(.72+.2*pap,1.,d);if(f<=0.)discard;
+ oI=uAdd*f*(1.-uTis);oT=vec4(uTis*f,0,0,0);}`,
+ inject:`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT;
+layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
+void main(){vec4 a=texture(uA,v)+texture(uI,v);float t=clamp(texture(uT,v).r,0.,1.);vec4 d=texture(uD,v);
+ a.rgb*=1.-t*.92;a.a*=1.-t;d.rgb*=1.-t*uLiftT;a.a=min(a.a,2.5);oA=a;oD=d;}`,
+ flow:`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform vec2 uPx;
+uniform float uK,uThr,uEvap,uDep,uGran,uEdge,uRough,uLift,uDryAll,uPD;
+layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
+void main(){
+ vec4 c=texture(uA,v);float w=c.a;vec3 p=c.rgb;float pc=texture(uP,v).r;
+ float wn=w;vec3 pn=p;float wetN=0.;
+ vec2 dir[4]=vec2[4](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1));
+ for(int i=0;i<4;i++){
+  vec2 o=v+dir[i]*uPx;vec4 n=texture(uA,o);float wj=n.a;float pj=texture(uP,o).r;
+  float pf=mix(1.,.25+1.5*(pc+pj)*.5,uRough);
+  float g=smoothstep(uThr,uThr*2.5,max(w,wj));
+  float F=min(uK*g*pf,.2)*(wj-w);   // .2より大きいと計算が暴れるので上限
+  wn+=F;
+  pn+=F>0.?F*n.rgb/max(wj,1e-3):F*p/max(w,1e-3);
+  float both=step(.002,w)*step(.002,wj);
+  pn+=uEdge*both*(max(0.,wj-w)*n.rgb/max(wj,1e-3)-max(0.,w-wj)*p/max(w,1e-3));
+  // ぬれた紙の上では、絵の具が水の中をじわっと広がる（ウェット・イン・ウェット）
+  float wet2=smoothstep(uThr,uThr*3.,min(w,wj));pn+=min(uPD*pf,.08)*wet2*min(w,wj)*(n.rgb/max(wj,1e-3)-p/max(w,1e-3));
+  // 少し離れたところとも混ざる（広がりを速くする）
+  vec2 o3=v+dir[i]*uPx*3.;vec4 n3=texture(uA,o3);float w3=n3.a;float wet3=smoothstep(uThr,uThr*3.,min(w,w3));
+  pn+=min(uPD*pf,.08)*wet3*min(w,w3)*(n3.rgb/max(w3,1e-3)-p/max(w,1e-3));
+  wetN+=step(.002,wj);
+ }
+ pn=max(pn,vec3(0));
+ wn-=uEvap*(1.+1.5*(1.-wetN*.25));wn=max(wn,0.);
+ float dry=1.-smoothstep(0.,uThr*3.,wn);
+ float dep=clamp(uDep*(.2+dry*2.)*(1.+uGran*.6*(1.-2.*pc)),0.,1.);
+ if(wn<.002||uDryAll>.5)dep=1.;
+ vec3 mv=pn*dep;vec3 d=texture(uD,v).rgb+mv;pn-=mv;
+ vec3 lf=d*uLift*smoothstep(uThr,uThr*4.,wn);pn+=lf;d-=lf;
+ oA=vec4(min(pn,vec3(8.)),uDryAll>.5?0.:min(wn,2.5));oD=vec4(clamp(d,0.,12.),1);}`,
+ out:`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform float uGran;out vec4 o;
+void main(){vec2 t=vec2(v.x,1.-v.y);vec4 a=texture(uA,t);vec3 d=texture(uD,t).rgb;float pc=texture(uP,t).r;
+ vec3 A=d*(1.+uGran*(.5-pc)*.7)+a.rgb*.9;vec3 T=exp(-max(A,vec3(0)));
+ float al=1.-min(T.r,min(T.g,T.b));if(al<.002){o=vec4(0);return;}
+ o=vec4(clamp((T-(1.-al))/al,0.,1.),al);}`
+};
+function wcInit(){
+ if(WC.ok!==null)return WC.ok;
+ try{
+  const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,alpha:true});
+  if(!gl)throw 0;if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))throw 0;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+   const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace(/\[0\]$/,'')]=gl.getUniformLocation(p,a.name)}return{p,u}};
+  WC.P={};for(const k in WC_SH)WC.P[k]=prog(k==='dab'?WC_DAB_VS:WC_VS,WC_SH[k]);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  WC.gl=gl;WC.cv=cv;WC.ok=true;
+ }catch(e){console.warn('watercolor',e);WC.ok=false}
+ return WC.ok;
+}
+function wcTex(fmt){const gl=WC.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ if(fmt==='f')gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,W,H,0,gl.RGBA,gl.HALF_FLOAT,null);
+ else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+function wcFbo(a,b){const gl=WC.gl,f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,a,0);
+ if(b)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,b,0);gl.drawBuffers(b?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);return f}
+function wcAlloc(){
+ const gl=WC.gl;if(WC.w===W&&WC.h===H)return;
+ if(WC.tex)WC.tex.forEach(t=>gl.deleteTexture(t));if(WC.fbs)WC.fbs.forEach(f=>gl.deleteFramebuffer(f));
+ WC.cv.width=W;WC.cv.height=H;
+ const A=[wcTex('f'),wcTex('f')],D=[wcTex('f'),wcTex('f')],I=wcTex('f'),T=wcTex('f'),P=wcTex('b'),L=wcTex('b');
+ {const c=mk(),x=c.getContext('2d');x.filter='blur(2px) contrast(2.8)';x.drawImage(paperH,0,0);x.filter='none';   // 水彩紙らしい、まるっこい凸凹
+  gl.bindTexture(gl.TEXTURE_2D,P);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+ WC.A=A;WC.D=D;WC.I=I;WC.T=T;WC.Pt=P;WC.Lt=L;WC.tex=[...A,...D,I,T,P,L];
+ WC.fAD=[wcFbo(A[0],D[0]),wcFbo(A[1],D[1])];WC.fIT=wcFbo(I,T);WC.fbs=[...WC.fAD,WC.fIT];WC.w=W;WC.h=H;
+}
+function wcUse(name,tex){const gl=WC.gl,P=WC.P[name];gl.useProgram(P.p);let i=0;for(const k in tex){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[k]);gl.uniform1i(P.u[k],i);i++}return P.u}
+function wcQuad(){WC.gl.drawArrays(WC.gl.TRIANGLE_STRIP,0,4)}
+function wcClearIT(){const gl=WC.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fIT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+function wcStart(L){
+ if(WC.active&&WC.L===L)return true;
+ wcFinish();
+ if(W*H>4.3e6){toast('キャンバスが大きすぎて、水彩は使えないよ（約2000×2000まで）');return false}
+ if(!wcInit()){toast('このブラウザでは水彩が使えないみたい…（WebGL2が必要）');return false}
+ wcAlloc();const gl=WC.gl;gl.viewport(0,0,W,H);gl.disable(gl.BLEND);
+ gl.bindTexture(gl.TEXTURE_2D,WC.Lt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.canvas);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[0]);wcUse('init',{uL:WC.Lt});wcQuad();
+ wcClearIT();WC.s=0;WC.L=L;WC.active=true;WC.q=[];
+ if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
+ return true;
+}
+function wcParams(){const S=SET.water;return{
+ uK:.06+.17*S.sp/100,uPD:.05+.2*S.sp/100,uThr:.03,uEvap:1/(60*5*Math.max(1,S.dry))*1.3,uDep:.004+.01*(1-S.sp/100),uGran:S.gr/100*1.4,uEdge:.05+.12*S.edge/100,uRough:.55+.45*S.gr/100,uLift:.0005}}
+function wcStep(dryAll){
+ const gl=WC.gl,pr=wcParams(),s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);
+ const u=wcUse('flow',{uA:WC.A[s],uD:WC.D[s],uP:WC.Pt});gl.uniform2f(u.uPx,1/W,1/H);
+ for(const k of ['uK','uThr','uEvap','uDep','uGran','uEdge','uRough','uLift','uPD'])gl.uniform1f(u[k],pr[k]);gl.uniform1f(u.uDryAll,dryAll?1:0);
+ wcQuad();WC.s=1-s}
+function wcOut(){
+ const gl=WC.gl,s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ const u=wcUse('out',{uA:WC.A[s],uD:WC.D[s],uP:WC.Pt});gl.uniform1f(u.uGran,SET.water.gr/100);wcQuad();
+ const L=WC.L;L.ctx.clearRect(0,0,W,H);L.ctx.drawImage(WC.cv,0,0)}
+function wcFrame(){
+ WC.raf=0;if(!WC.active)return;const gl=WC.gl;gl.viewport(0,0,W,H);
+ if(WC.q.length){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  const u=wcUse('dab',{uP:WC.Pt});gl.uniform2f(u.uS,W,H);
+  for(const d of WC.q){gl.uniform2f(u.uC,d.x,d.y);gl.uniform1f(u.uR,d.r);gl.uniform1f(u.uAsp,d.asp);gl.uniform1f(u.uAng,d.ang);gl.uniform1f(u.uTis,d.tis);gl.uniform4f(u.uAdd,d.a[0],d.a[1],d.a[2],d.a[3]);wcQuad()}
+  gl.disable(gl.BLEND);WC.q=[];
+  const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);wcQuad();WC.s=1-s;wcClearIT();
+ }
+ for(let i=0;i<5;i++)wcStep(false);
+ const now=performance.now();
+ if(!stroke&&now>WC.until){wcStep(true);wcOut();WC.active=false;const L=WC.L;updThumb(L);dirty();tlSnap();render();updWetChip();return}
+ wcOut();schedule();updWetChip();
+ WC.raf=requestAnimationFrame(wcFrame);
+}
+// ほかの道具で同じレイヤーをさわる前などに、いまの状態ですぐ乾かして確定する
+function wcFinish(){if(!WC.active)return;const gl=WC.gl;gl.viewport(0,0,W,H);
+ if(WC.q.length){WC.until=0;wcFrame();if(!WC.active)return}
+ wcStep(true);wcOut();WC.active=false;if(WC.raf){cancelAnimationFrame(WC.raf);WC.raf=0}updThumb(WC.L);render();updWetChip()}
+const wcGuard=()=>{if(WC.active)wcFinish()};
+function wcDab(x,y,r,pr){
+ const S=SET.water,k=S.kind,[cr,cg,cb]=hexRgb(color),abs=[cr,cg,cb].map(v=>-Math.log(Math.max(v/255,.02)));
+ const water=(.25+1.1*S.wa/100)*(.45+.55*pr)*.22,pig=(S.pg/100)*1.25*(.35+.65*pr);
+ const d={x,y,r,asp:1,ang:0,tis:0,a:[0,0,0,0]};
+ if(k==='flat'){d.asp=.32;d.ang=-.785}
+ if(k==='tissue'){d.tis=.16*(.4+.6*pr)}
+ else if(k==='water'){d.a=[0,0,0,water*1.3]}
+ else d.a=[abs[0]*pig*water,abs[1]*pig*water,abs[2]*pig*water,water];
+ WC.q.push(d);
+ WC.until=performance.now()+S.dry*1000*1.6+800;
+ if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
+}
+
 (async()=>{
  db=await openDB();
  if(!(await loadDoc())){layers=[newLayer('レイヤー1')];cur=0;setCur(newId(),'無題')}
