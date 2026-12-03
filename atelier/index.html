@@ -124,6 +124,12 @@ body.nopanel #pgrip{display:none}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #saved{font-size:11px;color:var(--sub);white-space:nowrap}
 #panelBtn{display:none}
+#tlBtn.rec{border-color:#e0464f;color:#e0464f}
+#tlBtn.rec #tlDot{animation:tlb 1.2s infinite}
+@keyframes tlb{50%{opacity:.25}}
+#tlPrev{width:100%;max-height:36vh;object-fit:contain;background:var(--stage);border-radius:8px;display:block}
+.tlbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}
+.tlbar i{display:block;height:100%;width:0;background:var(--accent)}
 a.hb{text-decoration:none;color:var(--ink)}
 .palbar{display:flex;gap:6px;margin-bottom:6px}
 .palbar select{flex:1;min-width:0;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
@@ -275,6 +281,7 @@ body.nopanel #panel{display:none}
  <button class="hb" id="zinBtn" title="拡大">＋</button>
  <button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button>
  <button class="hb wide" id="oneBtn" title="100%で表示">100%</button>
+ <button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot">⏺</span><span class="wide" id="tlTx"> 記録</span></button>
  <button class="hb" id="aimBtn" title="ずらして描く（指で描くとき、ペン先を指の少し上に出す）">🎯</button>
  <button class="hb" id="flipBtn" title="左右反転して見る（F）">⇋</button>
  <button class="hb" id="grayBtn" title="白黒で見る（Shift+G）">◐</button>
@@ -625,7 +632,7 @@ let rq=false;function schedule(){if(!rq){rq=true;requestAnimationFrame(()=>{rq=f
 /* ---------- 元に戻す ---------- */
 const undoS=[],redoS=[];const MAXU=40;
 const usz=a=>((a.before&&a.before.data)?a.before.data.length:0)+((a.after&&a.after.data)?a.after.data.length:0);
-function pushU(a){undoS.push(a);redoS.length=0;
+function pushU(a){undoS.push(a);redoS.length=0;tlSnap();
  let tot=0;for(const u of undoS)tot+=usz(u);
  while(undoS.length>1&&(undoS.length>MAXU||tot>300e6)){tot-=usz(undoS.shift())}   // 記録が大きくなりすぎたら古いものから捨てる（約300MBまで）
  updU();dirty()}
@@ -645,8 +652,8 @@ function doAct(a,back){
  }
  render();refreshLayers();dirty();
 }
-function undo(){if(stroke)return;const a=undoS.pop();if(!a)return;doAct(a,true);redoS.push(a);updU()}
-function redo(){if(stroke)return;const a=redoS.pop();if(!a)return;doAct(a,false);undoS.push(a);updU()}
+function undo(){if(stroke)return;const a=undoS.pop();if(!a)return;doAct(a,true);redoS.push(a);updU();tlSnap()}
+function redo(){if(stroke)return;const a=redoS.pop();if(!a)return;doAct(a,false);undoS.push(a);updU();tlSnap()}
 
 /* ---------- 表示（拡大・移動） ---------- */
 const stage=$('stage'),board=$('board'),cursorEl=$('cursor');
@@ -1484,8 +1491,8 @@ function savePNG(){
 $('pngBtn').onclick=saveDlg;
 // ---- 作品の保存（このブラウザの中に、作品ごとに保存する） ----
 let db=null,saveT=null,curId=null,curName='無題';
-function openDB(){return new Promise(res=>{try{const r=indexedDB.open('nagisa-atelier',2);
- r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('docs'))d.createObjectStore('docs');if(!d.objectStoreNames.contains('works'))d.createObjectStore('works',{keyPath:'id'})};
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('nagisa-atelier',3);
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('docs'))d.createObjectStore('docs');if(!d.objectStoreNames.contains('works'))d.createObjectStore('works',{keyPath:'id'});if(!d.objectStoreNames.contains('tl')){const t=d.createObjectStore('tl',{autoIncrement:true});t.createIndex('w','w')}};
  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const idb=(store,mode,fn)=>new Promise(res=>{try{const tx=db.transaction(store,mode),st=tx.objectStore(store),rq=fn(st);if(mode==='readonly'){rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)}else{tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}}catch(e){res(null)}});
 const newId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1526,13 +1533,13 @@ async function listWorks(){const all=(await idb('works','readonly',st=>st.getAll
 async function openWork(id){
  if(stroke)endStroke(true);await saveDoc();
  const d=await idb('works','readonly',st=>st.get(id));if(!d){toast('作品が見つからなかった…');return}
- await applyWork(d);setCur(d.id,d.name);updU();sizeNav();render();refreshLayers();fit();toast(`「${curName}」を開いたよ`);
+ await applyWork(d);setCur(d.id,d.name);updU();sizeNav();render();refreshLayers();fit();updTl();toast(`「${curName}」を開いたよ`);
 }
 async function newWork(w,h){
  if(stroke)endStroke(true);await saveDoc();
  setCur(newId(),'無題');W=w;H=h;allocBuffers();
  layers=[newLayer('レイヤー1')];cur=0;lnum=1;folders=[];selF=null;sel=new Set();wetL=null;undoS.length=0;redoS.length=0;
- updU();sizeNav();render();refreshLayers();fit();await saveDoc();
+ updU();sizeNav();render();refreshLayers();fit();updTl();await saveDoc();
 }
 // ---- .nagisa ファイル：中身はZIP（mimetype・work.json・レイヤーごとのPNG・サムネイル）。圧縮はPNGがもう圧縮済みなので「そのまま詰める」方式 ----
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1743,6 +1750,70 @@ function adjDlg(){
  $('cvReset').onclick=()=>{st.curves={rgb:[[0,0],[255,255]],r:[[0,0],[255,255]],g:[[0,0],[255,255]],b:[[0,0],[255,255]]};drawCurve();req()};
  setTab('recolor');
 }
+/* ---- 🎬 タイムラプス：ひと筆ごとに、小さくした絵を作品ごとに保存しておき、あとで順番につないで動画にする ---- */
+const TL={rec:{},max:720};try{Object.assign(TL,JSON.parse(localStorage.getItem('nagisa-tl')||'{}'))}catch(e){}
+const saveTL=()=>{try{localStorage.setItem('nagisa-tl',JSON.stringify({rec:TL.rec}))}catch(e){}};
+let tlT=null,tlBusy=false;
+function tlSnap(){if(!db||!curId||!TL.rec[curId])return;clearTimeout(tlT);tlT=setTimeout(tlCapture,250)}
+async function tlCapture(){
+ if(tlBusy){tlSnap();return}tlBusy=true;
+ try{const k=Math.min(1,TL.max/Math.max(W,H)),c=mk(Math.max(2,Math.round(W*k)),Math.max(2,Math.round(H*k))),x=c.getContext('2d');
+  x.fillStyle=paper;x.fillRect(0,0,c.width,c.height);const t=mk(),tx=t.getContext('2d');const save=stroke;stroke=null;composite(tx,true);stroke=save;x.imageSmoothingQuality='high';x.drawImage(t,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const id=curId;
+  await idb('tl','readwrite',st=>st.add({w:id,t:Date.now(),cw:c.width,ch:c.height,blob}));
+ }catch(e){}tlBusy=false}
+function tlKeys(id){return new Promise(res=>{try{const r=db.transaction('tl').objectStore('tl').index('w').getAllKeys(id);r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])}catch(e){res([])}})}
+async function tlCount(id){return(await tlKeys(id)).length}
+async function tlClear(id){const ks=await tlKeys(id);if(!ks.length)return;await idb('tl','readwrite',st=>{let r;for(const k of ks)r=st.delete(k);return r})}
+function tlFrames(id){return new Promise(res=>{try{const r=db.transaction('tl').objectStore('tl').index('w').getAll(id);r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])}catch(e){res([])}})}
+function updTl(){const on=!!TL.rec[curId];$('tlBtn').classList.toggle('rec',on);$('tlTx').textContent=on?' 記録中':' 記録'}
+$('tlBtn').onclick=()=>{
+ if(TL.rec[curId]){TL.rec[curId]=false;saveTL();updTl();toast('タイムラプスの記録を止めたよ（「保存」から動画にできるよ）');return}
+ TL.rec[curId]=true;saveTL();updTl();tlCapture();toast('⏺ タイムラプスの記録を始めたよ！ひと筆ごとに残していくね');
+};
+const TL_MIME=()=>{const c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(const m of c)try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}return''};
+async function tlDlg(){
+ const frames=await tlFrames(curId);
+ if(!frames.length){openDlg('🎬 タイムラプス',`<div class="note" style="line-height:1.8">この作品には、まだ記録がないよ。<br>ヘッダーの「<b>⏺ 記録</b>」を押してから描くと、ひと筆ごとに絵が残っていくよ。<br>そのあとここで動画にできるよ</div>`,[{label:'閉じる',main:true,run:()=>{}}]);return}
+ const mime=TL_MIME(),ext=mime.includes('mp4')?'mp4':'webm';
+ openDlg('🎬 タイムラプス',`
+  <canvas id="tlPrev"></canvas>
+  <div class="note" id="tlInfo"></div>
+  <div class="row"><label>動画の長さ</label><select id="tlLen" style="flex:1;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"><option value="5">5秒</option><option value="10" selected>10秒</option><option value="15">15秒</option><option value="30">30秒</option><option value="60">60秒</option></select></div>
+  <div class="row"><label>最後に止める</label><select id="tlHold" style="flex:1;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"><option value="1">1秒</option><option value="2" selected>2秒</option><option value="3">3秒</option></select></div>
+  <div class="tlbar"><i id="tlBar"></i></div>
+  <div class="svrow"><button class="hb" id="tlPlay">▶ 見てみる</button><button class="hb main" id="tlRec" ${mime?'':'disabled'}>🎬 動画に書き出す（.${ext}）</button><button class="hb" id="tlDel" style="color:var(--danger)">記録を消す</button></div>
+  <div class="note">${mime?`書き出すときは、動画の長さぶん時間がかかるよ（そのあいだ再生しながら録画してるんだ）。${ext==='webm'?'このブラウザでは .webm になるよ。SNSによってはMP4に変換が必要かも':''}`:'このブラウザは動画の書き出しに対応してないみたい…'}</div>`,
+  [{label:'閉じる',main:false,run:()=>{stopAll()}}]);
+ dlgOnClose=()=>stopAll();
+ const cw=Math.max(...frames.map(f=>f.cw)),ch=Math.max(...frames.map(f=>f.ch)),OW=cw+(cw&1),OH=ch+(ch&1);
+ const cv=$('tlPrev');cv.width=OW;cv.height=OH;const cx=cv.getContext('2d');
+ $('tlInfo').textContent=`${frames.length}コマ記録されてるよ（${OW}×${OH}px）`;
+ let bm=[];const loadAll=async()=>{if(bm.length)return;bm=await Promise.all(frames.map(f=>createImageBitmap(f.blob)))};
+ const drawF=i=>{const b=bm[i];cx.fillStyle=paper;cx.fillRect(0,0,OW,OH);const k=Math.min(OW/b.width,OH/b.height),w=b.width*k,h=b.height*k;cx.drawImage(b,(OW-w)/2,(OH-h)/2,w,h)};
+ let run=null;
+ function stopAll(){if(run){run.stop=true;run=null}}
+ async function play(rec){
+  stopAll();await loadAll();const me=run={stop:false};const len=+$('tlLen').value,hold=+$('tlHold').value,N=bm.length,fps=30,total=Math.max(1,Math.round(len*fps));
+  let mr=null,chunks=[],track=null;
+  if(rec){const stream=cv.captureStream(0);track=stream.getVideoTracks()[0];mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.start()}
+  const t0=performance.now(),all=total+hold*fps;
+  for(let f=0;f<all;f++){
+   if(me.stop)break;
+   const i=Math.min(N-1,Math.floor(f/total*N));drawF(f>=total?N-1:i);if(track&&track.requestFrame)track.requestFrame();
+   $('tlBar').style.width=(f/all*100)+'%';
+   const wait=t0+(f+1)*1000/fps-performance.now();await new Promise(r=>setTimeout(r,Math.max(0,wait)));
+  }
+  $('tlBar').style.width=me.stop?'0%':'100%';
+  if(mr){const done=new Promise(r=>mr.onstop=r);mr.stop();await done;
+   if(!me.stop){const blob=new Blob(chunks,{type:mime.split(';')[0]});await saveFile(safeName(curName)+'_timelapse.'+ext,blob)}}
+  if(run===me)run=null;
+ }
+ $('tlPlay').onclick=()=>play(false);
+ $('tlRec').onclick=()=>{$('tlRec').disabled=true;$('tlRec').textContent='⏳ 書き出し中…';play(true).then(()=>{const b=$('tlRec');if(b){b.disabled=false;b.textContent=`🎬 動画に書き出す（.${ext}）`}})};
+ $('tlDel').onclick=()=>{const b=$('tlDel');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当に消す？';return}stopAll();tlClear(curId).then(()=>{closeDlg();toast('タイムラプスの記録を消したよ')})};
+ await loadAll();drawF(bm.length-1);
+}
 /* ---- 保存ウィンドウ ---- */
 let dlHelper=null;
 async function saveFile(name,data){
@@ -1767,6 +1838,7 @@ async function saveDlg(){
    <div class="svgrid" id="svGrid"></div>
    <div class="note" id="svInfo"></div>
   </div>
+  <div class="svbox"><div class="svh"><b>🎬 タイムラプス</b><button class="hb" id="svTl">動画を作る…</button></div><div class="note" id="svTlInfo"></div></div>
   <details class="svbox"><summary><b>どの保存がいい？</b></summary><div class="note" style="margin-top:6px;line-height:1.7">
    ・<b>自動保存</b>：描くたびにこのブラウザの中に保存されるよ。ブラウザのデータを消すと一緒に消えるから注意<br>
    ・<b>PNG</b>：完成した絵を画像として残す用。レイヤーは1枚にまとまるよ<br>
@@ -1779,6 +1851,8 @@ async function saveDlg(){
  $('svName').onkeydown=e=>e.stopPropagation();$('svName').onchange=e=>{curName=e.target.value.trim()||'無題';dirty();drawGrid()};
  $('svPng').onclick=async()=>{const c=mk(),x=c.getContext('2d');composite(x,$('svPaper').checked);await saveFile(safeName(curName)+'_'+stamp8()+'.png',await toBlobP(c))};
  $('svNew').onclick=()=>{closeDlg();canvasDlg('new')};
+ $('svTl').onclick=()=>{closeDlg();tlDlg()};
+ tlCount(curId).then(n=>{const e=$('svTlInfo');if(e)e.textContent=(TL.rec[curId]?'⏺ 記録中・':'')+`この作品の記録：${n}コマ`+(n?'':'（ヘッダーの⏺記録ボタンで記録を始められるよ）')});
  $('svExp').onclick=async()=>{
   if(dl){   // Claudeのページの中では「.nagisa」が保存できないので、前の形式で
    const ls=layers.map(L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,png:L.canvas.toDataURL('image/png')}));
@@ -1797,7 +1871,7 @@ async function saveDlg(){
    const d=new Date(w.t),p=n=>String(n).padStart(2,'0');
    card.innerHTML=`<div class="svth">${u?`<img src="${u}" alt="">`:''}</div><div class="svnm">${w.id===curId?'✏️ ':''}${esc(w.id===curId?curName:w.name)}</div><div class="svdt">${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}</div>`;
    if(w.id!==curId){const del=document.createElement('button');del.className='svdel';del.textContent='✕';del.title='削除';
-    del.onclick=ev=>{ev.stopPropagation();if(del.dataset.ok){idb('works','readwrite',st=>st.delete(w.id)).then(drawGrid);toast('削除したよ')}else{del.dataset.ok=1;del.textContent='消す？';del.classList.add('sure');setTimeout(()=>{if(del.isConnected){delete del.dataset.ok;del.textContent='✕';del.classList.remove('sure')}},2500)}};
+    del.onclick=ev=>{ev.stopPropagation();if(del.dataset.ok){idb('works','readwrite',st=>st.delete(w.id)).then(drawGrid);tlClear(w.id);delete TL.rec[w.id];saveTL();toast('削除したよ')}else{del.dataset.ok=1;del.textContent='消す？';del.classList.add('sure');setTimeout(()=>{if(del.isConnected){delete del.dataset.ok;del.textContent='✕';del.classList.remove('sure')}},2500)}};
     card.appendChild(del);card.onclick=async()=>{closeDlg();await openWork(w.id)}}
    g.appendChild(card);
   }
@@ -1820,7 +1894,7 @@ let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.classList.add
 (async()=>{
  db=await openDB();
  if(!(await loadDoc())){layers=[newLayer('レイヤー1')];cur=0;setCur(newId(),'無題')}
- sizeNav();
+ sizeNav();updTl();
  applyPanels();updKeyLabels();sizeNav();
  document.querySelectorAll('input[name=curm]').forEach(r=>{r.checked=r.value===curMode;r.onchange=()=>{curMode=r.value;try{localStorage.setItem('nagisa-cursor',curMode)}catch(e){}updStageCursor()}});setTool('pen');setColor(color);drawPCurve();updU();render();refreshLayers();fit();
  window.__ready=true;
