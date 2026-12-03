@@ -246,6 +246,9 @@ body.nopanel #panel{display:none}
 .mbtns{display:flex;gap:8px;justify-content:flex-end}
 .note{font-size:11px;color:var(--sub);line-height:1.6}
 @media (max-width:760px){
+ header{gap:4px;padding:0 6px}
+ header .hb{padding:5px 7px}
+ #zoutBtn,#zinBtn,#zoomlbl,#fitBtn,#oneBtn,#newBtn,#viewBadge{display:none}
  #pgrip{display:none}
  #app{grid-template-columns:54px 1fr}
  .tool{width:46px}
@@ -272,6 +275,7 @@ body.nopanel #panel{display:none}
  <button class="hb" id="zinBtn" title="拡大">＋</button>
  <button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button>
  <button class="hb wide" id="oneBtn" title="100%で表示">100%</button>
+ <button class="hb" id="aimBtn" title="ずらして描く（指で描くとき、ペン先を指の少し上に出す）">🎯</button>
  <button class="hb" id="flipBtn" title="左右反転して見る（F）">⇋</button>
  <button class="hb" id="grayBtn" title="白黒で見る（Shift+G）">◐</button>
  <button class="hb" id="newBtn" title="新規・キャンバスサイズ">🗒<span class="wide"> 新規</span></button>
@@ -290,6 +294,11 @@ body.nopanel #panel{display:none}
    <label class="mi"><input type="radio" name="curm" value="brush">ブラシの円＋小さな十字</label>
    <label class="mi"><input type="radio" name="curm" value="dot">小さな十字だけ</label>
    <label class="mi"><input type="radio" name="curm" value="os">いつものマウスカーソル</label>
+   <div class="msep"></div>
+   <div class="mh">🎯 ずらして描く（指で描くとき）</div>
+   <label class="mi"><input type="checkbox" id="aimOn">ペン先を指から離して出す</label>
+   <div class="mi" style="cursor:default">距離<input type="range" id="aimDist" min="30" max="140" style="flex:1;accent-color:var(--accent)"><span id="aimDistV" class="kb"></span></div>
+   <div class="mi" style="cursor:default">向き<select id="aimDir" style="flex:1;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"><option value="ul">左ななめ上（右手向け）</option><option value="u">まっすぐ上</option><option value="ur">右ななめ上（左手向け）</option></select></div>
    <div class="msep"></div>
    <button class="mi" id="mFold">▸ パネルを全部たたむ</button>
    <button class="mi" id="mUnfold">▾ パネルを全部ひらく</button>
@@ -425,6 +434,9 @@ body.nopanel #panel{display:none}
 <div id="modal"><div class="mbox"><p id="modalMsg"></p><div class="mbtns"><button class="hb" id="modalNo">やめる</button><button class="hb main" id="modalOk">OK</button></div></div></div>
 <script>
 "use strict";
+const AIM={on:false,dist:60,dir:'ul',seen:false};try{Object.assign(AIM,JSON.parse(localStorage.getItem('nagisa-aim')||'{}'))}catch(e){}
+const saveAim=()=>{try{localStorage.setItem('nagisa-aim',JSON.stringify(AIM))}catch(e){}};
+const AIMDIR={u:[0,-1],ul:[-.7071,-.7071],ur:[.7071,-.7071]};
 let W=1200,H=900;
 const $=id=>document.getElementById(id);
 const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -685,14 +697,23 @@ $('oneBtn')&&($('oneBtn').onclick=()=>zoomTo(1));
 // 反転しても、画面のまん中に見えている場所はそのまま
 function toggleFlip(){const r=stage.getBoundingClientRect(),c=toDoc({clientX:r.left+r.width/2,clientY:r.top+r.height/2});vs.flip=!vs.flip;vs.x=r.width/2-(vs.flip?W-c.x:c.x)*vs.s;applyView();toast(vs.flip?'左右反転して表示中（絵そのものは反転してないよ）':'反転をもとに戻したよ')}
 function toggleGray(){vs.gray=!vs.gray;applyView();toast(vs.gray?'白黒で表示中（色は変わってないよ）':'色つき表示に戻したよ')}
-$('flipBtn').onclick=toggleFlip;$('grayBtn').onclick=toggleGray;
+$('flipBtn').onclick=toggleFlip;
+function updAimBtn(){const b=$('aimBtn');b.style.display=(AIM.seen||matchMedia('(pointer:coarse)').matches)?'':'none';b.classList.toggle('on',AIM.on);
+ $('aimOn').checked=AIM.on;$('aimDist').value=AIM.dist;$('aimDistV').textContent=AIM.dist+'px';$('aimDir').value=AIM.dir}
+$('aimBtn').onclick=()=>{AIM.on=!AIM.on;saveAim();updAimBtn();toast(AIM.on?'🎯 ずらして描く：ペン先が指の少し上に出るよ（ペンタブやマウスはそのまま）':'ずらして描くをオフにしたよ')};
+$('aimOn').onchange=e=>{AIM.on=e.target.checked;saveAim();updAimBtn()};
+$('aimDist').oninput=e=>{AIM.dist=+e.target.value;saveAim();updAimBtn()};
+$('aimDir').onchange=e=>{AIM.dir=e.target.value;saveAim()};
+updAimBtn();$('grayBtn').onclick=toggleGray;
 window.addEventListener('resize',()=>{applyUI();sizeNav();updNav();drawNavRect()});
 applyUI();
 gripDrag($('pgrip'),(dx,dy,u)=>{UI.pw=u.pw-dx},()=>{UI.pw=270});
 gripDrag($('navGrip'),(dx,dy,u)=>{UI.navH=u.navH+dy;sizeNav();updNav();drawNavRect()},()=>{UI.navH=170});
 function fit(){const r=stage.getBoundingClientRect();const s=Math.min((r.width-40)/W,(r.height-40)/H);vs.s=Math.max(.05,s);vs.x=(r.width-W*vs.s)/2;vs.y=(r.height-H*vs.s)/2;applyView()}
 function zoomAt(f,cx,cy){const ns=Math.min(16,Math.max(.05,vs.s*f));const k=ns/vs.s;vs.x=cx-(cx-vs.x)*k;vs.y=cy-(cy-vs.y)*k;vs.s=ns;applyView()}
-function toDoc(e){const r=stage.getBoundingClientRect(),x=(e.clientX-r.left-vs.x)/vs.s;return{x:vs.flip?W-x:x,y:(e.clientY-r.top-vs.y)/vs.s}}
+/* 🎯 ずらして描く：指で描くとき、ペン先を指の少し上（ななめ上）に出して、線が指に隠れないようにする */
+function aimOff(e){if(!(e&&e.pointerType==='touch'&&AIM.on&&(BR[tool]||tool==='fill'||tool==='picker')))return[0,0];const d=AIMDIR[AIM.dir]||AIMDIR.ul;return[d[0]*AIM.dist,d[1]*AIM.dist]}
+function toDoc(e){const r=stage.getBoundingClientRect(),[ax,ay]=aimOff(e),x=(e.clientX+ax-r.left-vs.x)/vs.s;return{x:vs.flip?W-x:x,y:(e.clientY+ay-r.top-vs.y)/vs.s}}
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  if(e.ctrlKey||!e.shiftKey&&Math.abs(e.deltaX)<1){zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top)}
  else{vs.x-=e.deltaX||e.deltaY;applyView()}},{passive:false});
@@ -839,14 +860,19 @@ function pick(p){
  const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=W||y>=H)return;
  pctx.clearRect(0,0,1,1);pctx.drawImage(view,x,y,1,1,0,0,1,1);const d=pctx.getImageData(0,0,1,1).data;setColor('#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''));
 }
+let tapG=null;   // 2本指タップ＝元に戻す、3本指タップ＝やり直す
 stage.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!AIM.seen){AIM.seen=true;saveAim();updAimBtn();if(!AIM.on)toast('指で描くときは🎯ボタンで「ずらして描く」が使えるよ')}
+  if(touches.size===1)tapG={t:e.timeStamp,max:1,moved:false,start:new Map([[e.pointerId,{x:e.clientX,y:e.clientY}]])};
+  else if(tapG){tapG.max=Math.max(tapG.max,touches.size);tapG.start.set(e.pointerId,{x:e.clientX,y:e.clientY})}
+  if(touches.size===3){pinch=null;return}
   if(touches.size===2){endStroke(true);const[a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};return}
   if(touches.size>2)return}
  stage.setPointerCapture(e.pointerId);
  if(e.button===1||spaceDown||tool==='hand'){pan={x:e.clientX,y:e.clientY,ox:vs.x,oy:vs.y,pid:e.pointerId};stage.style.cursor='grabbing';return}
  if(e.button!==0)return;
- const p=toDoc(e);
+ const p=toDoc(e);showCursor(e);
  if(tool==='picker'||e.altKey){picking=true;pick(p);return}
  if(tool==='fill'){floodFill(p.x,p.y);return}
  if(tool==='move'){moving={ids:new Set(sel),sx:p.x,sy:p.y,dx:0,dy:0,pid:e.pointerId};return}
@@ -855,6 +881,7 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
  showCursor(e);
  if(e.pointerType==='touch'&&touches.has(e.pointerId)){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(tapG){const s0=tapG.start.get(e.pointerId);if(s0&&Math.hypot(e.clientX-s0.x,e.clientY-s0.y)>12)tapG.moved=true}
   if(pinch&&touches.size===2){const[a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,r=stage.getBoundingClientRect();
    vs.x+=cx-pinch.cx;vs.y+=cy-pinch.cy;zoomAt(d/pinch.d,cx-r.left,cy-r.top);pinch={d,cx,cy};return}}
  if(pan&&e.pointerId===pan.pid){vs.x=pan.ox+e.clientX-pan.x;vs.y=pan.oy+e.clientY-pan.y;applyView();return}
@@ -863,7 +890,9 @@ stage.addEventListener('pointermove',e=>{
  if(stroke&&e.pointerId===stroke.pid)moveStroke(e);
 });
 function up(e){
- if(e.pointerType==='touch'){touches.delete(e.pointerId);if(touches.size<2)pinch=null}
+ if(e.pointerType==='touch'){touches.delete(e.pointerId);if(touches.size<2)pinch=null;
+  if(tapG&&touches.size===0){const g=tapG;tapG=null;if(g.max>=2&&!g.moved&&e.timeStamp-g.t<350){g.max>=3?redo():undo();toast(g.max>=3?'やり直したよ':'元に戻したよ');return}}
+  xhair.style.display='none';cursorEl.style.display='none'}
  if(pan&&e.pointerId===pan.pid){pan=null;updStageCursor();return}
  if(picking){picking=false;return}
  if(moving&&e.pointerId===moving.pid){const m=moving;moving=null;if(e.type!=='pointercancel')shiftLayers(m.ids,m.dx,m.dy);else render();return}
@@ -879,9 +908,9 @@ const xhair=$('xhair');
 const ownCur=()=>curMode!=='os'&&!spaceDown&&(BR[tool]||tool==='fill'||tool==='picker');
 function showCursor(e){
  lastCur=e;
- const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)+'px',y=(e.clientY-r.top)+'px';
- const touch=e.pointerType==='touch';
- const showX=ownCur()&&!touch,showC=BR[tool]&&!spaceDown&&!touch&&curMode!=='dot';
+ const [ax,ay]=aimOff(e),r=stage.getBoundingClientRect(),x=(e.clientX+ax-r.left)+'px',y=(e.clientY+ay-r.top)+'px';
+ const touch=e.pointerType==='touch'&&!(ax||ay);   // ずらして描くときは、指でも照準を出す
+ const showX=(ownCur()||!!(ax||ay))&&!touch,showC=BR[tool]&&!spaceDown&&!touch&&curMode!=='dot';
  xhair.style.display=showX?'block':'none';xhair.style.left=x;xhair.style.top=y;
  if(!showC){cursorEl.style.display='none';return}
  cursorEl.style.display='block';cursorEl.style.left=x;cursorEl.style.top=y;updCursorSize();
