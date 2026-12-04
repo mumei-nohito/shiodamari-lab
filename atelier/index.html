@@ -2019,19 +2019,22 @@ void main(){
   float F=min(uK*g*pf,.2)*(wj-w);   // .2より大きいと計算が暴れるので上限
   wn+=F;
   pn+=F>0.?F*n.rgb/max(wj,1e-3):F*p/max(w,1e-3);
-  float both=step(.002,w)*step(.002,wj)*(1.-smoothstep(uThr*1.5,uThr*7.,min(w,wj)));   // ふち（片方が乾きかけ）でだけ働く
+  float both=step(.002,w)*step(.002,wj)*(1.-smoothstep(uThr*.5,uThr*2.,min(w,wj)));   // ふち（片方がほぼ乾いた紙）でだけ働く。ぬれた絵の具の上に重ねたときは線を作らない
   pn+=uEdge*both*(max(0.,wj-w)*n.rgb/max(wj,1e-3)-max(0.,w-wj)*p/max(w,1e-3));
   // ぬれた紙の上では、絵の具が水の中をじわっと広がる（ウェット・イン・ウェット）
   float wet2=smoothstep(uThr,uThr*3.,min(w,wj));pn+=min(uPD*pf,.08)*wet2*min(w,wj)*(n.rgb/max(wj,1e-3)-p/max(w,1e-3));
   // 少し離れたところとも混ざる（広がりを速くする）
   vec2 o3=v+dir[i]*uPx*3.;vec4 n3=texture(uA,o3);float w3=n3.a;float wet3=smoothstep(uThr,uThr*3.,min(w,w3));
   pn+=min(uPD*pf,.08)*wet3*min(w,w3)*(n3.rgb/max(w3,1e-3)-p/max(w,1e-3));
+  // しっかりぬれているところ同士は、もっと遠くとも混ざる（重ね塗りの境目をとかす）
+  vec2 o7=v+dir[i]*uPx*7.;vec4 n7=texture(uA,o7);float w7=n7.a;float wet7=smoothstep(uThr*2.,uThr*6.,min(w,w7));
+  pn+=.05*wet7*min(min(w,w7),1.)/max(w,1e-3)*w*(n7.rgb/max(w7,1e-3)-p/max(w,1e-3))*.6;
   wetN+=step(.002,wj);
  }
  pn=max(pn,vec3(0));
  wn-=uEvap*(1.+1.5*(1.-wetN*.25));wn=max(wn,0.);
  float dry=1.-smoothstep(0.,uThr*3.,wn);
- float dep=clamp(uDep*(.2+dry*2.)*(1.+uGran*.6*(1.-2.*pc)),0.,1.);
+ float dep=clamp(uDep*(.06+dry*2.14)*(1.+uGran*.6*(1.-2.*pc)),0.,1.);
  if(wn<.002||uDryAll>.5)dep=1.;
  vec3 mv=pn*dep;pn-=mv;
  // 紙の目：くぼみ・繊維に入った絵の具は濃く見える（定着した分にだけかける＝あとからスライダーを変えても前の絵は変わらない）
