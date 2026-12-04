@@ -1972,7 +1972,7 @@ void main(){q=p*uR*1.15;vec2 px=uC+q;gl_Position=vec4(px/uS*2.-1.,0,1);}`;
 const WC_SH={
  init:`#version 300 es
 precision highp float;in vec2 v;uniform sampler2D uL;layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
-void main(){vec4 c=texture(uL,v);vec3 t=mix(vec3(1),c.rgb,c.a);oA=vec4(0);oD=vec4(-log(max(t,vec3(.004))),1);}`,
+void main(){vec4 c=texture(uL,v);vec3 t=mix(vec3(1),c.rgb,c.a);oA=vec4(0);oD=vec4(-log(max(t,vec3(.004))),0);}`,
  dab:`#version 300 es
 precision highp float;in vec2 q;uniform float uR,uAsp,uAng,uTis,uRo,uDryB,uBr,uDa,uSeed;uniform vec4 uAdd;uniform sampler2D uP;uniform vec2 uC,uS;
 layout(location=0) out vec4 oI;layout(location=1) out vec4 oT;
@@ -1990,18 +1990,30 @@ void main(){float c=cos(uAng),s=sin(uAng);vec2 r=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);
  }else f*=smoothstep(th-.1,th+.06,pp.r*.8+pp.g*.3);if(f<=0.)discard;
  oI=uAdd*f*(1.-uTis);oT=vec4(uTis*f,0,0,0);}`,
  inject:`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT,uRew,uCap;
+precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT,uRew,uCap,uPaint,uWb,uDryW;
 layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
 void main(){vec4 a0=texture(uA,v),ad0=texture(uI,v);vec4 a=a0+ad0;
  // 水筆：水を「足し続ける」のではなく、ある程度ぬれたらそれ以上は増やさない（白く押し流さないように）
- if(uCap>0.)a.a=a0.a+min(ad0.a,max(0.,uCap-a0.a));float t=clamp(texture(uT,v).r,0.,1.);vec4 d=texture(uD,v);
+ if(uCap>0.)a.a=a0.a+min(ad0.a,max(0.,uCap-a0.a));
+ if(uPaint>.5&&ad0.a>1e-5){
+  // 筆で塗る：絵の具を「足し算」せず、筆の色の濃さへ近づける（ぬれているうちに重ねても濃くなりすぎず、ムラなく混ざる）
+  float cov=clamp(ad0.a/uWb,0.,1.);
+  float m=smoothstep(0.,.45,cov);
+  a.a=max(a0.a,uWb*6.*m);   // 筆の通ったところは、むらなく同じくらいの水の量に（真ん中だけ濃くならないように）
+  vec3 cb=ad0.rgb/ad0.a;
+  // まだ乾ききっていない（定着したばかりの）絵の具は、筆でまた混ざる → 前の筆のふちが線として残らない
+  float lf=smoothstep(0.,.3,cov)*texture(uD,v).a;a.rgb+=texture(uD,v).rgb*lf;
+  a.rgb=mix(a.rgb,cb*uWb*6.5,m);   // 水の量にかかわらず、筆の色と同じ量の絵の具に近づける
+ }
+ float t=clamp(texture(uT,v).r,0.,1.);vec4 d=texture(uD,v);
+ if(uPaint>.5&&ad0.a>1e-5)d.rgb*=1.-smoothstep(0.,.3,clamp(ad0.a/uWb,0.,1.))*d.a;
  vec4 ad=texture(uI,v);
  // 水を置くと、紙に定着した絵の具がまた溶け出す（水筆ほどよく溶かす＝のばす・バックラン）
  float re=clamp(ad.a*uRew/(1.+(ad.r+ad.g+ad.b)*4.),0.,.04);a.rgb+=d.rgb*re;d.rgb*=1.-re;
  a.rgb*=1.-t*.92;a.a*=1.-t;d.rgb*=1.-t*uLiftT;a.a=min(a.a,2.5);oA=a;oD=d;}`,
  flow:`#version 300 es
 precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform vec2 uPx;
-uniform float uK,uThr,uEvap,uDep,uGran,uEdge,uRough,uLift,uDryAll,uPD;
+uniform float uK,uThr,uEvap,uDep,uGran,uEdge,uRough,uLift,uDryAll,uPD,uFade;
 layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
 void main(){
  vec4 c=texture(uA,v);float w=c.a;vec3 p=c.rgb;vec4 P0=texture(uP,v);float pc=P0.r,fc=P0.g;
@@ -2018,17 +2030,18 @@ void main(){
   float g=max(wetBoth,toDry*mix(.35,.02+1.7*fibGate,sqrt(uRough)));
   float F=min(uK*g*pf,.2)*(wj-w);   // .2より大きいと計算が暴れるので上限
   wn+=F;
-  pn+=F>0.?F*n.rgb/max(wj,1e-3):F*p/max(w,1e-3);
+  float adv=mix(1.,.45,wetBoth);   // ぬれた中では水だけ動いて、絵の具はあまり運ばれない（筆あとの筋が残りにくい）
+  pn+=adv*(F>0.?F*n.rgb/max(wj,1e-3):F*p/max(w,1e-3));
   float both=step(.002,w)*step(.002,wj)*(1.-smoothstep(uThr*.5,uThr*2.,min(w,wj)));   // ふち（片方がほぼ乾いた紙）でだけ働く。ぬれた絵の具の上に重ねたときは線を作らない
   pn+=uEdge*both*(max(0.,wj-w)*n.rgb/max(wj,1e-3)-max(0.,w-wj)*p/max(w,1e-3));
   // ぬれた紙の上では、絵の具が水の中をじわっと広がる（ウェット・イン・ウェット）
-  float wet2=smoothstep(uThr,uThr*3.,min(w,wj));pn+=min(uPD*pf,.08)*wet2*min(w,wj)*(n.rgb/max(wj,1e-3)-p/max(w,1e-3));
+  float wet2=smoothstep(uThr,uThr*3.,min(w,wj));pn+=min(uPD*pf,.08)*wet2*mix(n.rgb-p,min(w,wj)*(n.rgb/max(wj,1e-3)-p/max(w,1e-3)),.5);   // 絵の具の「量」をならす（乾きかけのふちへ吸い寄せられて、真ん中だけ濃くなるのを防ぐ）
   // 少し離れたところとも混ざる（広がりを速くする）
   vec2 o3=v+dir[i]*uPx*3.;vec4 n3=texture(uA,o3);float w3=n3.a;float wet3=smoothstep(uThr,uThr*3.,min(w,w3));
-  pn+=min(uPD*pf,.08)*wet3*min(w,w3)*(n3.rgb/max(w3,1e-3)-p/max(w,1e-3));
+  pn+=min(uPD*pf,.08)*wet3*mix(n3.rgb-p,min(w,w3)*(n3.rgb/max(w3,1e-3)-p/max(w,1e-3)),.5);
   // しっかりぬれているところ同士は、もっと遠くとも混ざる（重ね塗りの境目をとかす）
   vec2 o7=v+dir[i]*uPx*7.;vec4 n7=texture(uA,o7);float w7=n7.a;float wet7=smoothstep(uThr*2.,uThr*6.,min(w,w7));
-  pn+=.05*wet7*min(min(w,w7),1.)/max(w,1e-3)*w*(n7.rgb/max(w7,1e-3)-p/max(w,1e-3))*.6;
+  pn+=.03*wet7*(n7.rgb-p);
   wetN+=step(.002,wj);
  }
  pn=max(pn,vec3(0));
@@ -2038,9 +2051,10 @@ void main(){
  if(wn<.002||uDryAll>.5)dep=1.;
  vec3 mv=pn*dep;pn-=mv;
  // 紙の目：くぼみ・繊維に入った絵の具は濃く見える（定着した分にだけかける＝あとからスライダーを変えても前の絵は変わらない）
- vec3 d=texture(uD,v).rgb+mv*clamp(1.+uGran*(.5-pc)*.3+uRough*(fc-.3)*.1,.5,1.6);
+ vec4 D0=texture(uD,v);float fr=max(D0.a-uFade,(mv.r+mv.g+mv.b)>1e-5?1.:0.);   // 定着したばかりの印（しばらくすると消える）
+ vec3 d=D0.rgb+mv*clamp(1.+uGran*(.5-pc)*.3+uRough*(fc-.3)*.1,.5,1.6);
  vec3 lf=d*uLift*smoothstep(uThr,uThr*4.,wn);pn+=lf;d-=lf;
- oA=vec4(min(pn,vec3(8.)),uDryAll>.5?0.:min(wn,2.5));oD=vec4(clamp(d,0.,12.),1);}`,
+ oA=vec4(min(pn,vec3(8.)),uDryAll>.5?0.:min(wn,2.5));oD=vec4(clamp(d,0.,12.),uDryAll>.5?0.:fr);}`,
  out:`#version 300 es
 precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform float uGran,uRo;out vec4 o;
 void main(){vec2 t=vec2(v.x,1.-v.y);vec4 a=texture(uA,t);vec3 d=texture(uD,t).rgb;float pc=texture(uP,t).r;
@@ -2112,11 +2126,11 @@ function wcStart(L){
  return true;
 }
 function wcParams(){const S=SET.water;return{
- uK:.06+.17*S.sp/100,uPD:.05+.2*S.sp/100,uThr:.03,uEvap:1/(60*5*Math.max(1,S.dry))*1.3,uDep:.004+.01*(1-S.sp/100),uGran:S.gr/100*1.4,uEdge:.07+.2*S.edge/100,uRough:S.gr/100,uLift:.0005}}
+ uK:.06+.17*S.sp/100,uPD:.05+.2*S.sp/100,uThr:.03,uEvap:1/(60*5*Math.max(1,S.dry))*1.3,uDep:.004+.01*(1-S.sp/100),uGran:S.gr/100*1.4,uEdge:.07+.2*S.edge/100,uRough:S.gr/100,uLift:.0005,uFade:1/(60*5*Math.max(1,S.dry)*.6)}}
 function wcStep(dryAll){
  const gl=WC.gl,pr=wcParams(),s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);
  const u=wcUse('flow',{uA:WC.A[s],uD:WC.D[s],uP:WC.Pt});gl.uniform2f(u.uPx,1/W,1/H);
- for(const k of ['uK','uThr','uEvap','uDep','uGran','uEdge','uRough','uLift','uPD'])gl.uniform1f(u[k],pr[k]);gl.uniform1f(u.uDryAll,dryAll?1:0);
+ for(const k of ['uK','uThr','uEvap','uDep','uGran','uEdge','uRough','uLift','uPD','uFade'])gl.uniform1f(u[k],pr[k]);gl.uniform1f(u.uDryAll,dryAll?1:0);
  wcQuad();WC.s=1-s}
 function wcOut(){
  const gl=WC.gl,s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -2129,7 +2143,7 @@ function wcFrame(){
   const u=wcUse('dab',{uP:WC.Pt});gl.uniform2f(u.uS,W,H);gl.uniform1f(u.uRo,SET.water.gr/100);
   for(const d of WC.q){gl.uniform2f(u.uC,d.x,d.y);gl.uniform1f(u.uR,d.r);gl.uniform1f(u.uAsp,d.asp);gl.uniform1f(u.uAng,d.ang);gl.uniform1f(u.uTis,d.tis);gl.uniform1f(u.uDryB,d.dry||0);gl.uniform1f(u.uBr,d.br||0);gl.uniform1f(u.uDa,d.da||0);gl.uniform1f(u.uSeed,WC.seed||0);gl.uniform4f(u.uAdd,d.a[0],d.a[1],d.a[2],d.a[3]);wcQuad()}
   gl.disable(gl.BLEND);WC.q=[];
-  const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);gl.uniform1f(ui.uRew,SET.water.kind==='water'?.1:.05);gl.uniform1f(ui.uCap,SET.water.kind==='water'?.25+.5*SET.water.wa/100:0);wcQuad();WC.s=1-s;wcClearIT();
+  const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);gl.uniform1f(ui.uRew,SET.water.kind==='water'?.1:.05);gl.uniform1f(ui.uCap,SET.water.kind==='water'?.25+.5*SET.water.wa/100:0);gl.uniform1f(ui.uPaint,(SET.water.kind==='round'||SET.water.kind==='flat')&&!(WC.dryW>.02)?1:0);gl.uniform1f(ui.uWb,WC.wb||.15);gl.uniform1f(ui.uDryW,WC.dryW||0);wcQuad();WC.s=1-s;wcClearIT();
  }
  for(let i=0;i<5;i++)wcStep(false);
  const now=performance.now();
@@ -2154,7 +2168,7 @@ function wcDab(x,y,r,pr){
  if(k==='flat'){d.asp=.32;d.ang=-.785}
  if(k==='tissue'){d.tis=.16*(.4+.6*pr)}
  else if(k==='water'){d.a=[0,0,0,water*1.3]}
- else{const lw=S.kz?Math.min(ld,Math.max(0,1-S.kz/100*1.5)):ld,wl=water*(.25+.75*lw),pl=water*(.75+.25*ld)*(1+d.dry*.8);d.a=[abs[0]*pig*pl,abs[1]*pig*pl,abs[2]*pig*pl,wl]}   // 含みが減ると水は減るけど色は濃いまま（かすれ）
+ else{const lw=S.kz?Math.min(ld,Math.max(0,1-S.kz/100*1.5)):ld,wl=water*(.25+.75*lw),pl=water*(.75+.25*ld)*(1+d.dry*.8);d.a=[abs[0]*pig*pl,abs[1]*pig*pl,abs[2]*pig*pl,wl];WC.wb=wl;WC.dryW=d.dry}   // 含みが減ると水は減るけど色は濃いまま（かすれ）
  WC.q.push(d);
  WC.until=performance.now()+S.dry*1000*1.6+800;
  if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
