@@ -418,14 +418,16 @@ body.nopanel #panel{display:none}
    <div class="wkinds" id="wKinds"><button data-k="round">丸筆</button><button data-k="flat">平筆</button><button data-k="water">水筆</button><button data-k="tissue">ティッシュ</button></div>
    <div class="row"><label>水の量</label><input type="range" id="wWa" min="0" max="100"><span class="val" id="wWaV"></span></div>
    <div class="row" id="rowWPg"><label>絵の具の濃さ</label><input type="range" id="wPg" min="5" max="100"><span class="val" id="wPgV"></span></div>
+   <button class="hb" id="wDryNow" style="width:100%;margin:4px 0">💨 いますぐ乾かす</button>
+   <details id="wAdv"><summary style="cursor:pointer;font-size:12px;opacity:.85;margin:2px 0 4px">細かい設定（にじみ・乾き・紙・かすれ）</summary>
    <div class="row"><label>にじみ</label><input type="range" id="wSp" min="0" max="100"><span class="val" id="wSpV"></span></div>
    <div class="row" title="紙の繊維にそって、にじみが筋になって広がる"><label>にじみの筋</label><input type="range" id="wEd" min="0" max="100"><span class="val" id="wEdV"></span></div>
    <div class="row"><label>乾くまで</label><input type="range" id="wDry" min="2" max="30"><span class="val" id="wDryV"></span></div>
    <div class="row"><label>紙のざらつき</label><input type="range" id="wGr" min="0" max="100"><span class="val" id="wGrV"></span></div>
    <div class="row"><label>かすれ方</label><div class="wkinds" id="wKas" style="flex:1"><button data-k="brush" title="毛束の筋になってかすれる">毛束</button><button data-k="paper" title="紙の山にだけ色がのって、点々とかすれる">紙目</button></div></div>
    <div class="row" title="0だと描き進めたときだけかすれる。上げると描きはじめからかすれる"><label>はじめからかすれ</label><input type="range" id="wKz" min="0" max="100"><span class="val" id="wKzV"></span></div>
-   <button class="hb" id="wDryNow" style="width:100%;margin:4px 0">💨 いますぐ乾かす</button>
    <div style="font-size:10px;opacity:.6;line-height:1.4;margin-top:4px">水彩の計算は <a href="https://github.com/omochi7777/nijimisuisai" target="_blank" rel="noopener" style="color:inherit">にじみ帖</a>（omochi7777・<a href="LICENSE-nijimi.txt" target="_blank" style="color:inherit">MIT</a>）をもとにしています</div>
+   </details>
   </div>
   <div class="row" id="rowDry"><label>乾くまで</label><input type="range" id="dry" min="1" max="15" value="3"><span class="val" id="dryV">3秒</span></div>
   <div class="row" id="rowBleed"><label>にじみ</label><input type="range" id="bleed" min="0" max="10" value="3"><span class="val" id="bleedV">3</span></div>
@@ -1355,7 +1357,8 @@ document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b
 $('size').oninput=e=>setSize(e.target.value);$('sizeN').onchange=e=>setSize(e.target.value);$('sizeN').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()};
 $('opacity').oninput=e=>{SET[tool].op=+e.target.value;$('opV').textContent=e.target.value;drawPreview();saveSettings()};
 $('stab').oninput=e=>{SET[tool].stab=+e.target.value;$('stabV').textContent=e.target.value;saveSettings()};
-function updWaterUI(){const S=SET.water;document.querySelectorAll('#wKinds button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.kind));document.querySelectorAll('#wKas button').forEach(b=>b.classList.toggle('on',b.dataset.k===(S.kas||'brush')));
+function updWaterUI(){const S=SET.water;document.querySelectorAll('#wKinds button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.kind));{const d=$('wAdv');try{d.open=localStorage.getItem('nagisa-wadv')==='1'}catch(e){}d.ontoggle=()=>{try{localStorage.setItem('nagisa-wadv',d.open?'1':'0')}catch(e){}}}
+document.querySelectorAll('#wKas button').forEach(b=>b.classList.toggle('on',b.dataset.k===(S.kas||'brush')));
  for(const[id,k,f]of[['wWa','wa',v=>v],['wPg','pg',v=>v],['wSp','sp',v=>v],['wEd','edge',v=>v],['wDry','dry',v=>v+'秒'],['wGr','gr',v=>v],['wKz','kz',v=>v]]){$(id).value=S[k]||0;$(id+'V').textContent=f(S[k])}
  $('rowWPg').style.display=(S.kind==='round'||S.kind==='flat')?'':'none'}
 document.querySelectorAll('#wKinds button').forEach(b=>b.onclick=()=>{SET.water.kind=b.dataset.k;updWaterUI();saveSettings()});
