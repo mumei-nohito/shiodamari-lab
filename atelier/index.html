@@ -419,12 +419,13 @@ body.nopanel #panel{display:none}
    <div class="row"><label>水の量</label><input type="range" id="wWa" min="0" max="100"><span class="val" id="wWaV"></span></div>
    <div class="row" id="rowWPg"><label>絵の具の濃さ</label><input type="range" id="wPg" min="5" max="100"><span class="val" id="wPgV"></span></div>
    <div class="row"><label>にじみ</label><input type="range" id="wSp" min="0" max="100"><span class="val" id="wSpV"></span></div>
-   <div class="row"><label>ふちの濃さ</label><input type="range" id="wEd" min="0" max="100"><span class="val" id="wEdV"></span></div>
+   <div class="row" title="紙の繊維にそって、にじみが筋になって広がる"><label>にじみの筋</label><input type="range" id="wEd" min="0" max="100"><span class="val" id="wEdV"></span></div>
    <div class="row"><label>乾くまで</label><input type="range" id="wDry" min="2" max="30"><span class="val" id="wDryV"></span></div>
    <div class="row"><label>紙のざらつき</label><input type="range" id="wGr" min="0" max="100"><span class="val" id="wGrV"></span></div>
    <div class="row"><label>かすれ方</label><div class="wkinds" id="wKas" style="flex:1"><button data-k="brush" title="毛束の筋になってかすれる">毛束</button><button data-k="paper" title="紙の山にだけ色がのって、点々とかすれる">紙目</button></div></div>
    <div class="row" title="0だと描き進めたときだけかすれる。上げると描きはじめからかすれる"><label>はじめからかすれ</label><input type="range" id="wKz" min="0" max="100"><span class="val" id="wKzV"></span></div>
    <button class="hb" id="wDryNow" style="width:100%;margin:4px 0">💨 いますぐ乾かす</button>
+   <div style="font-size:10px;opacity:.6;line-height:1.4;margin-top:4px">水彩の計算は <a href="https://github.com/omochi7777/nijimisuisai" target="_blank" rel="noopener" style="color:inherit">にじみ帖</a>（omochi7777・<a href="LICENSE-nijimi.txt" target="_blank" style="color:inherit">MIT</a>）をもとにしています</div>
   </div>
   <div class="row" id="rowDry"><label>乾くまで</label><input type="range" id="dry" min="1" max="15" value="3"><span class="val" id="dryV">3秒</span></div>
   <div class="row" id="rowBleed"><label>にじみ</label><input type="range" id="bleed" min="0" max="10" value="3"><span class="val" id="bleedV">3</span></div>
@@ -1567,7 +1568,8 @@ function dirty(){$('saved').textContent='';clearTimeout(saveT);saveT=setTimeout(
 const toBlobP=(c,type='image/png')=>new Promise(r=>c.toBlob(r,type));
 function thumbCanvas(max=240){const k=Math.min(max/W,max/H,1),c=mk(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)));c.getContext('2d').drawImage(view,0,0,c.width,c.height);return c}
 async function saveDoc(){
- if(!db||!curId)return;if(WC.active){dirty();return}   // 水彩が乾くまでは保存を少し待つclearTimeout(saveT);saveT=null;
+ if(!db||!curId)return;if(WC.active){dirty();return}   // 水彩が乾くまでは保存を少し待つ
+ clearTimeout(saveT);saveT=null;
  try{
   const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await toBlobP(L.canvas)})));
   const thumb=await toBlobP(thumbCanvas());
@@ -1963,214 +1965,469 @@ let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.classList.add
    ・絵の具は水といっしょに流れ、水が少ない「ふち」へ寄っていく（乾くとふちが濃くなる）
    ・水が減るほど紙に定着していく。紙のくぼみには多めにたまる（紙の目＝粒状感）
    ・色は「光をどれだけ吸うか」で持っているので、重ねると絵の具らしく濁って暗くなる      */
-const WC={ok:null,gl:null,cv:null,active:false,L:null,s:0,q:[],until:0,raf:0,w:0,h:0};
+// ===== 水彩エンジン =====
+// 水の流れ・にじみ・顔料の沈着の計算は「にじみ帖」（https://github.com/omochi7777/nijimisuisai）のものを移植しています。
+// Copyright (c) 2026 omochi7777 — MIT License（全文はこのフォルダの LICENSE-nijimi.txt）
+const WC={ok:null,gl:null,cv:null,active:false,L:null,si:0,fi:0,q:[],until:0,raf:0,w:0,h:0,rect:null,lt:0,acc:0,fc:0,paperKey:'',spKey:''};
 const WC_VS=`#version 300 es
 in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const WC_DAB_VS=`#version 300 es
-in vec2 p;uniform vec2 uC,uS;uniform float uR;out vec2 q;
-void main(){q=p*uR*1.15;vec2 px=uC+q;gl_Position=vec4(px/uS*2.-1.,0,1);}`;
-const WC_SH={
- init:`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uL;layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
-void main(){vec4 c=texture(uL,v);vec3 t=mix(vec3(1),c.rgb,c.a);oA=vec4(0);oD=vec4(-log(max(t,vec3(.004))),0);}`,
- dab:`#version 300 es
-precision highp float;in vec2 q;uniform float uR,uAsp,uAng,uTis,uRo,uDryB,uBr,uDa,uSeed;uniform vec4 uAdd;uniform sampler2D uP;uniform vec2 uC,uS;
-layout(location=0) out vec4 oI;layout(location=1) out vec4 oT;
-void main(){float c=cos(uAng),s=sin(uAng);vec2 r=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);r.y/=uAsp;float d=length(r)/uR;
- vec4 pp=texture(uP,(uC+q)/uS);float pap=mix(.5,pp.r*.6+pp.g*.7,uRo);float f=1.-smoothstep(.78+.2*pap-.18*uRo,1.,d+uRo*.18*(pp.g-.35));float th=uDryB*.85;
- if(uBr>.5){
-  // 毛束：進む向きに対して横方向の位置ごとに「毛」の濃さを決める → 同じ毛は筆の進む方向にずっと続く＝まっすぐな筋
-  float ac=dot(q,vec2(-sin(uDa),cos(uDa)))/uR*0.5+.5;
-  float x1=ac*22.+uSeed,x2=ac*57.+uSeed*1.7;
-  float h1=fract(sin(floor(x1)*12.9898)*43758.55),h1b=fract(sin((floor(x1)+1.)*12.9898)*43758.55);
-  float h2=fract(sin(floor(x2)*78.233)*43758.55),h2b=fract(sin((floor(x2)+1.)*78.233)*43758.55);
-  float n=mix(h1,h1b,smoothstep(0.,1.,fract(x1)))*.65+mix(h2,h2b,smoothstep(.2,.8,fract(x2)))*.35;
-  n-=abs(ac-.5)*.3*uDryB;   // 筆の両わきの毛から先にかすれる
-  float tb=uDryB*.62;f*=smoothstep(tb-.05,tb+.04,n*.88+pp.r*.12);
- }else f*=smoothstep(th-.1,th+.06,pp.r*.8+pp.g*.3);if(f<=0.)discard;
- oI=uAdd*f*(1.-uTis);oT=vec4(uTis*f,0,0,0);}`,
- inject:`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uA,uD,uI,uT;uniform float uLiftT,uRew,uCap,uPaint,uWb,uDryW;
-layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
-void main(){vec4 a0=texture(uA,v),ad0=texture(uI,v);vec4 a=a0+ad0;
- // 水筆：水を「足し続ける」のではなく、ある程度ぬれたらそれ以上は増やさない（白く押し流さないように）
- if(uCap>0.)a.a=a0.a+min(ad0.a,max(0.,uCap-a0.a));
- if(uPaint>.5&&ad0.a>1e-5){
-  // 筆で塗る：絵の具を「足し算」せず、筆の色の濃さへ近づける（ぬれているうちに重ねても濃くなりすぎず、ムラなく混ざる）
-  float cov=clamp(ad0.a/uWb,0.,1.);
-  float m=smoothstep(0.,.45,cov);
-  a.a=max(a0.a,uWb*6.*m);   // 筆の通ったところは、むらなく同じくらいの水の量に（真ん中だけ濃くならないように）
-  vec3 cb=ad0.rgb/ad0.a;
-  // まだ乾ききっていない（定着したばかりの）絵の具は、筆でまた混ざる → 前の筆のふちが線として残らない
-  float lf=smoothstep(0.,.3,cov)*texture(uD,v).a;a.rgb+=texture(uD,v).rgb*lf;
-  a.rgb=mix(a.rgb,cb*uWb*6.5,m);   // 水の量にかかわらず、筆の色と同じ量の絵の具に近づける
- }
- float t=clamp(texture(uT,v).r,0.,1.);vec4 d=texture(uD,v);
- if(uPaint>.5&&ad0.a>1e-5)d.rgb*=1.-smoothstep(0.,.3,clamp(ad0.a/uWb,0.,1.))*d.a;
- vec4 ad=texture(uI,v);
- // 水を置くと、紙に定着した絵の具がまた溶け出す（水筆ほどよく溶かす＝のばす・バックラン）
- float re=clamp(ad.a*uRew/(1.+(ad.r+ad.g+ad.b)*4.),0.,.04);a.rgb+=d.rgb*re;d.rgb*=1.-re;
- a.rgb*=1.-t*.92;a.a*=1.-t;d.rgb*=1.-t*uLiftT;a.a=min(a.a,2.5);oA=a;oD=d;}`,
- flow:`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform vec2 uPx;
-uniform float uK,uThr,uEvap,uDep,uGran,uEdge,uRough,uLift,uDryAll,uPD,uFade;
-layout(location=0) out vec4 oA;layout(location=1) out vec4 oD;
+precision highp float;in vec2 p;uniform vec4 v_a;uniform vec2 u_doc;out vec2 v_local;out vec2 v_docpx;
+void main(){float ext=v_a.z*1.15+2.;vec2 off=p*ext;v_local=off;v_docpx=v_a.xy+off;gl_Position=vec4(v_docpx/u_doc*2.-1.,0.,1.);}`;
+const NJ_HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+`;
+const NJ_DAB_IN = `
+in vec2 v_local; in vec2 v_docpx; uniform vec4 v_a; uniform vec4 v_b;
+uniform vec2 u_doc; uniform sampler2D u_paper; uniform float u_plod;
+`;
+const NJ_NOISE = `
+float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec2 hash22(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+  return mix(mix(hash12(i), hash12(i+vec2(1,0)), u.x), mix(hash12(i+vec2(0,1)), hash12(i+vec2(1,1)), u.x), u.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for(int i=0;i<5;i++){ s += a*vnoise(p); p = p*2.03 + 17.1; a *= .5; } return s/.97; }
+float worley(vec2 p){ vec2 i = floor(p), f = fract(p); float md = 8.;
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x,y); vec2 r = g + hash22(i+g) - f; md = min(md, dot(r,r)); } return sqrt(md); }
+`;
+const NJ_SIM_COMMON = `
+uniform sampler2D u_paper; uniform float u_fiberThr, u_plod;
+uniform float u_res;   // sim cells per paper pixel: noise is laid out in paper pixels, so the light sheet shows the same pattern
+ivec2 SZ;
+vec4 paperAt(ivec2 c){ return textureLod(u_paper, (vec2(c)+.5)/vec2(SZ), u_plod); }
+uniform float u_vein;
+float thrSrc(ivec2 c){ vec4 p = paperAt(c); float t = mix(p.r, 1. - p.g, u_fiberThr); return mix(t, t * (1. - p.a), clamp(u_vein * .45, 0., .9)); }
+bool inside(ivec2 q){ return q.x>=0 && q.y>=0 && q.x<SZ.x && q.y<SZ.y; }
+`;
+const NJ_SP_NOISE = `float wdNoise(ivec2 k){ return .25 + .9 * vnoise(vec2(k) / u_res * .07 + 3.7) + .6 * vnoise(vec2(k) / u_res * .21 + 9.1); }`;
+const NJ_FS_PAPER = NJ_HEAD + NJ_NOISE + `
+uniform float u_seed, u_scale, u_bump, u_large, u_fine, u_fiber;
+uniform vec2 u_off;   // where the sheet's first corner sits in the pattern: paper added on the left or top moves it
+out vec4 o;
+float fiberLayer(vec2 p, float ang, float s){
+  vec2 d = vec2(cos(ang), sin(ang)); vec2 q = vec2(dot(p,d), dot(p, vec2(-d.y,d.x)));
+  float n = vnoise(vec2(q.x/38., q.y/1.5) + s);
+  return pow(1. - abs(n*2.-1.), 7.);
+}
 void main(){
- vec4 c=texture(uA,v);float w=c.a;vec3 p=c.rgb;vec4 P0=texture(uP,v);float pc=P0.r,fc=P0.g;
- float wn=w;vec3 pn=p;float wetN=0.;
- vec2 dir[4]=vec2[4](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1));
- for(int i=0;i<4;i++){
-  vec2 o=v+dir[i]*uPx;vec4 n=texture(uA,o);float wj=n.a;vec4 P2=texture(uP,o);float pj=P2.r;
-  // ざらついた紙ほど、凸凹と繊維で水の通りやすさに差が出る（繊維にそってだけ、乾いた紙にも水がしみ出す）
-  float fib=(fc+P2.g)*.5;float pf=mix(1.,.12+1.1*(pc+pj)*.5+2.2*fib*fib,uRough);
-  // ぬれたところ同士はよく流れる。乾いた紙へは、なめらかな紙なら少しずつ、ざらついた紙なら繊維にそってだけしみ出す
-  float wetBoth=smoothstep(uThr*.5,uThr*2.,min(w,wj));
-  float toDry=smoothstep(uThr,uThr*2.5,max(w,wj));
-  float fibGate=smoothstep(.3,.65,fib);
-  float g=max(wetBoth,toDry*mix(.35,.02+1.7*fibGate,sqrt(uRough)));
-  float F=min(uK*g*pf,.2)*(wj-w);   // .2より大きいと計算が暴れるので上限
-  wn+=F;
-  float adv=mix(1.,.45,wetBoth);   // ぬれた中では水だけ動いて、絵の具はあまり運ばれない（筆あとの筋が残りにくい）
-  pn+=adv*(F>0.?F*n.rgb/max(wj,1e-3):F*p/max(w,1e-3));
-  float both=step(.002,w)*step(.002,wj)*(1.-smoothstep(uThr*.5,uThr*2.,min(w,wj)));   // ふち（片方がほぼ乾いた紙）でだけ働く。ぬれた絵の具の上に重ねたときは線を作らない
-  pn+=uEdge*both*(max(0.,wj-w)*n.rgb/max(wj,1e-3)-max(0.,w-wj)*p/max(w,1e-3));
-  // ぬれた紙の上では、絵の具が水の中をじわっと広がる（ウェット・イン・ウェット）
-  float wet2=smoothstep(uThr,uThr*3.,min(w,wj));pn+=min(uPD*pf,.08)*wet2*mix(n.rgb-p,min(w,wj)*(n.rgb/max(wj,1e-3)-p/max(w,1e-3)),.5);   // 絵の具の「量」をならす（乾きかけのふちへ吸い寄せられて、真ん中だけ濃くなるのを防ぐ）
-  // 少し離れたところとも混ざる（広がりを速くする）
-  vec2 o3=v+dir[i]*uPx*3.;vec4 n3=texture(uA,o3);float w3=n3.a;float wet3=smoothstep(uThr,uThr*3.,min(w,w3));
-  pn+=min(uPD*pf,.08)*wet3*mix(n3.rgb-p,min(w,w3)*(n3.rgb/max(w3,1e-3)-p/max(w,1e-3)),.5);
-  // しっかりぬれているところ同士は、もっと遠くとも混ざる（重ね塗りの境目をとかす）
-  vec2 o7=v+dir[i]*uPx*7.;vec4 n7=texture(uA,o7);float w7=n7.a;float wet7=smoothstep(uThr*2.,uThr*6.,min(w,w7));
-  pn+=.03*wet7*(n7.rgb-p);
-  wetN+=step(.002,wj);
- }
- pn=max(pn,vec3(0));
- wn-=uEvap*(1.+1.5*(1.-wetN*.25));wn=max(wn,0.);
- float dry=1.-smoothstep(0.,uThr*3.,wn);
- float dep=clamp(uDep*(.06+dry*2.14)*(1.+uGran*.6*(1.-2.*pc)),0.,1.);
- if(wn<.002||uDryAll>.5)dep=1.;
- vec3 mv=pn*dep;pn-=mv;
- // 紙の目：くぼみ・繊維に入った絵の具は濃く見える（定着した分にだけかける＝あとからスライダーを変えても前の絵は変わらない）
- vec4 D0=texture(uD,v);float fr=max(D0.a-uFade,(mv.r+mv.g+mv.b)>1e-5?1.:0.);   // 定着したばかりの印（しばらくすると消える）
- vec3 d=D0.rgb+mv*clamp(1.+uGran*(.5-pc)*.3+uRough*(fc-.3)*.1,.5,1.6);
- vec3 lf=d*uLift*smoothstep(uThr,uThr*4.,wn);pn+=lf;d-=lf;
- oA=vec4(min(pn,vec3(8.)),uDryAll>.5?0.:min(wn,2.5));oD=vec4(clamp(d,0.,12.),uDryAll>.5?0.:fr);}`,
- out:`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uA,uD,uP;uniform float uGran,uRo;out vec4 o;
-void main(){vec2 t=vec2(v.x,1.-v.y);vec4 a=texture(uA,t);vec3 d=texture(uD,t).rgb;float pc=texture(uP,t).r;
- vec3 A=d+a.rgb*.9;
+  vec2 p = gl_FragCoord.xy - u_off + u_seed * 131.7;
+  float w1 = worley(p / u_scale);
+  float w2 = worley(p / (u_scale*.55) + 5.3);
+  float bumps = (1. - smoothstep(.05, .9, w1)) * .65 + (1. - smoothstep(.05, .9, w2)) * .35;
+  float large = fbm(p / (u_scale*4.5));
+  float fine = fbm(p / 1.6);
+  float fib = 0.;
+  for(int i=0;i<5;i++){ float a = hash12(vec2(float(i)*3.1, u_seed)) * 3.14159; fib = max(fib, fiberLayer(p, a, float(i)*7.3) * (.55 + .45*hash12(vec2(u_seed, float(i))))); }
+  float h = bumps*u_bump + large*u_large + fine*u_fine + fib*u_fiber*.6;
+  float mean = (u_bump + u_large + u_fine)*.5 + u_fiber*.05;
+  float tot = u_bump + u_large + u_fine + u_fiber*.4;
+  h = clamp(.5 + (h - mean) / max(tot, 1e-3) * 1.45, 0., 1.);
+  vec2 vp = p / 26.;
+  vec2 warp = vec2(fbm(vp * .45 + 1.3), fbm(vp * .45 + 7.1)) * 2.6;
+  float r1 = 1. - abs(vnoise(vp + warp) * 2. - 1.);
+  float r2 = 1. - abs(vnoise(vp * 2.3 + warp * 1.6 + 4.2) * 2. - 1.);
+  float r3 = 1. - abs(vnoise(vp * 5.3 + warp * 2.4 + 9.7) * 2. - 1.);
+  float vein = max(pow(r1, 9.), max(pow(r2, 12.) * .85, pow(r3, 16.) * .6));
+  vein = max(vein, fib * .7);
+  o = vec4(h, fib, hash12(p), vein);
+}`;
+const NJ_FS_SIMPAPER = NJ_HEAD + NJ_NOISE + NJ_SIM_COMMON + NJ_SP_NOISE + `
+uniform vec2 u_size;
+layout(location=0) out vec4 oA; layout(location=1) out vec4 oE;
+void main(){
+  SZ = ivec2(u_size); ivec2 c = ivec2(gl_FragCoord.xy); vec4 p = paperAt(c);
+  oA = vec4(p.r, thrSrc(c), p.a, vnoise(vec2(c) / u_res * .05 + 11.3));
+  oE = vec4(wdNoise(c + c + ivec2(1,0)), wdNoise(c + c + ivec2(0,1)), 0., 0.);
+}`;
+const NJ_FS_FLUX = NJ_HEAD + NJ_NOISE + NJ_SIM_COMMON + `
+uniform sampler2D u_sp;
+uniform sampler2D u_W, u_F;
+uniform float u_g, u_damp, u_slope, u_openB, u_openV, u_time, u_breach, u_film;
+uniform vec2 u_tilt;   // how much lower the paper sits one cell over in x / y (0 = lying flat)
+out vec4 o;
+void main(){
+  SZ = textureSize(u_W, 0);
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  vec4 W = texelFetch(u_W, c, 0);
+  float h = W.r;
+  if(h < 1e-4){ o = vec4(0); return; }
+  float hc = h + texelFetch(u_sp, c, 0).r * u_slope;
+  vec4 f = texelFetch(u_F, c, 0) * u_damp;
+  ivec2 offs[4] = ivec2[4](ivec2(-1,0), ivec2(1,0), ivec2(0,-1), ivec2(0,1));
+  vec4 nf = vec4(0);
+  for(int i=0;i<4;i++){
+    ivec2 q = c + offs[i];
+    float tl = dot(u_tilt, vec2(offs[i]));
+    // water that reaches the low edge of a tilted sheet runs off the paper
+    if(!inside(q)){ nf[i] = tl > 0. ? max(0., f[i] + u_g * (h * .5 + tl)) : 0.; continue; }
+    vec4 Wq = texelFetch(u_W, q, 0), Aq = texelFetch(u_sp, q, 0);
+    float hq = Wq.r + Aq.r * u_slope - tl;
+    // dry paper holds a puddle back, until enough water piles up on the downhill side and breaks through as a run
+    // (surface tension: it bulges out in a few broad tongues with rounded fronts, never uphill, never as hair-thin threads)
+    bool open = Wq.r > 1e-4;
+    if(!open){
+      bool damp = Wq.g > u_openB + u_openV * Aq.g;
+      if(u_breach > 50. || tl < 0.) open = damp;   // lying flat (or uphill): as always
+      // only where water has pooled deep enough (the bead at the low edge) does it spill: damp paper alone would let it creep downhill in threads
+      else if(h > u_breach * (.5 + Aq.g) * (.5 + Aq.a)){
+        // a straight or hollow front can move on, a narrow bulge cannot, and spreading sideways comes easier than
+        // running ahead: so the water moves as one sheet with a smooth edge instead of a comb of thin runs
+        int wetN = 0;
+        for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ ivec2 r = q + ivec2(x,y); if(inside(r) && texelFetch(u_W, r, 0).r > 1e-3) wetN++; }
+        open = wetN >= (tl > 0. ? 10 : 7);
+      }
+    }
+    float jit = 1. + .8 * (vnoise(vec2(q) / u_res * .13 + vec2(u_time * .031, -u_time * .019)) - .5) + .3 * (hash12(vec2(q) * .731 + vec2(c) * .113 + u_time) - .5);
+    jit = mix(jit, jit * (.4 + 1.6 * Aq.b), clamp(u_vein * .4, 0., .8));
+    // the jitter roughens how puddles level out; the pull of a tilt stays nearly even, or it would carve the sheet into channels
+    nf[i] = open ? max(0., f[i] + u_g * ((hc - hq - tl) * jit + tl * mix(1., jit, .2))) : 0.;
+  }
+  float tot = nf.x + nf.y + nf.z + nf.w;
+  // on a tilted sheet the paper keeps a thin film where the water ran off (u_film; 0 lying flat)
+  if(tot > 0.) nf *= min(1., max(h - u_film, 0.) * .45 / tot);
+  o = nf;
+}`;
+const NJ_FS_UPDATE = NJ_HEAD + NJ_NOISE + NJ_SIM_COMMON + `
+uniform sampler2D u_sp, u_se;
+uniform sampler2D u_W, u_F, u_P, u_D;
+uniform float u_evap, u_edgeEvap, u_absorb, u_sCost, u_capK, u_delta, u_sigB, u_sigV, u_evapS;
+uniform float u_dep, u_depDry, u_desorb, u_pdiff, u_granStr, u_bloom;
+uniform float u_pdrag, u_swirl, u_thinSlow, u_time;   // tilted sheet: ink lags the water, gets stirred into eddies, thin films linger
+layout(location=0) out vec4 oW; layout(location=1) out vec4 oP; layout(location=2) out vec4 oD;
+void main(){
+  SZ = textureSize(u_W, 0);
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  vec4 W = texelFetch(u_W,c,0), P = texelFetch(u_P,c,0), D = texelFetch(u_D,c,0);
+  // most of the sheet is dry paper with nothing moving into it: it stays exactly as it is.
+  // Water only flows out of cells that hold some, and dry paper (s = 0) only draws damp in where u_delta is 0 (washi)
+  if(W.r < 1e-4 && W.g <= 0. && P == vec4(0)){
+    bool quiet = true;
+    ivec2 nb[4] = ivec2[4](ivec2(-1,0), ivec2(1,0), ivec2(0,-1), ivec2(0,1));
+    for(int i=0;i<4;i++){ ivec2 q = c + nb[i]; if(!inside(q)) continue; vec4 Wq = texelFetch(u_W,q,0); if(Wq.r >= 1e-4 || (u_delta <= 0. && Wq.g > 0.)) { quiet = false; break; } }
+    if(quiet){ oW = vec4(0); oP = vec4(0); oD = D; return; }
+  }
+  vec4 F = texelFetch(u_F,c,0), Ac = texelFetch(u_sp,c,0), Ec = texelFetch(u_se,c,0);
+  float h = W.r, s = W.g;
+  float outF = F.x + F.y + F.z + F.w;
+  float hn = h - outF;
+  vec4 Pn = P * (1. - (h > 1e-5 ? clamp(outF / h, 0., 1.) : 0.) * u_pdrag);
+  float stir = W.b * (1. - (h > 1e-5 ? clamp(outF / h, 0., 1.) : 0.));   // how stirred the water is: rides along with it
+  ivec2 off[4] = ivec2[4](ivec2(-1,0), ivec2(1,0), ivec2(0,-1), ivec2(0,1));
+  int opp[4] = int[4](1, 0, 3, 2);
+  float sigC = u_sigB + u_sigV * Ac.g;
+  float inS = 0., outS = 0., dryN = 0., hNmax = 0., finT = 0.;
+  for(int i=0;i<4;i++){
+    ivec2 q = c + off[i];
+    if(!inside(q)){ dryN += 1.; continue; }
+    vec4 Wq = texelFetch(u_W,q,0), Fq = texelFetch(u_F,q,0), Pq = texelFetch(u_P,q,0), Aq = texelFetch(u_sp,q,0);
+    float fin = Fq[opp[i]];
+    hn += fin; finT += fin;
+    if(fin > 0. && Wq.r > 1e-5){ Pn += Pq * clamp(fin / Wq.r, 0., 1.) * u_pdrag; stir += Wq.b * clamp(fin / Wq.r, 0., 1.); }
+    if(h > 1e-4 && Wq.r > 1e-4){
+      // the edge's noise is kept by the cell on its left / below
+      float en = i == 1 ? Ec.x : i == 3 ? Ec.y : i == 0 ? texelFetch(u_se, q, 0).x : texelFetch(u_se, q, 0).y;
+      float wd = clamp(min(h, Wq.r) / .1, 0., 1.) * en;
+      float vv = .5 * (Ac.b + Aq.b);
+      float cond = mix(1., .12 + 2.6 * vv * vv, clamp(u_vein, 0., 1.)) * (1. + max(0., u_vein - 1.) * 1.5 * vv);
+      // what evens out is how strong the paint is (amount per depth), carried through the shallower of the two: a deep pool
+      // keeps its paint instead of handing it to a thin edge. Over even depth this is the plain difference of amounts.
+      // Capped: with the 45% advection limit the cell never gives away more than it holds (each term is at most the amount)
+      float hm = min(h, Wq.r);
+      Pn += min(.12, u_pdiff * wd * cond) * (Pq * (hm / Wq.r) - P * (hm / h));
+    }
+    if(Wq.r < 1e-4 && Wq.g < .5) dryN += 1.;
+    hNmax = max(hNmax, Wq.r);
+    float sq = Wq.g;
+    float sigQ = u_sigB + u_sigV * Aq.g;
+    if(sq > sigQ && s >= u_delta) inS += max(0., sq - s);
+    if(s > sigC && sq >= u_delta) outS += max(0., s - sq);
+  }
+  ivec2 dg[4] = ivec2[4](ivec2(-1,-1), ivec2(1,-1), ivec2(-1,1), ivec2(1,1));
+  for(int i=0;i<4;i++){ ivec2 q = c + dg[i]; if(!inside(q)) { dryN += 1.; continue; } vec4 Wd = texelFetch(u_W,q,0); if(Wd.r < 1e-4 && Wd.g < .5) dryN += 1.; }
+  s += u_capK * .25 * (inS - outS);
+  if(hn > 1e-4){ float a = u_absorb * (1. - s); s += a; hn -= a * u_sCost; }
+  hn -= u_evap * (1. + u_edgeEvap * dryN / 8.) * mix(1., .25 + .75 * smoothstep(.03, .2, hn), u_thinSlow);
+  if(hn <= 1e-4){ hn = 0.; s -= u_evapS; }
+  s = clamp(s, 0., 1.);
+  stir = hn > 1e-4 ? min(stir * .9996, 1.) : 0.;   // the stir settles over several seconds
+  // a slow stir inside moving water: the ink follows a drifting, swirling (divergence-free) field and curls into eddies
+  if(u_swirl > 0. && hn > .02 && stir > .01){
+    // stirring is strongest where the water runs fast, but ink keeps curling slowly even in a calm pool
+    float sp = .35 + .65 * clamp(length(vec2(F.y - F.x, F.w - F.z)) / max(h, .03) * 3., 0., 1.);
+    {
+      vec2 q0 = vec2(c) / u_res * .03 + vec2(u_time * .0016, -u_time * .0011);
+      #define PSI(v) (vnoise(v) + .5 * vnoise((v) * 2.3 + 7.1))
+      float e = .35;
+      vec2 curl = vec2(PSI(q0 + vec2(0, e)) - PSI(q0 - vec2(0, e)), PSI(q0 - vec2(e, 0)) - PSI(q0 + vec2(e, 0))) / (2. * e);
+      vec2 d = curl * u_swirl * sp * min(1., stir * 1.5) * u_res; float dl = length(d); if(dl > .8) d *= .8 / dl;
+      vec2 uvb = (vec2(c) + .5 - d) / vec2(SZ);
+      if(texture(u_W, uvb).r > .02) Pn += texture(u_P, uvb) - P;
+    }
+  }
+  float pap = Ac.r;
+  float gm = dot(Pn.rgb, vec3(1./3.));
+  float g = clamp(Pn.a / (gm + 1e-5), 0., 1.);
+  float dep = u_dep * (1. + g * u_granStr * (1.8 * (1. - pap) - .3)) + u_depDry * (1. - smoothstep(0., .04, max(hn, hNmax * .5)));
+  dep = clamp(dep, 0., 1.);
+  float damp = (W.g > u_delta && W.g < .97) ? 1. : 0.;   // re-wetted damp paper: pigment not yet bonded
+  float des = clamp(u_desorb * smoothstep(.08, .8, hn) + u_bloom * finT * (.06 + damp) + .05 * damp * smoothstep(.02, .2, hn), 0., .5);
+  vec4 dP = Pn * dep, dD = D * des;
+  Pn += dD - dP; D += dP - dD;
+  if(hn <= 0.){ D += Pn; Pn = vec4(0); }
+  oW = vec4(min(hn, 3.), s, stir, 0.);
+  oP = max(Pn, 0.);
+  oD = max(D, 0.);
+}`;
+const NJ_FS_FINALIZE = NJ_HEAD + `
+uniform sampler2D u_P, u_D;
+layout(location=0) out vec4 oW; layout(location=1) out vec4 oP; layout(location=2) out vec4 oD;
+void main(){ ivec2 c = ivec2(gl_FragCoord.xy); oW = vec4(0); oP = vec4(0); oD = texelFetch(u_D,c,0) + texelFetch(u_P,c,0); }`;
+const NJ_FS_REDUCE = NJ_HEAD + `
+uniform sampler2D u_W; uniform ivec2 u_block;
+out vec4 o;
+void main(){
+  ivec2 SZ = textureSize(u_W, 0); ivec2 b = ivec2(gl_FragCoord.xy) * u_block; float mh = 0., ms = 0.;
+  for(int y=0;y<64;y++){ if(y >= u_block.y) break; for(int x=0;x<64;x++){ if(x >= u_block.x) break;
+    ivec2 q = b + ivec2(x,y); if(q.x >= SZ.x || q.y >= SZ.y) continue; vec4 w = texelFetch(u_W, q, 0); mh = max(mh, w.r); ms = max(ms, w.g); } }
+  o = vec4(mh, ms, 0., 1.);
+}`;
+const NJ_GRAN = `
+uniform float u_granStr;
+float granMod(vec4 d, float pap){ float g = clamp(d.a / (dot(d.rgb, vec3(1./3.)) + 1e-4), 0., 1.); return mix(1., .6 + .8 * (1. - pap), g * u_granStr * .85); }
+`;
+const NJ_SHAPE = `
+uniform float u_shape, u_hard, u_seed;
+// brush tip footprint: 0 round, 1 flat (chisel edge along dir), 2 falling drop
+float tipMask(vec2 l, float r, vec2 dir, float p, float pap, out float along){
+  if(u_shape > 1.5){
+    float d = length(l) / r + (vnoise(v_docpx * .22 + u_seed * 3.) - .5) * .22 + (pap - .5) * .08;
+    along = 0.; return clamp(1. - d * d, 0., 1.);
+  }
+  vec2 e = length(dir) > .001 ? normalize(dir) : vec2(1,0);
+  if(u_shape > .5){
+    vec2 q = vec2(dot(l, e), dot(l, vec2(-e.y, e.x)));
+    float t = r * (.15 + .13 * p);
+    float ax = abs(q.x) / r + (vnoise(vec2(q.y * .6, u_seed * 5.)) - .5) * .07;
+    float ay = abs(q.y) / t + (pap - .5) * .18 + (vnoise(v_docpx * .3 + u_seed) - .5) * .15;
+    along = q.x / r;
+    return (1. - smoothstep(u_hard, 1., ax)) * (1. - smoothstep(.55, 1., ay));
+  }
+  along = dot(l, vec2(-e.y, e.x)) / r;
+  float d = length(l) / r + (pap - .5) * .1 + (vnoise(v_docpx * .15 + u_seed) - .5) * .08;
+  return 1. - smoothstep(u_hard, 1., d);
+}
+`;
+const NJ_FS_BRUSH = NJ_HEAD + NJ_NOISE + NJ_DAB_IN + NJ_SHAPE + `
+uniform vec3 u_pig; uniform float u_bw, u_gran, u_wAmt, u_pAmt, u_dFrac, u_stir;   // u_stir: dropped ink stirs the water it lands in (brushed paint does not)
+layout(location=0) out vec4 oW; layout(location=1) out vec4 oP; layout(location=2) out vec4 oD;
+void main(){
+  float r = v_a.z; if(length(v_local) > r * 1.12 + 1.) discard;
+  float p = v_a.w; float res = v_b.z; float k = v_b.w;
+  float pap = textureLod(u_paper, v_docpx / u_doc, u_plod).r;
+  float along; float fall = tipMask(v_local, r, v_b.xy, p, pap, along);
+  if(fall <= 0.) discard;
+  float bristle = vnoise(vec2(along * 9. + u_seed * 13., u_seed * 3.));
+  float thr = 1. - res * 1.7 + (bristle - .5) * .7 * (1. - res) * u_bw;
+  float m = fall * smoothstep(thr - .1, thr + .1, pap + (hash12(v_docpx) - .5) * .12) * k;
+  oW = vec4(u_wAmt * m * (.35 + .65*res) * (.5 + .5*p), 0., u_stir * m, 0.);
+  float pa = u_pAmt * m * (.5 + .5*res) * (.4 + .6*p);
+  vec4 pig = vec4(u_pig * pa, u_gran * dot(u_pig, vec3(1./3.)) * pa);
+  oP = pig * (1. - u_dFrac);
+  oD = pig * u_dFrac;   // part that soaks straight into the fibres (keeps tendrils crisp)
+}`;
+const NJ_FS_SIMERASE = NJ_HEAD + NJ_NOISE + NJ_DAB_IN + NJ_SHAPE + `
+uniform float u_aW, u_aP, u_aD, u_tissue, u_scratch;
+layout(location=0) out vec4 oW; layout(location=1) out vec4 oP; layout(location=2) out vec4 oD;
+void main(){
+  if(length(v_local) > v_a.z * 1.12 + 1.) discard;
+  float along; float m = tipMask(v_local, v_a.z, v_b.xy, v_a.w, .5, along) * v_b.w;
+  if(m <= 0.) discard;
+  if(u_tissue > 1.5){
+    // gouache cover: the same coverage the opaque paint gets on the layer
+    float pap = textureLod(u_paper, v_docpx / u_doc, u_plod).r;
+    float along2; float fall = tipMask(v_local, v_a.z, v_b.xy, v_a.w, pap, along2);
+    float bristle = vnoise(vec2(along2 * 11. + u_seed * 13., u_seed * 3.));
+    float res = v_b.z; float thr = 1. - res * 1.5 * (1. - .55 * u_scratch) + (bristle - .5) * (.8 * (1. - res) + .7 * u_scratch);
+    float dry = smoothstep(thr - .08, thr + .08, pap + (hash12(v_docpx) - .5) * .1);
+    float cov = clamp(fall * dry * u_aP * v_b.w * (.45 + .55 * v_a.w) * mix(.75 + .25 * bristle, .25 + .75 * bristle, u_scratch), 0., 1.);
+    oW = vec4(0); oP = vec4(0,0,0,cov); oD = vec4(0,0,0,cov); return;
+  }
+  if(u_tissue > .5){ vec2 q = v_docpx * .03 + u_seed * 7.; float c = fbm(q); float ridge = 1. - abs(fbm(q * 1.9 + 3.) * 2. - 1.);
+    m *= smoothstep(.42, .62, c * .55 + ridge * .5); }
+  m *= .5 + .5 * v_a.w;
+  oW = vec4(0,0,0, clamp(u_aW*m, 0., 1.)); oP = vec4(0,0,0, clamp(u_aP*m, 0., 1.)); oD = vec4(0,0,0, clamp(u_aD*m, 0., 1.));
+}`;
+// レイヤーの絵 → 定着した絵の具（吸収率）として読みこむ
+const WC_INIT=NJ_HEAD+`
+uniform sampler2D uL;in vec2 v;
+layout(location=0) out vec4 oW; layout(location=1) out vec4 oP; layout(location=2) out vec4 oD;
+void main(){vec4 c=texture(uL,v);vec3 t=mix(vec3(1),c.rgb,c.a);oW=vec4(0);oP=vec4(0);oD=vec4(-log(max(t,vec3(.004))),0);}`;
+// 計算結果 → レイヤーの絵（RGBA）
+const WC_OUT=NJ_HEAD+NJ_GRAN+`
+uniform sampler2D u_W,u_P,u_D,u_paper;in vec2 v;out vec4 o;
+void main(){vec2 t=vec2(v.x,1.-v.y);vec4 Wt=texture(u_W,t),Dt=texture(u_D,t),Pt=texture(u_P,t);float pap=texture(u_paper,t).r;
+ float wet=clamp(Wt.g,0.,1.);
+ vec3 A=(Dt.rgb*granMod(Dt,pap)+Pt.rgb)*(1.+.22*wet);
  vec3 T=exp(-max(A,vec3(0)));
  float al=1.-min(T.r,min(T.g,T.b));if(al<.002){o=vec4(0);return;}
- o=vec4(clamp((T-(1.-al))/al,0.,1.),al);}`
-};
+ o=vec4(clamp((T-(1.-al))/al,0.,1.),al);}`;
+// 紙の種類（ざらつき 0＝細目 → 50＝中目 → 100＝荒目）
+const WC_PAPERS=[
+ {scale:5, bump:.22,large:.15,fine:.3, fiber:.04,delta:.15,sigB:.35,sigV:.3, openB:.4, openV:.35,capK:.04,absorb:.1, sCost:.04},
+ {scale:9, bump:.8, large:.25,fine:.22,fiber:.08,delta:.12,sigB:.3, sigV:.35,openB:.35,openV:.4, capK:.05,absorb:.12,sCost:.04},
+ {scale:15,bump:1,  large:.4, fine:.2, fiber:.05,delta:.12,sigB:.3, sigV:.4, openB:.35,openV:.45,capK:.05,absorb:.12,sCost:.04}];
+function wcPaperPreset(){const g=Math.max(0,Math.min(100,SET.water.gr))/50,i=Math.min(1,Math.floor(g)),t=g-i,a=WC_PAPERS[i],b=WC_PAPERS[i+1],o={};
+ for(const k in a)o[k]=a[k]+(b[k]-a[k])*t;return o}
 function wcInit(){
  if(WC.ok!==null)return WC.ok;
  try{
   const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,alpha:true});
-  if(!gl)throw 0;if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))throw 0;
+  if(!gl)throw 0;if(!gl.getExtension('EXT_color_buffer_float'))throw 0;
   const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
   const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
-   const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace(/\[0\]$/,'')]=gl.getUniformLocation(p,a.name)}return{p,u}};
-  WC.P={};for(const k in WC_SH)WC.P[k]=prog(k==='dab'?WC_DAB_VS:WC_VS,WC_SH[k]);
-  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+   const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i),nm=a.name.replace(/\[0\]$/,'');u[nm]={loc:gl.getUniformLocation(p,a.name),type:a.type}}return{p,u}};
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  WC.P={paper:prog(WC_VS,NJ_FS_PAPER),simPaper:prog(WC_VS,NJ_FS_SIMPAPER),flux:prog(WC_VS,NJ_FS_FLUX),update:prog(WC_VS,NJ_FS_UPDATE),finalize:prog(WC_VS,NJ_FS_FINALIZE),
+   reduce:prog(WC_VS,NJ_FS_REDUCE),brush:prog(WC_DAB_VS,NJ_FS_BRUSH),erase:prog(WC_DAB_VS,NJ_FS_SIMERASE),init:prog(WC_VS,WC_INIT),out:prog(WC_VS,WC_OUT)};
   WC.gl=gl;WC.cv=cv;WC.ok=true;
  }catch(e){console.warn('watercolor',e);WC.ok=false}
  return WC.ok;
 }
-function wcTex(fmt){const gl=WC.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
- if(fmt==='f')gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,W,H,0,gl.RGBA,gl.HALF_FLOAT,null);
- else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+// uniform をまとめて設定（数・配列・テクスチャ）
+function wcUse(name,un){const gl=WC.gl,P=WC.P[name];gl.useProgram(P.p);let unit=0;
+ for(const k in un){const e=P.u[k];if(!e)continue;const v=un[k];
+  if(v instanceof WebGLTexture){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,v);gl.uniform1i(e.loc,unit);unit++}
+  else if(typeof v==='number'){if(e.type===gl.INT||e.type===gl.INT_VEC2)gl.uniform1i(e.loc,v);else gl.uniform1f(e.loc,v)}
+  else if(v.length===2){if(e.type===gl.INT_VEC2)gl.uniform2i(e.loc,v[0],v[1]);else gl.uniform2f(e.loc,v[0],v[1])}
+  else if(v.length===3)gl.uniform3f(e.loc,v[0],v[1],v[2]);else if(v.length===4)gl.uniform4f(e.loc,v[0],v[1],v[2],v[3])}}
+function wcQuad(){WC.gl.drawArrays(WC.gl.TRIANGLE_STRIP,0,4)}
+function wcTex(w,h,lin){const gl=WC.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ if(lin==='b')gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+ const f=lin?gl.LINEAR:gl.NEAREST;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
-function wcFbo(a,b){const gl=WC.gl,f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,a,0);
- if(b)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,b,0);gl.drawBuffers(b?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0]);return f}
-// 水彩の計算用の紙（見た目には出さない）：R＝まるっこい凸凹、G＝紙の繊維（水がつたって毛羽立つように広がる筋）
-function wcPaper(){
- // 紙のくぼみ：細かい粒（2px前後）＋ゆるいうねりを少し
- const c=mk(),x=c.getContext('2d');x.filter='blur(3px) contrast(2.2)';x.drawImage(paperH,0,0);x.filter='none';
- {const g=mk(Math.ceil(W/2),Math.ceil(H/2)),gx=g.getContext('2d'),im=gx.createImageData(g.width,g.height);
-  for(let i=0;i<im.data.length;i+=4){const r=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=r;im.data[i+3]=255}
-  gx.putImageData(im,0,0);x.globalAlpha=.55;x.imageSmoothingEnabled=true;x.filter='blur(1px) contrast(1.3)';x.drawImage(g,0,0,W,H);x.filter='none';x.globalAlpha=1}
- const blob=x.getImageData(0,0,W,H);
- const f=mk(),y=f.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,W,H);y.lineCap='round';
- const n=Math.round(W*H/60);   // 繊維の本数
- for(let i=0;i<n;i++){const x0=Math.random()*W,y0=Math.random()*H,a=Math.random()*Math.PI,L=5+Math.random()*26,bend=(Math.random()-.5)*.8;
-  y.strokeStyle=`rgba(255,255,255,${(.25+Math.random()*.55).toFixed(2)})`;y.lineWidth=.5+Math.random()*1.1;
-  y.beginPath();y.moveTo(x0,y0);y.quadraticCurveTo(x0+Math.cos(a+bend)*L*.5,y0+Math.sin(a+bend)*L*.5,x0+Math.cos(a)*L,y0+Math.sin(a)*L);y.stroke()}
- const fd=y.getImageData(0,0,W,H).data,d=blob.data;for(let i=0;i<d.length;i+=4){d[i+1]=fd[i];d[i+3]=255}
- x.putImageData(blob,0,0);return c}
+function wcFbo(ts){const gl=WC.gl,f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+ ts.forEach((t,i)=>gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0));gl.drawBuffers(ts.map((t,i)=>gl.COLOR_ATTACHMENT0+i));return f}
+function wcTarget(f){const gl=WC.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,f)}
+const WC_RED=48;
 function wcAlloc(){
  const gl=WC.gl;if(WC.w===W&&WC.h===H)return;
  if(WC.tex)WC.tex.forEach(t=>gl.deleteTexture(t));if(WC.fbs)WC.fbs.forEach(f=>gl.deleteFramebuffer(f));
  WC.cv.width=W;WC.cv.height=H;
- const A=[wcTex('f'),wcTex('f')],D=[wcTex('f'),wcTex('f')],I=wcTex('f'),T=wcTex('f'),P=wcTex('b'),L=wcTex('b');
- {gl.bindTexture(gl.TEXTURE_2D,P);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,wcPaper())}
- WC.A=A;WC.D=D;WC.I=I;WC.T=T;WC.Pt=P;WC.Lt=L;WC.tex=[...A,...D,I,T,P,L];
- WC.fAD=[wcFbo(A[0],D[0]),wcFbo(A[1],D[1])];WC.fIT=wcFbo(I,T);WC.fbs=[...WC.fAD,WC.fIT];WC.w=W;WC.h=H;
+ WC.Wt=[wcTex(W,H),wcTex(W,H)];WC.Pt=[wcTex(W,H),wcTex(W,H)];WC.Dt=[wcTex(W,H),wcTex(W,H)];WC.Ft=[wcTex(W,H),wcTex(W,H)];
+ WC.paper=wcTex(W,H,true);WC.spA=wcTex(W,H);WC.spE=wcTex(W,H);WC.Lt=wcTex(W,H,'b');WC.red=wcTex(WC_RED,WC_RED);
+ WC.fSim=[wcFbo([WC.Wt[0],WC.Pt[0],WC.Dt[0]]),wcFbo([WC.Wt[1],WC.Pt[1],WC.Dt[1]])];WC.fF=[wcFbo([WC.Ft[0]]),wcFbo([WC.Ft[1]])];
+ WC.fPaper=wcFbo([WC.paper]);WC.fSp=wcFbo([WC.spA,WC.spE]);WC.fRed=wcFbo([WC.red]);
+ WC.tex=[...WC.Wt,...WC.Pt,...WC.Dt,...WC.Ft,WC.paper,WC.spA,WC.spE,WC.Lt,WC.red];WC.fbs=[...WC.fSim,...WC.fF,WC.fPaper,WC.fSp,WC.fRed];
+ WC.w=W;WC.h=H;WC.paperKey='';WC.spKey='';WC.seed0=Math.random()*100;
 }
-function wcUse(name,tex){const gl=WC.gl,P=WC.P[name];gl.useProgram(P.p);let i=0;for(const k in tex){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[k]);gl.uniform1i(P.u[k],i);i++}return P.u}
-function wcQuad(){WC.gl.drawArrays(WC.gl.TRIANGLE_STRIP,0,4)}
-function wcClearIT(){const gl=WC.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fIT);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+// 計算のパラメータ（にじみ帖の simParams と同じ考え方）
+function wcParams(){const S=SET.water,pp=wcPaperPreset(),bleed=Math.max(.05,S.sp/55),dry=8/Math.max(1,S.dry);
+ return{pp,g:.14,damp:.9,slope:.05,openB:pp.openB/(.6+.4*bleed),openV:pp.openV/(.6+.4*bleed),fiberThr:0,
+  evap:.00024*dry,edgeEvap:6,absorb:pp.absorb,sCost:pp.sCost,capK:Math.min(.95,pp.capK*4*bleed),
+  delta:pp.delta/(.5+.5*bleed),sigB:pp.sigB/(.6+.4*bleed),sigV:pp.sigV/(.6+.4*bleed),evapS:.0009*dry,
+  vein:(S.edge||0)/100*1.5,dep:.001,depDry:.1,desorb:.0012,pdiff:Math.min(.16,.1*bleed),bloom:3.5,granStr:.4+.8*S.gr/100}}
+function wcPrep(){
+ const gl=WC.gl,p=wcParams(),k1=SET.water.gr+'';gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
+ if(WC.paperKey!==k1){const pp=p.pp;wcTarget(WC.fPaper);
+  wcUse('paper',{u_seed:WC.seed0,u_scale:pp.scale,u_bump:pp.bump,u_large:pp.large,u_fine:pp.fine,u_fiber:pp.fiber,u_off:[0,0]});wcQuad();WC.paperKey=k1;WC.spKey=''}
+ const k2=p.vein+'';if(WC.spKey!==k2){wcTarget(WC.fSp);wcUse('simPaper',{u_paper:WC.paper,u_plod:0,u_res:1,u_vein:p.vein,u_fiberThr:p.fiberThr,u_size:[W,H]});wcQuad();WC.spKey=k2}
+}
 function wcStart(L){
- WC.load=1;WC.lp=null;WC.dv=null;WC.seed=Math.random()*97;   // ひと筆ごとに筆へ絵の具を含ませ直す
+ WC.lp=null;WC.dir=[1,0];WC.res=1;WC.carry=0;WC.seed=Math.random()*100;   // ひと筆ごとに筆へ絵の具を含ませ直す
  if(WC.active&&WC.L===L)return true;
  wcFinish();
  if(W*H>4.3e6){toast('キャンバスが大きすぎて、水彩は使えないよ（約2000×2000まで）');return false}
  if(!wcInit()){toast('このブラウザでは水彩が使えないみたい…（WebGL2が必要）');return false}
- wcAlloc();const gl=WC.gl;gl.viewport(0,0,W,H);gl.disable(gl.BLEND);
+ wcAlloc();const gl=WC.gl;gl.viewport(0,0,W,H);wcPrep();
  gl.bindTexture(gl.TEXTURE_2D,WC.Lt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.canvas);
- gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[0]);wcUse('init',{uL:WC.Lt});wcQuad();
- wcClearIT();WC.s=0;WC.L=L;WC.active=true;WC.q=[];
+ for(let i=0;i<2;i++){wcTarget(WC.fSim[i]);wcUse('init',{uL:WC.Lt});wcQuad();wcTarget(WC.fF[i]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+ WC.si=0;WC.fi=0;WC.L=L;WC.active=true;WC.q=[];WC.rect=null;WC.lt=0;WC.acc=0;WC.fc=0;WC.until=performance.now()+3e4;
  if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
  return true;
 }
-function wcParams(){const S=SET.water;return{
- uK:.06+.17*S.sp/100,uPD:.05+.2*S.sp/100,uThr:.03,uEvap:1/(60*5*Math.max(1,S.dry))*1.3,uDep:.004+.01*(1-S.sp/100),uGran:S.gr/100*1.4,uEdge:.07+.2*S.edge/100,uRough:S.gr/100,uLift:.0005,uFade:1/(60*5*Math.max(1,S.dry)*.6)}}
-function wcStep(dryAll){
- const gl=WC.gl,pr=wcParams(),s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);
- const u=wcUse('flow',{uA:WC.A[s],uD:WC.D[s],uP:WC.Pt});gl.uniform2f(u.uPx,1/W,1/H);
- for(const k of ['uK','uThr','uEvap','uDep','uGran','uEdge','uRough','uLift','uPD','uFade'])gl.uniform1f(u[k],pr[k]);gl.uniform1f(u.uDryAll,dryAll?1:0);
- wcQuad();WC.s=1-s}
+function wcGrow(x0,y0,x1,y1){const r=WC.rect;WC.rect=r?[Math.min(r[0],x0),Math.min(r[1],y0),Math.max(r[2],x1),Math.max(r[3],y1)]:[x0,y0,x1,y1]}
+function wcStep(){
+ const gl=WC.gl,p=wcParams();if(!WC.rect)return;
+ let r=WC.rect;r=WC.rect=[Math.max(0,r[0]-1),Math.max(0,r[1]-1),Math.min(W,r[2]+1),Math.min(H,r[3]+1)];
+ const x0=Math.floor(r[0]),y0=Math.floor(r[1]);gl.enable(gl.SCISSOR_TEST);gl.scissor(x0,y0,Math.ceil(r[2])-x0,Math.ceil(r[3])-y0);gl.disable(gl.BLEND);
+ WC.time=((WC.time||0)+.618)%97;WC.clock=((WC.clock||0)+1)%1e5;
+ wcTarget(WC.fF[1-WC.fi]);
+ wcUse('flux',{u_W:WC.Wt[WC.si],u_F:WC.Ft[WC.fi],u_sp:WC.spA,u_paper:WC.paper,u_plod:0,u_res:1,u_vein:p.vein,u_g:p.g,u_damp:p.damp,u_slope:p.slope,u_openB:p.openB,u_openV:p.openV,u_fiberThr:p.fiberThr,u_time:WC.time,u_tilt:[0,0],u_breach:99,u_film:0});
+ wcQuad();WC.fi=1-WC.fi;
+ wcTarget(WC.fSim[1-WC.si]);
+ wcUse('update',{u_W:WC.Wt[WC.si],u_F:WC.Ft[WC.fi],u_P:WC.Pt[WC.si],u_D:WC.Dt[WC.si],u_sp:WC.spA,u_se:WC.spE,u_paper:WC.paper,u_plod:0,u_res:1,u_vein:p.vein,u_fiberThr:p.fiberThr,
+  u_evap:p.evap,u_edgeEvap:p.edgeEvap,u_absorb:p.absorb,u_sCost:p.sCost,u_capK:p.capK,u_delta:p.delta,u_sigB:p.sigB,u_sigV:p.sigV,u_evapS:p.evapS,
+  u_dep:p.dep,u_depDry:p.depDry,u_desorb:p.desorb,u_pdiff:p.pdiff,u_granStr:p.granStr,u_bloom:p.bloom,u_pdrag:1,u_swirl:0,u_thinSlow:0,u_time:WC.clock});
+ wcQuad();WC.si=1-WC.si;gl.disable(gl.SCISSOR_TEST);
+}
+// どれくらい濡れているか読みとる：乾いたら確定、ぬれている範囲だけ計算する
+function wcCheck(){
+ const gl=WC.gl,p=wcParams(),bx=Math.ceil(W/WC_RED),by=Math.ceil(H/WC_RED);gl.viewport(0,0,WC_RED,WC_RED);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
+ wcTarget(WC.fRed);wcUse('reduce',{u_W:WC.Wt[WC.si],u_block:[bx,by]});wcQuad();
+ const b=WC.rb||(WC.rb=new Float32Array(WC_RED*WC_RED*4));gl.readPixels(0,0,WC_RED,WC_RED,gl.RGBA,gl.FLOAT,b);gl.viewport(0,0,W,H);
+ let mh=0,ms=0,r=null;
+ for(let j=0;j<WC_RED;j++)for(let i=0;i<WC_RED;i++){const k=(j*WC_RED+i)*4,h=b[k],s=b[k+1];if(h>mh)mh=h;if(s>ms)ms=s;
+  if(h>1e-5||s>0){const x0=(i-1)*bx,y0=(j-1)*by,x1=(i+2)*bx,y1=(j+2)*by;r=r?[Math.min(r[0],x0),Math.min(r[1],y0),Math.max(r[2],x1),Math.max(r[3],y1)]:[x0,y0,x1,y1]}}
+ if(r)WC.rect=[Math.max(0,r[0]),Math.max(0,r[1]),Math.min(W,r[2]),Math.min(H,r[3])];
+ const steps=mh>1e-4?mh*1.1/p.evap+ms/p.evapS:Math.max(0,ms-p.delta*.5)/p.evapS;
+ WC.until=performance.now()+steps/120*1000;
+ return mh<1e-4&&ms<p.delta*.5;
+}
 function wcOut(){
- const gl=WC.gl,s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- const u=wcUse('out',{uA:WC.A[s],uD:WC.D[s],uP:WC.Pt});gl.uniform1f(u.uGran,SET.water.gr/100);gl.uniform1f(u.uRo,SET.water.gr/100);wcQuad();
+ const gl=WC.gl;gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ wcUse('out',{u_W:WC.Wt[WC.si],u_P:WC.Pt[WC.si],u_D:WC.Dt[WC.si],u_paper:WC.paper,u_granStr:wcParams().granStr});wcQuad();
  const L=WC.L;L.ctx.clearRect(0,0,W,H);L.ctx.drawImage(WC.cv,0,0)}
-function wcFrame(){
- WC.raf=0;if(!WC.active)return;const gl=WC.gl;gl.viewport(0,0,W,H);
- if(WC.q.length){
-  gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-  const u=wcUse('dab',{uP:WC.Pt});gl.uniform2f(u.uS,W,H);gl.uniform1f(u.uRo,SET.water.gr/100);
-  for(const d of WC.q){gl.uniform2f(u.uC,d.x,d.y);gl.uniform1f(u.uR,d.r);gl.uniform1f(u.uAsp,d.asp);gl.uniform1f(u.uAng,d.ang);gl.uniform1f(u.uTis,d.tis);gl.uniform1f(u.uDryB,d.dry||0);gl.uniform1f(u.uBr,d.br||0);gl.uniform1f(u.uDa,d.da||0);gl.uniform1f(u.uSeed,WC.seed||0);gl.uniform4f(u.uAdd,d.a[0],d.a[1],d.a[2],d.a[3]);wcQuad()}
-  gl.disable(gl.BLEND);WC.q=[];
-  const s=WC.s;gl.bindFramebuffer(gl.FRAMEBUFFER,WC.fAD[1-s]);const ui=wcUse('inject',{uA:WC.A[s],uD:WC.D[s],uI:WC.I,uT:WC.T});gl.uniform1f(ui.uLiftT,.3);gl.uniform1f(ui.uRew,SET.water.kind==='water'?.1:.05);gl.uniform1f(ui.uCap,SET.water.kind==='water'?.25+.5*SET.water.wa/100:0);gl.uniform1f(ui.uPaint,(SET.water.kind==='round'||SET.water.kind==='flat')&&!(WC.dryW>.02)?1:0);gl.uniform1f(ui.uWb,WC.wb||.15);gl.uniform1f(ui.uDryW,WC.dryW||0);wcQuad();WC.s=1-s;wcClearIT();
- }
- for(let i=0;i<5;i++)wcStep(false);
- const now=performance.now();
- if(!stroke&&now>WC.until){wcStep(true);wcOut();WC.active=false;const L=WC.L;updThumb(L);dirty();tlSnap();render();updWetChip();return}
+// ためた筆あとを、水・絵の具として紙に置く
+function wcFlush(){
+ if(!WC.q.length)return;const gl=WC.gl,S=SET.water,k=S.kind,doc=[W,H];gl.disable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
+ wcTarget(WC.fSim[WC.si]);
+ const [cr,cg,cb]=hexRgb(color),abs=[cr,cg,cb].map(v=>-Math.log(Math.max(v/255,.012)));
+ const water=S.wa*1.4,conc=S.pg*1.6,fk=k==='flat'?1.8:1;
+ const shape={u_shape:k==='flat'?1:0,u_hard:k==='water'?.7:k==='flat'?.86:.78,u_plod:0,u_seed:WC.seed%10};
+ if(k==='tissue'){gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);wcUse('erase',{u_doc:doc,u_paper:WC.paper,u_aW:.4*.7,u_aP:.32*.7,u_aD:.05*.7,u_tissue:1,u_scratch:0,...shape,u_hard:.55})}
+ else{gl.blendFunc(gl.ONE,gl.ONE);
+  const wa=fk*(water/100)*(k==='water'?.1:.09),pa=k==='water'?0:fk*(conc/100)*.05;
+  wcUse('brush',{u_doc:doc,u_paper:WC.paper,u_pig:abs,u_gran:.3,u_bw:(S.kas||'brush')==='brush'?2.2:0,u_wAmt:wa,u_pAmt:pa,u_dFrac:0,u_stir:0,...shape})}
+ const P=WC.P[k==='tissue'?'erase':'brush'];
+ for(const d of WC.q){gl.uniform4f(P.u.v_a.loc,d.x,d.y,d.r,d.p);gl.uniform4f(P.u.v_b.loc,d.bx,d.by,d.res,d.k);wcQuad()}
+ gl.disable(gl.BLEND);WC.q=[];
+}
+function wcFrame(now){
+ WC.raf=0;if(!WC.active)return;const gl=WC.gl;gl.viewport(0,0,W,H);now=now||performance.now();
+ const dt=WC.lt?Math.min(.1,Math.max(0,(now-WC.lt)/1000)):1/60;WC.lt=now;WC.acc+=dt*120;let n=Math.floor(WC.acc);if(n>4){n=4;WC.acc=0}else WC.acc-=n;
+ wcFlush();
+ for(let i=0;i<n;i++)wcStep();
+ if(!stroke&&++WC.fc%15===0&&wcCheck()){wcFinal();return}
  wcOut();schedule();updWetChip();
  WC.raf=requestAnimationFrame(wcFrame);
 }
+// 乾かしきって、レイヤーの絵として確定する
+function wcFinal(){
+ const gl=WC.gl;gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
+ wcTarget(WC.fSim[1-WC.si]);wcUse('finalize',{u_P:WC.Pt[WC.si],u_D:WC.Dt[WC.si]});wcQuad();WC.si=1-WC.si;
+ wcOut();WC.active=false;if(WC.raf){cancelAnimationFrame(WC.raf);WC.raf=0}const L=WC.L;updThumb(L);dirty();tlSnap();render();updWetChip()}
 // ほかの道具で同じレイヤーをさわる前などに、いまの状態ですぐ乾かして確定する
-function wcFinish(){if(!WC.active)return;const gl=WC.gl;gl.viewport(0,0,W,H);
- if(WC.q.length){WC.until=0;wcFrame();if(!WC.active)return}
- wcStep(true);wcOut();WC.active=false;if(WC.raf){cancelAnimationFrame(WC.raf);WC.raf=0}updThumb(WC.L);render();updWetChip()}
+function wcFinish(){if(!WC.active)return;wcFlush();wcFinal()}
 const wcGuard=()=>{if(WC.active)wcFinish()};
+function wcPush(x,y,r,p,res){
+ const S=SET.water;let bx=WC.dir[0],by=WC.dir[1],k=1;
+ if(S.kind==='flat'){const a=-Math.PI/4,ex=Math.cos(a),ey=Math.sin(a);bx=ex;by=ey;const dl=Math.hypot(WC.dir[0],WC.dir[1])||1,dx=WC.dir[0]/dl,dy=WC.dir[1]/dl,t=r*(.15+.13*p);
+  const ext=2*(r*Math.abs(dx*ex+dy*ey)+t*Math.abs(-dx*ey+dy*ex)),sp=Math.max(.6,r*.07);k=Math.max(.05,Math.min(3,9.4*sp/Math.max(ext,2*t)))}
+ WC.q.push({x,y,r,p,bx,by,res,k});wcGrow(x-r*1.2-4,y-r*1.2-4,x+r*1.2+4,y+r*1.2+4);
+}
+// 筆あと1つ（ペンの点）：にじみ帖と同じ間隔で、間を細かく埋めながら置く
 function wcDab(x,y,r,pr){
- const S=SET.water,k=S.kind,[cr,cg,cb]=hexRgb(color),abs=[cr,cg,cb].map(v=>-Math.log(Math.max(v/255,.02)));
- const water=(.25+1.1*S.wa/100)*(.45+.55*pr)*.22,pig=(S.pg/100)*1.25*(.35+.65*pr);
- // 筆の含み：描き進むほど水と絵の具が減り、減ってくると紙の山にだけ付く（かすれ）
- let ld=1;if(k!=='water'&&k!=='tissue'){if(WC.lp){const dx=x-WC.lp[0],dy=y-WC.lp[1],dd=Math.hypot(dx,dy);if(dd>.01){const nx=dx/dd,ny=dy/dd;WC.dv=WC.dv?[WC.dv[0]*.7+nx*.3,WC.dv[1]*.7+ny*.3]:[nx,ny]}WC.load=Math.max(0,WC.load-dd/(Math.max(r,3)*2*(9+22*S.wa/100)))}WC.lp=[x,y];ld=WC.load}
- const d={x,y,r,asp:1,ang:0,tis:0,a:[0,0,0,0],dry:Math.min(.55,Math.max(0,(.4-ld)/.4))};
- if((S.kas||'brush')==='brush'){d.dry=Math.min(.75,Math.max(0,(.45-ld)/.4));d.br=1}   // 毛束：筋のかすれ（少し早めに始まる）
- if(k!=='water'&&k!=='tissue'&&S.kz)d.dry=Math.max(d.dry,Math.sqrt(S.kz/100)*(d.br?.75:.55));   // 「かすれ」スライダー：描きはじめからかすれさせる
- d.da=WC.dv?Math.atan2(WC.dv[1],WC.dv[0]):0;
- if(k==='flat'){d.asp=.32;d.ang=-.785}
- if(k==='tissue'){d.tis=.16*(.4+.6*pr)}
- else if(k==='water'){d.a=[0,0,0,water*1.3]}
- else{const lw=S.kz?Math.min(ld,Math.max(0,1-S.kz/100*1.5)):ld,wl=water*(.25+.75*lw),pl=water*(.75+.25*ld)*(1+d.dry*.8);d.a=[abs[0]*pig*pl,abs[1]*pig*pl,abs[2]*pig*pl,wl];WC.wb=wl;WC.dryW=d.dry}   // 含みが減ると水は減るけど色は濃いまま（かすれ）
- WC.q.push(d);
- WC.until=performance.now()+S.dry*1000*1.6+800;
+ const S=SET.water,k=S.kind,flat=k==='flat',paint=k==='round'||flat;
+ const sp=flat?Math.max(.6,r*.07):k==='tissue'?Math.max(2,r*.3):Math.max(.7,r*.18);
+ const step=(qx,qy)=>{
+  if(paint){const load=S.wa*1.4/100,cap=(260+2600*load)*(flat?2.2:1);WC.res=Math.max(.02,WC.res-sp*(.3+.7*pr)*Math.sqrt(r/14)/cap)}
+  let res=WC.res;if(paint&&S.kz)res=Math.min(res,.6-.45*S.kz/100);   // はじめからかすれ
+  wcPush(qx,qy,r,pr,paint?res:1)};
+ if(!WC.lp){WC.lp=[x,y];step(x,y)}
+ else{const ax=WC.lp[0],ay=WC.lp[1],dx=x-ax,dy=y-ay,L=Math.hypot(dx,dy);
+  if(L>1e-3){const nx=dx/L,ny=dy/L;WC.dir=[WC.dir[0]+(nx-WC.dir[0])*.5,WC.dir[1]+(ny-WC.dir[1])*.5];
+   let d=WC.carry;while(d<=L){const t=d/L;step(ax+dx*t,ay+dy*t);d+=sp}WC.carry=d-L;WC.lp=[x,y]}}
+ WC.until=Math.max(WC.until,performance.now()+2000);
  if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
 }
 
