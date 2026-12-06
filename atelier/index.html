@@ -815,13 +815,16 @@ let rq=false;function schedule(){if(!rq){rq=true;requestAnimationFrame(()=>{rq=f
 /* ---------- 元に戻す ---------- */
 const undoS=[],redoS=[];const MAXU=40;
 const usz=a=>((a.before&&a.before.data)?a.before.data.length:0)+((a.after&&a.after.data)?a.after.data.length:0);
-function pushU(a){undoS.push(a);redoS.length=0;tlSnap();
+// 自動保存の高速化：レイヤーが変わったら「版」を進める。保存のとき、版が変わっていないレイヤーは前に作ったPNGを使い回す
+function touch(L){if(!L)return;if(L.isMask)L=L.owner;if(L)L.sv=(L.sv||0)+1}
+function touchAct(a){if(!a)return;touch(a.L);touch(a.upper);touch(a.lower);if(a.items)a.items.forEach(it=>touch(it.L));if(a.acts)a.acts.forEach(touchAct)}
+function pushU(a){touchAct(a);undoS.push(a);redoS.length=0;tlSnap();
  let tot=0;for(const u of undoS)tot+=usz(u);
  while(undoS.length>1&&(undoS.length>MAXU||tot>300e6)){tot-=usz(undoS.shift())}   // 記録が大きくなりすぎたら古いものから捨てる（約300MBまで）
  updU();dirty()}
 function updU(){$('undoBtn').disabled=!undoS.length;$('redoBtn').disabled=!redoS.length}
 function byId(id){return layers.find(l=>l.id===id)}
-function doAct(a,back){
+function doAct(a,back){touchAct(a);
  if(a.t==='px'){const L=a.L;if(back&&!a.after)a.after=snap(L,a.r);restoreSnap(L,a.r,back?a.before:a.after);updThumb(L)}   // やり直し用の「後」は、戻すときに初めて記録する
  else if(a.t==='add'){if(back){layers.splice(layers.indexOf(a.L),1)}else layers.splice(a.i,0,a.L);cur=Math.min(back?a.prev:a.i,layers.length-1)}
  else if(a.t==='del'){if(back){layers.splice(a.i,0,a.L);cur=a.i}else{layers.splice(a.i,1);cur=Math.min(a.i,layers.length-1)}}
@@ -1003,7 +1006,7 @@ const pcan=mk(1,1),pctx=pcan.getContext('2d',{willReadFrequently:true});
 const snapC=document.createElement('canvas'),snapX=snapC.getContext('2d',{willReadFrequently:true});
 function fitSnap(w,h){if(snapC.width<w||snapC.height<h){snapC.width=Math.max(snapC.width,w);snapC.height=Math.max(snapC.height,h)}}
 function snap(L,r){fitSnap(r.w,r.h);snapX.clearRect(0,0,r.w,r.h);snapX.drawImage(L.canvas,r.x,r.y,r.w,r.h,0,0,r.w,r.h);return snapX.getImageData(0,0,r.w,r.h)}
-function restoreSnap(L,r,img){fitSnap(r.w,r.h);snapX.putImageData(img,0,0);L.ctx.clearRect(r.x,r.y,r.w,r.h);L.ctx.drawImage(snapC,0,0,r.w,r.h,r.x,r.y,r.w,r.h)}
+function restoreSnap(L,r,img){touch(arguments[0]);fitSnap(r.w,r.h);snapX.putImageData(img,0,0);L.ctx.clearRect(r.x,r.y,r.w,r.h);L.ctx.drawImage(snapC,0,0,r.w,r.h,r.x,r.y,r.w,r.h)}
 // 前の画面更新から新しく描いたところ（ここだけ計算し直せば軽い）
 function markDirty(s,x,y,r){const d=s.dd||(s.dd=[1e9,1e9,-1e9,-1e9]);d[0]=Math.min(d[0],x-r-2);d[1]=Math.min(d[1],y-r-2);d[2]=Math.max(d[2],x+r+2);d[3]=Math.max(d[3],y+r+2)}
 function clearBuf(){if(stroke){stroke.full=true;stroke.dd=null}bctx.globalAlpha=1;bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,W,H);if(stroke&&stroke.wash){bctx.fillStyle='#000';bctx.fillRect(0,0,W,H)}}
@@ -2254,14 +2257,15 @@ function openDB(){return new Promise(res=>{try{const r=indexedDB.open('nagisa-at
 const idb=(store,mode,fn)=>new Promise(res=>{try{const tx=db.transaction(store,mode),st=tx.objectStore(store),rq=fn(st);if(mode==='readonly'){rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)}else{tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}}catch(e){res(null)}});
 const newId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function setCur(id,name){curId=id;curName=name||'無題';try{localStorage.setItem('nagisa-cur',id)}catch(e){}}
-function dirty(){$('saved').textContent='';clearTimeout(saveT);saveT=setTimeout(saveDoc,1500)}
+function dirty(){$('saved').textContent='';clearTimeout(saveT);saveT=setTimeout(saveDoc,2500)}
 const toBlobP=(c,type='image/png')=>new Promise(r=>c.toBlob(r,type));
 function thumbCanvas(max=240){const k=Math.min(max/W,max/H,1),c=mk(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)));c.getContext('2d').drawImage(view,0,0,c.width,c.height);return c}
+async function encLayer(L,key,c){const v=L.sv||0,k=L[key];if(k&&k.c===c&&k.v===v)return k.b;const b=await toBlobP(c);L[key]={c,v,b};return b}
 async function saveDoc(){
- if(!db||!curId)return;if(WC.active){dirty();return}   // 水彩が乾くまでは保存を少し待つ
+ if(!db||!curId)return;if(WC.active||stroke||XF||MESH||TX.cur||GR.st||SH.st||LQ.st){dirty();return}   // 描いている途中・水彩が乾くまでは保存を少し待つ
  clearTimeout(saveT);saveT=null;
  try{
-  const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await toBlobP(L.canvas),maskOn:L.maskOn,mask:L.mask?await toBlobP(L.mask):null})));
+  const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await encLayer(L,'bc',L.canvas),maskOn:L.maskOn,mask:L.mask?await encLayer(L,'mbc',L.mask):null})));
   const thumb=await toBlobP(thumbCanvas());
   const ok=await idb('works','readwrite',st=>st.put({id:curId,name:curName,w:W,h:H,paper,cur,lnum,layers:ls,folders,fuid,thumb,t:Date.now()}));
   $('saved').textContent=ok?'☁ 自動保存ずみ':'⚠ 自動保存できなかった';
@@ -2523,7 +2527,7 @@ function adjDlg(startTab){wcGuard();
 const TL={rec:{},max:720};try{Object.assign(TL,JSON.parse(localStorage.getItem('nagisa-tl')||'{}'))}catch(e){}
 const saveTL=()=>{try{localStorage.setItem('nagisa-tl',JSON.stringify({rec:TL.rec}))}catch(e){}};
 let tlT=null,tlBusy=false;
-function tlSnap(){if(!db||!curId||!TL.rec[curId])return;clearTimeout(tlT);tlT=setTimeout(tlCapture,250)}
+function tlSnap(){if(!db||!curId||!TL.rec[curId])return;clearTimeout(tlT);tlT=setTimeout(tlCapture,700)}
 async function tlCapture(){
  if(tlBusy){tlSnap();return}tlBusy=true;
  try{const k=Math.min(1,TL.max/Math.max(W,H)),c=mk(Math.max(2,Math.round(W*k)),Math.max(2,Math.round(H*k))),x=c.getContext('2d');
@@ -3078,7 +3082,7 @@ function wcCheck(){
 function wcOut(){
  const gl=WC.gl;gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  wcUse('out',{u_W:WC.Wt[WC.si],u_P:WC.Pt[WC.si],u_D:WC.Dt[WC.si],u_paper:WC.paper,u_granStr:wcParams().granStr});wcQuad();
- const L=WC.L;L.ctx.clearRect(0,0,W,H);L.ctx.drawImage(WC.cv,0,0);if(SM.on&&WC.base)selClip(L.ctx,{x:0,y:0,w:W,h:H},WC.base)}
+ const L=WC.L;touch(L);L.ctx.clearRect(0,0,W,H);L.ctx.drawImage(WC.cv,0,0);if(SM.on&&WC.base)selClip(L.ctx,{x:0,y:0,w:W,h:H},WC.base)}
 // ためた筆あとを、水・絵の具として紙に置く
 function wcFlush(){
  if(!WC.q.length)return;const gl=WC.gl,S=SET.water,k=S.kind,doc=[W,H];gl.disable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
