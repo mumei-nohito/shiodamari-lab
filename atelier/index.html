@@ -328,6 +328,7 @@ body.nopanel #panel{display:none}
 <symbol id="i-mesh" viewBox="0 0 24 24"><path d="M4 5c5-2 11 2 16 0M4 12c5-2 11 2 16 0M4 19c5-2 11 2 16 0M5 4c-2 5 2 11 0 16M12 4c-2 5 2 11 0 16M19 4c-2 5 2 11 0 16"/></symbol>
 <symbol id="i-liquify" viewBox="0 0 24 24"><path d="M3 12c3-6 6 6 9 0s6 6 9 0"/><path d="M3 18c3-4 6 4 9 0s6 4 9 0" opacity=".6"/><path d="M3 6c3-4 6 4 9 0s6 4 9 0" opacity=".6"/></symbol>
 <symbol id="i-grad" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 5v14M11 5v14M15 5v14" opacity=".75"/><path d="M18 5v14" opacity=".35"/></symbol>
+<symbol id="i-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
 <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
 <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3.3-5a1.5 1.5 0 0 1 2.5-1.7L8 14"/></symbol>
 <symbol id="i-marker" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="1.2"/><path d="M9 6h6"/><path d="M9.6 15l-.6 4h6l-.6-4"/><path d="M10 19l2 3 2-3"/></symbol>
@@ -444,12 +445,13 @@ body.nopanel #panel{display:none}
  <button class="tool" data-tool="mesh" data-short="メッシュ"><span class="ic"><svg class="ico"><use href="#i-mesh"/></svg></span><span class="nm">メッシュ変形</span></button>
  <button class="tool" data-tool="liquify"><span class="ic"><svg class="ico"><use href="#i-liquify"/></svg></span><span class="nm">ゆがみ</span></button>
  </div>
+ <button class="tool" data-tool="shape"><span class="ic"><svg class="ico"><use href="#i-shape"/></svg></span><span class="nm">図形</span></button>
  <button class="tool" data-tool="hand" title="手のひら（スペースを押しながら）"><span class="ic"><svg class="ico"><use href="#i-hand"/></svg></span><span class="nm">手のひら</span></button>
 </nav>
 <main id="stage">
  <div id="board"><canvas id="view"></canvas></div>
  <canvas id="ovl"></canvas>
- <div id="optbar"><div id="obSel" style="display:flex;align-items:center;gap:10px"><div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div><span class="obs"></span><div class="wkinds" id="selOps" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div><span id="rowSelWand" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>許容範囲<input type="range" id="selTol" min="0" max="100" value="20"><span id="selTolV">20</span><label style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="selRef">ほかのレイヤーも見る</label></span><span class="obs"></span><button class="hb" id="obNone">解除</button></div><div id="obMesh" style="display:flex;align-items:center;gap:6px">分割<select id="meshN"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><button class="hb" id="meshReset">形をもとに戻す</button><span class="obs"></span><button class="hb" id="meshOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="meshNo">✕ やめる（Esc）</button></div><div id="obLq" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="lqModes"><button data-m="push">押す</button><button data-m="bloat">ふくらます</button><button data-m="pinch">ちぢめる</button><button data-m="twist">うずまき</button></div><span class="obs"></span>大きさ<input type="range" id="lqSize" min="10" max="400" value="80"><span id="lqSizeV">80</span>強さ<input type="range" id="lqStr" min="5" max="100" value="50"><span id="lqStrV">50</span></div><div id="obGr" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="grTypes"><button data-t="linear">直線</button><button data-t="radial">円形</button></div><span class="obs"></span>終わり<div class="wkinds" id="grEnds"><button data-e="clear">透明へ</button><button data-e="c2">2色目へ</button></div><input type="color" id="grC2" value="#ffffff" title="2色目"><button class="hb" id="grSwap" title="今の色と2色目を入れかえ">⇄</button><span class="obs"></span>不透明度<input type="range" id="grOp" min="5" max="100" value="100"><span id="grOpV">100</span></div><div id="obXf" style="display:flex;align-items:center;gap:6px"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button><span class="obs"></span><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div></div>
+ <div id="optbar"><div id="obSel" style="display:flex;align-items:center;gap:10px"><div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div><span class="obs"></span><div class="wkinds" id="selOps" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div><span id="rowSelWand" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>許容範囲<input type="range" id="selTol" min="0" max="100" value="20"><span id="selTolV">20</span><label style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="selRef">ほかのレイヤーも見る</label></span><span class="obs"></span><button class="hb" id="obNone">解除</button></div><div id="obMesh" style="display:flex;align-items:center;gap:6px">分割<select id="meshN"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><button class="hb" id="meshReset">形をもとに戻す</button><span class="obs"></span><button class="hb" id="meshOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="meshNo">✕ やめる（Esc）</button></div><div id="obLq" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="lqModes"><button data-m="push">押す</button><button data-m="bloat">ふくらます</button><button data-m="pinch">ちぢめる</button><button data-m="twist">うずまき</button></div><span class="obs"></span>大きさ<input type="range" id="lqSize" min="10" max="400" value="80"><span id="lqSizeV">80</span>強さ<input type="range" id="lqStr" min="5" max="100" value="50"><span id="lqStrV">50</span></div><div id="obGr" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="grTypes"><button data-t="linear">直線</button><button data-t="radial">円形</button></div><span class="obs"></span>終わり<div class="wkinds" id="grEnds"><button data-e="clear">透明へ</button><button data-e="c2">2色目へ</button></div><input type="color" id="grC2" value="#ffffff" title="2色目"><button class="hb" id="grSwap" title="今の色と2色目を入れかえ">⇄</button><span class="obs"></span>不透明度<input type="range" id="grOp" min="5" max="100" value="100"><span id="grOpV">100</span></div><div id="obSh" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="shKinds"><button data-k="line" title="直線">／ 直線</button><button data-k="rect" title="四角">□ 四角</button><button data-k="rrect" title="角の丸い四角">▢ 角丸</button><button data-k="ellipse" title="丸・だ円">○ 丸</button></div><span class="obs"></span><div class="wkinds" id="shStyles"><button data-s="solid" title="実線">───</button><button data-s="dash" title="破線">‒ ‒ ‒</button><button data-s="dot" title="点線">・・・</button><button data-s="double" title="二重線">═══</button></div><span id="shArrowW" style="display:flex;align-items:center;gap:6px"><span class="obs"></span><div class="wkinds" id="shArrows"><button data-a="0" title="矢印なし">なし</button><button data-a="1" title="終わりに矢印">→</button><button data-a="2" title="両方に矢印">↔</button></div></span><span class="obs"></span>太さ<input type="range" id="shW" min="1" max="60" value="4"><span id="shWV">4</span><span id="shFillW" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>塗り<div class="wkinds" id="shFills"><button data-f="0">なし</button><button data-f="1">あり</button></div><input type="color" id="shFc" value="#ffffff" title="塗りの色"></span></div><div id="obXf" style="display:flex;align-items:center;gap:6px"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button><span class="obs"></span><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div></div>
  <div id="cursor"></div>
  <div id="xhair"></div>
 </main>
@@ -1076,6 +1078,7 @@ stage.addEventListener('pointerdown',e=>{
  if(MESH){meshDown(e);return}
  if(tool==='liquify'){lqDown(e,p);return}
  if(tool==='grad'){grDown(e,p);return}
+ if(tool==='shape'){shDown(e,p);return}
  if(tool==='select'){const op=selOpOf(e);if(SM.mode==='wand')wandAt(p,op);else{SM.drag={mode:SM.mode,a:p,b:p,pts:[p],pid:e.pointerId,op}}return}
  if(tool==='picker'||e.altKey){picking=true;pick(p);return}
  if(tool==='fill'){floodFill(p.x,p.y);return}
@@ -1097,6 +1100,7 @@ stage.addEventListener('pointermove',e=>{
  if(MESH){meshMove(e);return}
  if(LQ.st&&e.pointerId===LQ.st.pid){lqMove(e);return}
  if(GR.st&&e.pointerId===GR.st.pid){grMove(e);return}
+ if(SH.st&&e.pointerId===SH.st.pid){shMove(e);return}
  if(SM.drag&&e.pointerId===SM.drag.pid){const p=toDoc(e);SM.drag.b=p;if(SM.drag.mode==='lasso'){const l=SM.drag.pts[SM.drag.pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)*vs.s>2)SM.drag.pts.push(p)}drawOvl();return}
  if(picking){pick(toDoc(e));return}
  if(moving&&e.pointerId===moving.pid){const p=toDoc(e);moving.dx=Math.round(p.x-moving.sx);moving.dy=Math.round(p.y-moving.sy);schedule();return}
@@ -1111,6 +1115,7 @@ function up(e){
  if(MESH&&MESH.drag){MESH.drag=null;meshDraw(true);return}
  if(LQ.st&&e.pointerId===LQ.st.pid){lqUp();return}
  if(GR.st&&e.pointerId===GR.st.pid){grUp(e.type==='pointercancel');return}
+ if(SH.st&&e.pointerId===SH.st.pid){shUp(e.type==='pointercancel');return}
  if(SM.drag&&e.pointerId===SM.drag.pid){const d=SM.drag;SM.drag=null;if(e.type!=='pointercancel'){const c=selShapeFromDrag(d);if(c)selApply(c,d.op);else if(d.op==='new')selNone()}drawOvl();return}
  if(picking){picking=false;return}
  if(moving&&e.pointerId===moving.pid){const m=moving;moving=null;if(e.type!=='pointercancel')shiftLayers(m.ids,m.dx,m.dy);else render();return}
@@ -1503,6 +1508,54 @@ document.querySelectorAll('#grEnds button').forEach(b=>b.onclick=()=>{GR.end=b.d
 $('grC2').oninput=e=>{GR.c2=e.target.value;saveGr()};$('grSwap').onclick=()=>{const c=color;setColor(GR.c2);GR.c2=c;saveGr();updGrUI()};
 $('grOp').oninput=e=>{GR.op=+e.target.value;$('grOpV').textContent=GR.op;saveGr()};
 updGrUI();
+
+/* ---------- 図形 ---------- */
+const SH={kind:'line',style:'solid',arrow:0,w:4,fill:0,fc:'#ffffff',st:null};
+try{Object.assign(SH,JSON.parse(localStorage.getItem('nagisa-shape')||'{}'),{st:null})}catch(e){}
+const saveSh=()=>{try{const{st,...o}=SH;localStorage.setItem('nagisa-shape',JSON.stringify(o))}catch(e){}};
+function shDown(e,p){wcGuard();const L=tgt();if(!owner(L).visible){toast('非表示のレイヤーには描けないよ');return}
+ const base=mk();base.getContext('2d').drawImage(L.canvas,0,0);SH.st={L,a:p,b:p,base,before:snap(L,{x:0,y:0,w:W,h:H}),pid:e.pointerId,sh:false,alt:false};shDraw()}
+function shMove(e){const st=SH.st;st.b=toDoc(e);st.sh=e.shiftKey;st.alt=e.altKey;shDraw()}
+function shUp(cancel){const st=SH.st;SH.st=null;const L=st.L;
+ if(cancel||Math.hypot(st.b.x-st.a.x,st.b.y-st.a.y)<1){L.ctx.save();reset(L.ctx);L.ctx.globalCompositeOperation='copy';L.ctx.drawImage(st.base,0,0);L.ctx.restore();render();return}
+ pushU({t:'px',L,r:{x:0,y:0,w:W,h:H},before:st.before});if(!L.isMask)addRecent(color);updThumb(L);render()}
+// いまのドラッグから、図形の位置と大きさを決める（Shift・Altの効き方もここ）
+function shGeom(){const st=SH.st;let a=st.a,b=st.b;
+ if(SH.kind==='line'){if(st.sh){const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),g=Math.round(Math.atan2(dy,dx)/(Math.PI/12))*(Math.PI/12);b={x:a.x+Math.cos(g)*l,y:a.y+Math.sin(g)*l}}
+  if(st.alt)a={x:2*a.x-b.x,y:2*a.y-b.y};return{a,b}}
+ let w=b.x-a.x,h=b.y-a.y;if(st.sh){const m=Math.max(Math.abs(w),Math.abs(h));w=Math.sign(w||1)*m;h=Math.sign(h||1)*m}
+ let x=a.x,y=a.y;if(st.alt){x-=w;y-=h;w*=2;h*=2}
+ if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}return{x,y,w,h}}
+function shPath(x,g){x.beginPath();
+ if(SH.kind==='line'){x.moveTo(g.a.x,g.a.y);x.lineTo(g.b.x,g.b.y)}
+ else if(SH.kind==='rect')x.rect(g.x,g.y,g.w,g.h);
+ else if(SH.kind==='rrect'){const r=Math.min(g.w,g.h)*.18;x.roundRect?x.roundRect(g.x,g.y,g.w,g.h,r):x.rect(g.x,g.y,g.w,g.h)}
+ else x.ellipse(g.x+g.w/2,g.y+g.h/2,Math.max(.5,g.w/2),Math.max(.5,g.h/2),0,0,Math.PI*2)}
+function shDraw(){const st=SH.st,L=st.L,c=L.ctx,[tc,tx]=scr(12,W,H),g=shGeom(),w=SH.w;
+ tx.lineJoin='round';tx.lineCap=SH.style==='dot'?'round':'butt';
+ // 矢印の先：線は少し手前で止めて、三角を描く
+ let heads=[];
+ if(SH.kind==='line'&&SH.arrow){const dx=g.b.x-g.a.x,dy=g.b.y-g.a.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,hs=Math.max(8,w*(SH.style==='double'?5:3.5));
+  heads.push([g.b,ux,uy,hs]);if(SH.arrow===2)heads.push([g.a,-ux,-uy,hs]);
+  const cut=Math.min(l/2-1,hs*.8);g.b={x:g.b.x-ux*cut,y:g.b.y-uy*cut};if(SH.arrow===2)g.a={x:g.a.x+ux*cut,y:g.a.y+uy*cut}}
+ if(SH.fill&&SH.kind!=='line'){shPath(tx,g);tx.fillStyle=SH.fc;tx.fill()}
+ tx.strokeStyle=color;
+ if(SH.style==='double'){shPath(tx,g);tx.lineWidth=w*3;tx.stroke();tx.globalCompositeOperation='destination-out';tx.lineWidth=w;tx.stroke();tx.globalCompositeOperation='source-over';
+  if(SH.fill&&SH.kind!=='line'){tx.save();shPath(tx,g);tx.clip();tx.fillStyle=SH.fc;tx.globalCompositeOperation='destination-over';tx.fill();tx.restore()}}
+ else{tx.setLineDash(SH.style==='dash'?[w*3,w*2]:SH.style==='dot'?[.01,w*2]:[]);tx.lineWidth=w;shPath(tx,g);tx.stroke();tx.setLineDash([])}
+ for(const[p,ux,uy,hs]of heads){tx.beginPath();tx.moveTo(p.x,p.y);tx.lineTo(p.x-ux*hs-uy*hs*.55,p.y-uy*hs+ux*hs*.55);tx.lineTo(p.x-ux*hs+uy*hs*.55,p.y-uy*hs-ux*hs*.55);tx.closePath();tx.fillStyle=color;tx.fill()}
+ if(SM.on){tx.globalCompositeOperation='destination-in';tx.drawImage(SM.c,0,0);tx.globalCompositeOperation='source-over'}
+ c.save();reset(c);c.globalCompositeOperation='copy';c.drawImage(st.base,0,0);c.globalCompositeOperation=(L.lock&&!L.isMask)?'source-atop':'source-over';c.drawImage(tc,0,0);c.restore();schedule()}
+function updShUI(){const on=(sel,k,v)=>document.querySelectorAll(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset[k]==String(v)));
+ on('#shKinds','k',SH.kind);on('#shStyles','s',SH.style);on('#shArrows','a',SH.arrow);on('#shFills','f',SH.fill);
+ $('shArrowW').style.display=SH.kind==='line'?'flex':'none';$('shFillW').style.display=SH.kind==='line'?'none':'flex';$('shFc').style.display=SH.fill?'':'none';
+ $('shW').value=SH.w;$('shWV').textContent=SH.w;$('shFc').value=SH.fc}
+document.querySelectorAll('#shKinds button').forEach(b=>b.onclick=()=>{SH.kind=b.dataset.k;saveSh();updShUI()});
+document.querySelectorAll('#shStyles button').forEach(b=>b.onclick=()=>{SH.style=b.dataset.s;saveSh();updShUI()});
+document.querySelectorAll('#shArrows button').forEach(b=>b.onclick=()=>{SH.arrow=+b.dataset.a;saveSh();updShUI()});
+document.querySelectorAll('#shFills button').forEach(b=>b.onclick=()=>{SH.fill=+b.dataset.f;saveSh();updShUI()});
+$('shW').oninput=e=>{SH.w=+e.target.value;$('shWV').textContent=SH.w;saveSh()};$('shFc').oninput=e=>{SH.fc=e.target.value;saveSh()};
+updShUI();
 window.__selReady=true;selReset();
 
 /* ---------- レイヤーUI ---------- */
@@ -1846,7 +1899,7 @@ function setTool(t){
  tool=t;for(const G of GRPS){if(G.t.includes(t)){G.last=t;$(G.g+'Ic').setAttribute('href','#i-'+t);{const el=$(G.f).querySelector(`[data-tool=${t}]`);$(G.g+'Nm').textContent=el.dataset.short||el.querySelector('.nm').textContent}}$(G.g).classList.toggle('on',G.t.includes(t));$(G.f).classList.remove('show')}
  document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
  const isB=!!BR[t],isF=t==='fill',isM=t==='marker',isW=t==='water';
- $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform'||t==='mesh'||t==='liquify'||t==='grad');$('obGr').style.display=t==='grad'?'flex':'none';$('obMesh').style.display=t==='mesh'?'flex':'none';$('obLq').style.display=t==='liquify'?'flex':'none';$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
+ $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform'||t==='mesh'||t==='liquify'||t==='grad'||t==='shape');$('obSh').style.display=t==='shape'?'flex':'none';$('obGr').style.display=t==='grad'?'flex':'none';$('obMesh').style.display=t==='mesh'?'flex':'none';$('obLq').style.display=t==='liquify'?'flex':'none';$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
  ['rowDry','rowBleed'].forEach(id=>$(id).style.display=isM?'':'none');
  const S0=SET[t]||{};$('rowTaper').style.display=(isB&&S0.tin!==undefined)?'':'none';$('advBtn').style.display=(isB&&S0.tin!==undefined)?'':'none';if(!(isB&&S0.tin!==undefined))$('adv').classList.remove('show');$('advT').textContent=(isB?BR[t].name:'')+'のくわしい設定';$('rowMinS').style.display=(isB&&S0.minS!=null&&BR[t].sizeP)?'':'none';
  if(isB){if(S0.tin!==undefined){$('tin').value=S0.tin;$('tout').value=S0.tout;$('tinV').textContent=S0.tin?S0.tin+'px':'なし';$('toutV').textContent=S0.tout?S0.tout+'px':'なし'}
@@ -1855,10 +1908,10 @@ function setTool(t){
  updMinA();
  $('rowWash').style.display=(BR[t]&&BR[t].washable&&WASH_OK)?'':'none';if(BR[t]&&BR[t].washable)$('wash').checked=!!SET[t].wash;
  document.querySelector('#rowOp label').textContent=isM?'インクの濃さ':t==='blender'?'強さ':'不透明度';
- $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':t==='select'?'選択範囲':t==='xform'?'自由変形':t==='grad'?'グラデーション':t==='mesh'?'メッシュ変形':t==='liquify'?'ゆがみ':'手のひら';
+ $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':t==='select'?'選択範囲':t==='xform'?'自由変形':t==='shape'?'図形':t==='grad'?'グラデーション':t==='mesh'?'メッシュ変形':t==='liquify'?'ゆがみ':'手のひら';
  ['rowPrev','rowSize','rowChips','rowOp','rowStab','rowMouse'].forEach(id=>$(id).style.display=isB?'':'none');if(isW){$('rowOp').style.display='none';$('rowPrev').style.display='none'}
  ['rowTol','rowGrow','rowRef'].forEach(id=>$(id).style.display=isF?'':'none');
- $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='grad'?'ドラッグした向きに、今の色から「透明」か「2色目」へだんだん変わる塗りをするよ。Shiftで15°ずつ。選択範囲があればその中だけ、マスクに描いているときはマスクに（だんだん隠れる）。':t==='mesh'?'網の目の点をドラッグして、絵をぐにゃっと曲げるよ。点のないところをドラッグすると全体を動かす。上のバーで分割の細かさを変えられる。Enterで確定、Escでやめる。':t==='liquify'?'なぞったところの絵を、指でこするみたいにゆがませるよ。押す＝なぞった向きに押し流す、ふくらます／ちぢめる／うずまき＝押している間ずっと効く。選択範囲があればその中だけ。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
+ $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='shape'?'ドラッグで図形を描くよ（線の色は今の色）。Shift：直線は15°ずつ／四角・丸は正方形・正円。Alt：真ん中から広げる。選択範囲があればその中だけ。':t==='grad'?'ドラッグした向きに、今の色から「透明」か「2色目」へだんだん変わる塗りをするよ。Shiftで15°ずつ。選択範囲があればその中だけ、マスクに描いているときはマスクに（だんだん隠れる）。':t==='mesh'?'網の目の点をドラッグして、絵をぐにゃっと曲げるよ。点のないところをドラッグすると全体を動かす。上のバーで分割の細かさを変えられる。Enterで確定、Escでやめる。':t==='liquify'?'なぞったところの絵を、指でこするみたいにゆがませるよ。押す＝なぞった向きに押し流す、ふくらます／ちぢめる／うずまき＝押している間ずっと効く。選択範囲があればその中だけ。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
  if(isM){$('dry').value=SET.marker.dry;$('dryV').textContent=SET.marker.dry+'秒';$('bleed').value=SET.marker.bleed;$('bleedV').textContent=SET.marker.bleed}
  if(isB){const s=SET[t];setSize(s.size);$('opacity').value=s.op;$('opV').textContent=s.op;$('stab').value=s.stab;$('stabV').textContent=s.stab}
  updStageCursor();if(lastCur)showCursor(lastCur);updWetChip();
@@ -1929,6 +1982,7 @@ const ACTIONS=[
  {id:'zoom100',name:'100%で表示',def:['1'],run:()=>zoomTo(1)},
  {id:'fHsl',name:'色相・彩度・明度',def:['Ctrl+U'],run:()=>adjDlg('hsl')},
  {id:'fCurve',name:'トーンカーブ',def:['Ctrl+M'],run:()=>adjDlg('curve')},
+ {id:'shape',name:'図形',def:['U'],run:()=>setTool('shape')},
  {id:'grad',name:'グラデーション',def:[],run:()=>setTool('grad')},
  {id:'mesh',name:'メッシュ変形',def:[],run:()=>setTool('mesh')},
  {id:'liquify',name:'ゆがみ',def:['Shift+L'],run:()=>setTool('liquify')},
