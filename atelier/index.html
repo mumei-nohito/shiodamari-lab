@@ -1570,19 +1570,31 @@ $('shW').oninput=e=>{SH.w=+e.target.value;$('shWV').textContent=SH.w;saveSh()};$
 updShUI();
 
 /* ---------- 文字 ---------- */
-const TX_FONTS=[
- {n:'ゴシック',f:'"Yu Gothic UI","Yu Gothic","Meiryo","Hiragino Sans","Noto Sans JP",sans-serif'},
- {n:'明朝',f:'"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif'},
- {n:'丸ゴシック',f:'"Zen Maru Gothic","Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif',web:'Zen+Maru+Gothic:wght@400;700'},
- {n:'手書き風',f:'"Klee One",cursive',web:'Klee+One:wght@400;600'},
- {n:'ポップ',f:'"Mochiy Pop One",sans-serif',web:'Mochiy+Pop+One'},
- {n:'ドット',f:'"DotGothic16",monospace',web:'DotGothic16'}];
+const TX_FONTS=[   // 本棚ラボと同じフォント（Google Fonts）＋いつものゴシック・明朝。使うときにだけ読みこむ
+ {n:'ゴシック（パソコンの）',g:'ja',f:'"Yu Gothic UI","Yu Gothic","Meiryo","Hiragino Sans",sans-serif'},
+ {n:'明朝（パソコンの）',g:'ja',f:'"Yu Mincho","YuMincho","Hiragino Mincho ProN",serif'},
+ {n:'Noto Sans JP（標準ゴシック）',g:'ja',f:'"Noto Sans JP",sans-serif',web:'Noto+Sans+JP:wght@400;700'},
+ {n:'Noto Serif JP（標準明朝）',g:'ja',f:'"Noto Serif JP",serif',web:'Noto+Serif+JP:wght@400;700'},
+ {n:'Zen Old Mincho（古書・魔導書）',g:'ja',f:'"Zen Old Mincho",serif',web:'Zen+Old+Mincho:wght@400;700'},
+ {n:'Shippori Mincho（和風・優雅）',g:'ja',f:'"Shippori Mincho",serif',web:'Shippori+Mincho:wght@400;700'},
+ {n:'Klee One（手書き風）',g:'ja',f:'"Klee One",cursive',web:'Klee+One:wght@400;600'},
+ {n:'Zen Maru Gothic（丸ゴシック）',g:'ja',f:'"Zen Maru Gothic",sans-serif',web:'Zen+Maru+Gothic:wght@400;700'},
+ {n:'Kaisei Decol（装飾的な見出し）',g:'ja',f:'"Kaisei Decol",serif',web:'Kaisei+Decol:wght@400;700'},
+ {n:'DotGothic16（ドット）',g:'ja',f:'"DotGothic16",monospace',web:'DotGothic16'},
+ {n:'Mochiy Pop One（ポップ）',g:'ja',f:'"Mochiy Pop One",sans-serif',web:'Mochiy+Pop+One'},
+ {n:'Great Vibes（豪華な筆記体）',g:'en',f:'"Great Vibes",cursive',web:'Great+Vibes'},
+ {n:'Allura（上品な筆記体）',g:'en',f:'"Allura",cursive',web:'Allura'},
+ {n:'Tangerine（古典カリグラフィー）',g:'en',f:'"Tangerine",cursive',web:'Tangerine:wght@400;700'},
+ {n:'Parisienne（クラシカル筆記体）',g:'en',f:'"Parisienne",cursive',web:'Parisienne'},
+ {n:'Dancing Script（手書き筆記体）',g:'en',f:'"Dancing Script",cursive',web:'Dancing+Script:wght@400;700'},
+ {n:'Caveat（カジュアル手書き）',g:'en',f:'"Caveat",cursive',web:'Caveat:wght@400;700'}];
 const TX={font:0,size:32,bold:false,align:'left',dir:'h',lh:130,ow:0,oc:'#ffffff',newL:true,cur:null};
 try{Object.assign(TX,JSON.parse(localStorage.getItem('nagisa-text')||'{}'),{cur:null})}catch(e){}
 const saveTx=()=>{try{const{cur,...o}=TX;localStorage.setItem('nagisa-text',JSON.stringify(o))}catch(e){}};
-let txWebLoaded=false;
-function txLoadWeb(){if(txWebLoaded)return;txWebLoaded=true;const l=document.createElement('link');l.rel='stylesheet';
- l.href='https://fonts.googleapis.com/css2?'+TX_FONTS.filter(x=>x.web).map(x=>'family='+x.web).join('&')+'&display=swap';document.head.appendChild(l)}
+const txLoaded=new Set();
+function txLoadWeb(){const o=TX_FONTS[TX.font];if(!o||!o.web||txLoaded.has(o.web))return;txLoaded.add(o.web);const l=document.createElement('link');l.rel='stylesheet';
+ l.href='https://fonts.googleapis.com/css2?family='+o.web+'&display=swap';l.onerror=()=>{txLoaded.delete(o.web);l.remove()};document.head.appendChild(l);
+ if(document.fonts)setTimeout(()=>document.fonts.load(`${TX.size}px ${o.f}`,'あAa').then(()=>{if(TX.cur)txDraw()}).catch(()=>{}),50)}
 const txFontStr=()=>`${TX.bold?'bold ':''}${TX.size}px ${TX_FONTS[TX.font].f}`;
 function txDown(e,p){const c=TX.cur;
  if(c){const b=txBounds();if(b&&p.x>=b.x-4&&p.x<=b.x+b.w+4&&p.y>=b.y-4&&p.y<=b.y+b.h+4){c.drag={pid:e.pointerId,p0:p,x0:c.x,y0:c.y};return}txCommit()}
@@ -1624,12 +1636,13 @@ function txOvl(x){const b=txBounds();if(!b)return;const P=[[b.x,b.y],[b.x+b.w,b.
 $('txIn').oninput=e=>{if(!TX.cur)return;TX.cur.text=e.target.value;txDraw();txPlaceBox()};
 $('txIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();txCommit()}else if(e.key==='Escape'){e.preventDefault();txCancel()}};
 $('txOk').onclick=txCommit;$('txNo').onclick=txCancel;
-{const sel=$('txFont');TX_FONTS.forEach((o,i)=>{const op=document.createElement('option');op.value=i;op.textContent=o.n;sel.appendChild(op)});}
+{const sel=$('txFont'),gs={ja:document.createElement('optgroup'),en:document.createElement('optgroup')};gs.ja.label='日本語';gs.en.label='英語（筆記体など）';
+ TX_FONTS.forEach((o,i)=>{const op=document.createElement('option');op.value=i;op.textContent=o.n;gs[o.g].appendChild(op)});sel.append(gs.ja,gs.en);if(TX.font>=TX_FONTS.length)TX.font=0}
 function updTxUI(){$('txFont').value=TX.font;$('txSize').value=TX.size;$('txBold').classList.toggle('on',TX.bold);
  document.querySelectorAll('#txAligns button').forEach(b=>b.classList.toggle('on',b.dataset.a===TX.align));document.querySelectorAll('#txDirs button').forEach(b=>b.classList.toggle('on',b.dataset.d===TX.dir));
  $('txAligns').style.display=TX.dir==='v'?'none':'flex';$('txLh').value=TX.lh;$('txOw').value=TX.ow;$('txOwV').textContent=TX.ow;$('txOc').style.display=TX.ow?'':'none';$('txOc').value=TX.oc;$('txNewL').checked=TX.newL}
 const txCh=()=>{saveTx();updTxUI();if(TX.cur){txDraw();txPlaceBox()}};
-$('txFont').onchange=e=>{TX.font=+e.target.value;txLoadWeb();const f=TX_FONTS[TX.font];if(f.web&&document.fonts)document.fonts.load(`${TX.size}px ${f.f}`,'あA').then(()=>{if(TX.cur)txDraw()});txCh()};
+$('txFont').onchange=e=>{TX.font=+e.target.value;txLoadWeb();txCh()};
 $('txSize').oninput=e=>{const v=+e.target.value;if(v>=1){TX.size=Math.min(600,v);txCh()}};$('txSize').onkeydown=e=>e.stopPropagation();
 $('txBold').onclick=()=>{TX.bold=!TX.bold;txCh()};
 document.querySelectorAll('#txAligns button').forEach(b=>b.onclick=()=>{TX.align=b.dataset.a;txCh()});
