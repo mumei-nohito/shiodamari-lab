@@ -678,6 +678,7 @@ function markerSrc(R){
  dr(m1x,buf,R);reset(m1x);m1x.restore();return m1;
 }
 function applyMarker(ctx,L,R){
+ if(stroke.mk)return mkApply(ctx,L,R);
  const src=markerSrc(R);
  if(L.lock){clipR(m3x,R);m3x.clearRect(R.x,R.y,R.w,R.h);dr(m3x,ctx.canvas,R);m3x.restore()}
  clipR(ctx,R);
@@ -694,7 +695,92 @@ function applyMarker(ctx,L,R){
  if(L.lock){ctx.globalCompositeOperation='destination-in';dr(ctx,m3,R);reset(ctx)}
  ctx.restore();
 }
+
+/* ---------- マーカーをGPU（WebGL）で描く ----------
+ にじみ帖のペンと同じ考え方：ひと筆のインクの量を「重ねても濃くならない（MAX）」で別の板にため、
+ 毎フレーム「描きはじめのレイヤー＋インク」を合成する。濡れ具合は「最後に濡れた時刻」を1枚の板に持っておき、
+ 乾いた時間を毎回計算するので、乾かすための全面の書きかえが要らない */
+const MK={ok:null,gl:null,cv:null,w:0,h:0,q:[],t0:performance.now(),wi:0,used:false};
+const mkNow=()=>(performance.now()-MK.t0)/1000;
+function mkInit(){
+ if(MK.ok!==null)return MK.ok;
+ try{const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false,alpha:true});
+  if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw 0;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+   for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
+  const FULL=`#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+  MK.P={
+   // 筆の丸ひとつ：真ん中は1、ふちはにじみの幅でやわらかく（いままでの2Dの丸と同じ形）
+   dab:prog(`#version 300 es
+in vec2 p;uniform vec4 u_d;uniform vec2 u_sz;out vec2 v;void main(){float e=u_d.z+u_d.w+1.5;v=p*e;vec2 q=u_d.xy+v;gl_Position=vec4(q/u_sz*2.-1.,0,1);}`,`#version 300 es
+precision highp float;in vec2 v;uniform vec4 u_d;out vec4 o;
+void main(){float d=length(v),r=u_d.z,bw=u_d.w,c;
+ if(bw>.5){float t=(d-r)/bw;c=t<=0.?1.:t<.35?1.-t/.35*.522:max(0.,.478*(1.-(t-.35)/.65));}else c=clamp(r-d+.5,0.,1.);
+ if(c<=0.)discard;o=vec4(c);}`),
+   // 濡れた時刻の板を更新：インクがのったところは「いま」に近づける（うすいところは少し前に濡れた扱い）
+   wet:prog(FULL,`#version 300 es
+precision highp float;uniform sampler2D u_T,u_C;uniform float u_now,u_dry;out vec4 o;
+void main(){ivec2 q=ivec2(gl_FragCoord.xy);float t=texelFetch(u_T,q,0).r,c=texelFetch(u_C,q,0).r;
+ if(c>.01)t=max(t,u_now-(1.-smoothstep(.01,.12,c))*u_dry*.5);o=vec4(t,0,0,1);}`),
+   clr:prog(FULL,`#version 300 es
+precision highp float;uniform float u_v;out vec4 o;void main(){o=vec4(u_v,0,0,1);}`),
+   // 合成：乾いたところは重ねると濃く（乗算）、濡れたところはなじむ（濃いほうに寄せる）
+   comp:prog(FULL,`#version 300 es
+precision highp float;uniform sampler2D u_B,u_C,u_T;uniform vec3 u_k;uniform float u_now,u_dry,u_wet,u_lock;uniform vec2 u_sz;out vec4 o;
+void main(){ivec2 q=ivec2(int(gl_FragCoord.x),int(u_sz.y)-1-int(gl_FragCoord.y));
+ vec4 b=texelFetch(u_B,q,0);float c=texelFetch(u_C,q,0).r;
+ if(c<=0.){o=b;return;}
+ float w=u_wet>.5?clamp(1.-(u_now-texelFetch(u_T,q,0).r)/u_dry,0.,1.):0.;
+ vec3 bw=1.-b.a+b.a*b.rgb,Ab=-log(max(bw,vec3(.003))),I=-log(max(1.-c+c*u_k,vec3(.003)));
+ vec3 A=mix(Ab+I,max(Ab,I),w);vec3 T=exp(-A);
+ float al=u_lock>.5?b.a:1.-(1.-b.a)*(1.-c);if(al<.002){o=vec4(0);return;}
+ o=vec4(clamp((T-(1.-al))/al,0.,1.),al);}`),
+   vis:prog(FULL,`#version 300 es
+precision highp float;uniform sampler2D u_T;uniform float u_now,u_dry;uniform vec2 u_sz;out vec4 o;
+void main(){ivec2 q=ivec2(int(gl_FragCoord.x),int(u_sz.y)-1-int(gl_FragCoord.y));float w=clamp(1.-(u_now-texelFetch(u_T,q,0).r)/u_dry,0.,1.);o=vec4(0,0,0,1.-w);}`)};
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  MK.gl=gl;MK.cv=cv;MK.ok=true}catch(e){console.warn('marker gl',e);MK.ok=false}
+ return MK.ok}
+function mkTex(fmt){const gl=MK.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ if(fmt==='f')gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,W,H,0,gl.RED,gl.FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t}
+function mkFbo(t){const gl=MK.gl,f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f}
+function mkAlloc(){const gl=MK.gl;if(MK.w===W&&MK.h===H)return;
+ if(MK.tex)MK.tex.forEach(t=>gl.deleteTexture(t));if(MK.fbs)MK.fbs.forEach(f=>gl.deleteFramebuffer(f));
+ MK.cv.width=W;MK.cv.height=H;MK.B=mkTex();MK.C=mkTex();MK.T=[mkTex('f'),mkTex('f')];
+ MK.fC=mkFbo(MK.C);MK.fT=[mkFbo(MK.T[0]),mkFbo(MK.T[1])];MK.tex=[MK.B,MK.C,...MK.T];MK.fbs=[MK.fC,...MK.fT];MK.w=W;MK.h=H;mkWetClear()}
+function mkQuad(){MK.gl.drawArrays(MK.gl.TRIANGLE_STRIP,0,4)}
+function mkWetClear(){const gl=MK.gl;gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
+ for(const f of MK.fT){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.useProgram(MK.P.clr.p);gl.uniform1f(MK.P.clr.u.u_v,-1e7);mkQuad()}}
+function mkBind(name,un){const gl=MK.gl,P=MK.P[name];gl.useProgram(P.p);let unit=0;
+ for(const k in un){const l=P.u[k];if(!l)continue;const v=un[k];
+  if(v instanceof WebGLTexture){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,v);gl.uniform1i(l,unit++)}
+  else if(typeof v==='number')gl.uniform1f(l,v);else if(v.length===2)gl.uniform2f(l,...v);else if(v.length===3)gl.uniform3f(l,...v);else gl.uniform4f(l,...v)}}
+// ひと筆の始まり：描きはじめのレイヤーを読みこみ、インクの板を空にする
+function mkBegin(L){if(!mkInit())return false;try{mkAlloc();const gl=MK.gl;
+ gl.bindTexture(gl.TEXTURE_2D,MK.B);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.canvas);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,MK.fC);gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ MK.q=[];MK.now=mkNow();MK.wetOn=wetL===L.id;MK.used=true;return true}catch(e){console.warn('marker gl',e);MK.ok=false;return false}}
+function mkFlush(){if(!MK.q.length)return;const gl=MK.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,MK.fC);gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);
+ gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);mkBind('dab',{u_sz:[W,H]});const l=MK.P.dab.u.u_d;
+ for(const d of MK.q){gl.uniform4f(l,d[0],d[1],d[2],d[3]);mkQuad()}gl.blendEquation(gl.FUNC_ADD);gl.disable(gl.BLEND);MK.q=[]}
+function mkApply(ctx,L,R){mkFlush();const gl=MK.gl,[r,g,b]=hexRgb(stroke.col.startsWith('#')?stroke.col:'#000').map(v=>v/255),m=/rgb\((\d+),(\d+),(\d+)\)/.exec(stroke.col),k=m?[m[1]/255,m[2]/255,m[3]/255]:[r,g,b];
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(R.x,H-R.y-R.h,R.w,R.h);gl.disable(gl.BLEND);
+ mkBind('comp',{u_B:MK.B,u_C:MK.C,u_T:MK.T[MK.wi],u_k:k,u_now:MK.now,u_dry:Math.max(.2,SET.marker.dry),u_wet:MK.wetOn?1:0,u_lock:L.lock?1:0,u_sz:[W,H]});mkQuad();gl.disable(gl.SCISSOR_TEST);
+ ctx.save();reset(ctx);ctx.clearRect(R.x,R.y,R.w,R.h);ctx.drawImage(MK.cv,R.x,R.y,R.w,R.h,R.x,R.y,R.w,R.h);ctx.restore()}
+// ひと筆の終わり：インクがのったところを「いま濡れた」にする
+function mkWet(L){mkFlush();const gl=MK.gl;if(wetL!==L.id){mkWetClear();wetL=L.id}
+ gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,MK.fT[1-MK.wi]);
+ mkBind('wet',{u_T:MK.T[MK.wi],u_C:MK.C,u_now:mkNow(),u_dry:Math.max(.2,SET.marker.dry)});mkQuad();MK.wi=1-MK.wi;
+ wetLast=performance.now();wetEndT=wetLast;if(!wetT)wetT=setInterval(dryTick,100);updWetChip()}
+// 濡れてるところの表示用（「濡れ表示」をオンにしたときだけ）
+function mkWetVis(){const gl=MK.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
+ mkBind('vis',{u_T:MK.T[MK.wi],u_now:mkNow(),u_dry:Math.max(.2,SET.marker.dry),u_sz:[W,H]});mkQuad();wx2.globalCompositeOperation='copy';wx2.drawImage(MK.cv,0,0);reset(wx2)}
 function markWet(L){
+ if(stroke&&stroke.mk)return mkWet(L);
  // wet には「乾き具合」を入れる（1＝乾いてる、0＝びしょびしょ）。時間とともに一定の速さで乾く
  const R=sRect(),src=markerSrc(R);if(wetL!==L.id){wx2.clearRect(0,0,W,H);wx2.fillStyle='#000';wx2.fillRect(0,0,W,H);wetL=L.id}
  clipR(wx2,R);wx2.globalCompositeOperation='destination-out';if(!stroke.wash)wx2.filter='blur(2px)';for(let i=0;i<3;i++)dr(wx2,src,R);reset(wx2);wx2.restore();
@@ -711,7 +797,7 @@ function updWetChip(){
  if(showWet)schedule()}
 function dryTick(){
  const now=performance.now(),dt=now-wetLast;wetLast=now;const sec=SET.marker.dry;
- wx2.globalCompositeOperation='lighter';wx2.fillStyle=`rgba(0,0,0,${Math.min(1,dt/1000/sec).toFixed(4)})`;wx2.fillRect(0,0,W,H);reset(wx2);
+ if(MK.used){if(showWet)mkWetVis()}else{wx2.globalCompositeOperation='lighter';wx2.fillStyle=`rgba(0,0,0,${Math.min(1,dt/1000/sec).toFixed(4)})`;wx2.fillRect(0,0,W,H);reset(wx2)}
  if(!stroke)wetTotal-=dt;if(wetTotal<=0){clearInterval(wetT);wetT=null;wx2.clearRect(0,0,W,H);wetL=null}
  updWetChip();
 }
@@ -953,6 +1039,8 @@ const washA=p=>{const mn=(SET[tool]&&SET[tool].minA!=null?SET[tool].minA:4)/100;
 function stamp(x,y,p,pa=p,m=1){   // p＝太さ用の筆圧、pa＝濃さ用の筆圧、m＝入り抜きでかける太さの倍率
  const s=stroke,B=s.brush,r=Math.max(.3,radius(B,p)*m);
  if(B.water){wcDab(x,y,r,pa);const b=s.bb;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r);return}
+ if(s.mk){const bw=markerBlur()*2,R2=r+bw;MK.q.push([x,y,r,bw]);
+  const b=s.bb;b[0]=Math.min(b[0],x-R2-2);b[1]=Math.min(b[1],y-R2-2);b[2]=Math.max(b[2],x+R2+2);b[3]=Math.max(b[3],y+R2+2);markDirty(s,x,y,R2);return}
  if(s.wash&&B.marker){
   // マーカー：にじみは「ぼかし」で後から作らず、ふちのやわらかい丸を最初から置く（Firefoxでぼかし計算が重いため）
   const bw=markerBlur()*2,R2=r+bw;bctx.globalAlpha=1;bctx.globalCompositeOperation='lighten';
@@ -1023,7 +1111,8 @@ function beginStroke(e,p){
   lt:e.timeStamp,lcx:e.clientX,lcy:e.clientY,ptype:e.pointerType,mp:.55,line:e.shiftKey?{x:p.x,y:p.y}:null,path:[],dist:0,down:p};
  stroke.wash=washOn();clearBuf();
  if(B.water)pushU({t:'px',L,r:{x:0,y:0,w:W,h:H},before:snap(L,{x:0,y:0,w:W,h:H})});   // 水彩は乾くまで絵が変わり続けるので、描きはじめの絵を覚えておく
- if(B.marker&&wetL===L.id){wsx.globalCompositeOperation='copy';wsx.drawImage(wet,0,0);wsx.globalCompositeOperation='source-over';stroke.wetOn=true}   // ひと筆のあいだは、描き始めた瞬間の乾き具合で固定（場所によって計算時刻がずれて四角いムラが出ないように）
+ if(B.marker&&!L.isMask&&mkBegin(L))stroke.mk=true;
+ else if(B.marker&&wetL===L.id){wsx.globalCompositeOperation='copy';wsx.drawImage(wet,0,0);wsx.globalCompositeOperation='source-over';stroke.wetOn=true}   // ひと筆のあいだは、描き始めた瞬間の乾き具合で固定（場所によって計算時刻がずれて四角いムラが出ないように）
  const pr=e.pointerType==='mouse'?(mouseDyn?.55:1):pressureOf(e);
  stroke.smp=pr;
  if(stroke.line){stroke.line.p=e.pointerType==='pen'?Math.max(.5,pr):1;feed(p.x,p.y,stroke.line.p)}
@@ -2031,7 +2120,7 @@ $('dry').oninput=e=>{SET.marker.dry=+e.target.value;$('dryV').textContent=e.targ
 $('bleed').oninput=e=>{SET.marker.bleed=+e.target.value;$('bleedV').textContent=e.target.value;drawPreview();saveSettings()};
 $('wash').onchange=e=>{if(SET[tool])SET[tool].wash=e.target.checked;updMinA();drawPreview();saveSettings()};
 function updMinA(){const B=BR[tool],S=SET[tool];$('rowMinA').style.display=(B&&WASH_OK&&(B.pencil||(B.washable&&S&&S.wash)))?'':'none'}
-$('wetChip').onclick=()=>{if(WC.active){wcFinish();toast('💨 いますぐ乾かしたよ');return}showWet=!showWet;updWetChip();render();toast(showWet?'濡れてるところを水色で表示中':'表示をもとに戻したよ')};
+$('wetChip').onclick=()=>{if(WC.active){wcFinish();toast('💨 いますぐ乾かしたよ');return}showWet=!showWet;if(showWet&&MK.used&&wetL!==null)mkWetVis();updWetChip();render();toast(showWet?'濡れてるところを水色で表示中':'表示をもとに戻したよ')};
 $('advBtn').onclick=()=>{$('adv').classList.toggle('show')};$('advX').onclick=()=>$('adv').classList.remove('show');
 {let dg=null;const h=$('advH'),w=$('adv');
  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=w.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
