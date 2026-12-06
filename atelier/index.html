@@ -64,12 +64,18 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 .fly .tool.on .fk{color:var(--panel)}
 .dmenu{position:absolute;left:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,30,50,.2);padding:6px;min-width:270px;z-index:30;display:none}
 .dmenu.show{display:block}
+#txBox{position:absolute;display:none;z-index:7;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:6px;box-shadow:0 6px 18px rgba(0,30,50,.2);width:240px}
+#txBox.show{display:block}
+#txBox textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:5px;font-size:14px;background:var(--bg,#fff);color:var(--ink);-webkit-user-select:text;user-select:text}
+#txBox .txb{display:flex;gap:4px;align-items:center;margin-top:4px}#txBox .txb .note{flex:1;margin:0;font-size:10.5px}
 #optbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:0 4px 14px rgba(0,30,50,.15);z-index:6;font-size:12px;white-space:nowrap;max-width:calc(100% - 16px);overflow-x:auto}
 #optbar.show{display:flex}
 #optbar .wkinds{display:flex;margin:0;gap:3px}
 #optbar .wkinds button,#optbar .hb{font-size:12px;padding:4px 9px}
 #optbar .obs{width:1px;align-self:stretch;background:var(--line)}
 #optbar input[type=range]{width:90px}
+#optbar select,#optbar input[type=number]{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 4px;font-size:12px}
+#optbar input[type=color]{width:34px;height:24px;padding:0 2px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .tsep{width:40px;border-top:1px dashed var(--line);margin:4px 0}
 #stage{position:relative;overflow:hidden;background:var(--stage);touch-action:none;cursor:crosshair}
 #ovl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -329,6 +335,7 @@ body.nopanel #panel{display:none}
 <symbol id="i-liquify" viewBox="0 0 24 24"><path d="M3 12c3-6 6 6 9 0s6 6 9 0"/><path d="M3 18c3-4 6 4 9 0s6 4 9 0" opacity=".6"/><path d="M3 6c3-4 6 4 9 0s6 4 9 0" opacity=".6"/></symbol>
 <symbol id="i-grad" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 5v14M11 5v14M15 5v14" opacity=".75"/><path d="M18 5v14" opacity=".35"/></symbol>
 <symbol id="i-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
 <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
 <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3.3-5a1.5 1.5 0 0 1 2.5-1.7L8 14"/></symbol>
 <symbol id="i-marker" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="1.2"/><path d="M9 6h6"/><path d="M9.6 15l-.6 4h6l-.6-4"/><path d="M10 19l2 3 2-3"/></symbol>
@@ -446,12 +453,14 @@ body.nopanel #panel{display:none}
  <button class="tool" data-tool="liquify"><span class="ic"><svg class="ico"><use href="#i-liquify"/></svg></span><span class="nm">ゆがみ</span></button>
  </div>
  <button class="tool" data-tool="shape"><span class="ic"><svg class="ico"><use href="#i-shape"/></svg></span><span class="nm">図形</span></button>
+ <button class="tool" data-tool="text"><span class="ic"><svg class="ico"><use href="#i-text"/></svg></span><span class="nm">文字</span></button>
  <button class="tool" data-tool="hand" title="手のひら（スペースを押しながら）"><span class="ic"><svg class="ico"><use href="#i-hand"/></svg></span><span class="nm">手のひら</span></button>
 </nav>
 <main id="stage">
  <div id="board"><canvas id="view"></canvas></div>
  <canvas id="ovl"></canvas>
- <div id="optbar"><div id="obSel" style="display:flex;align-items:center;gap:10px"><div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div><span class="obs"></span><div class="wkinds" id="selOps" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div><span id="rowSelWand" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>許容範囲<input type="range" id="selTol" min="0" max="100" value="20"><span id="selTolV">20</span><label style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="selRef">ほかのレイヤーも見る</label></span><span class="obs"></span><button class="hb" id="obNone">解除</button></div><div id="obMesh" style="display:flex;align-items:center;gap:6px">分割<select id="meshN"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><button class="hb" id="meshReset">形をもとに戻す</button><span class="obs"></span><button class="hb" id="meshOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="meshNo">✕ やめる（Esc）</button></div><div id="obLq" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="lqModes"><button data-m="push">押す</button><button data-m="bloat">ふくらます</button><button data-m="pinch">ちぢめる</button><button data-m="twist">うずまき</button></div><span class="obs"></span>大きさ<input type="range" id="lqSize" min="10" max="400" value="80"><span id="lqSizeV">80</span>強さ<input type="range" id="lqStr" min="5" max="100" value="50"><span id="lqStrV">50</span></div><div id="obGr" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="grTypes"><button data-t="linear">直線</button><button data-t="radial">円形</button></div><span class="obs"></span>終わり<div class="wkinds" id="grEnds"><button data-e="clear">透明へ</button><button data-e="c2">2色目へ</button></div><input type="color" id="grC2" value="#ffffff" title="2色目"><button class="hb" id="grSwap" title="今の色と2色目を入れかえ">⇄</button><span class="obs"></span>不透明度<input type="range" id="grOp" min="5" max="100" value="100"><span id="grOpV">100</span></div><div id="obSh" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="shKinds"><button data-k="line" title="直線">／ 直線</button><button data-k="rect" title="四角">□ 四角</button><button data-k="rrect" title="角の丸い四角">▢ 角丸</button><button data-k="ellipse" title="丸・だ円">○ 丸</button></div><span class="obs"></span><div class="wkinds" id="shStyles"><button data-s="solid" title="実線">───</button><button data-s="dash" title="破線">‒ ‒ ‒</button><button data-s="dot" title="点線">・・・</button><button data-s="double" title="二重線">═══</button></div><span id="shArrowW" style="display:flex;align-items:center;gap:6px"><span class="obs"></span><div class="wkinds" id="shArrows"><button data-a="0" title="矢印なし">なし</button><button data-a="1" title="終わりに矢印">→</button><button data-a="2" title="両方に矢印">↔</button></div></span><span class="obs"></span>太さ<input type="range" id="shW" min="1" max="60" value="4"><span id="shWV">4</span><span id="shFillW" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>塗り<div class="wkinds" id="shFills"><button data-f="0">なし</button><button data-f="1">あり</button></div><input type="color" id="shFc" value="#ffffff" title="塗りの色"></span></div><div id="obXf" style="display:flex;align-items:center;gap:6px"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button><span class="obs"></span><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div></div>
+ <div id="txBox"><textarea id="txIn" rows="3" placeholder="ここに文字を入力"></textarea><div class="txb"><span class="note">Ctrl+Enterで確定</span><button class="hb" id="txNo">やめる</button><button class="hb" id="txOk" style="font-weight:700">✓ 確定</button></div></div>
+ <div id="optbar"><div id="obSel" style="display:flex;align-items:center;gap:10px"><div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div><span class="obs"></span><div class="wkinds" id="selOps" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div><span id="rowSelWand" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>許容範囲<input type="range" id="selTol" min="0" max="100" value="20"><span id="selTolV">20</span><label style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="selRef">ほかのレイヤーも見る</label></span><span class="obs"></span><button class="hb" id="obNone">解除</button></div><div id="obMesh" style="display:flex;align-items:center;gap:6px">分割<select id="meshN"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><button class="hb" id="meshReset">形をもとに戻す</button><span class="obs"></span><button class="hb" id="meshOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="meshNo">✕ やめる（Esc）</button></div><div id="obLq" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="lqModes"><button data-m="push">押す</button><button data-m="bloat">ふくらます</button><button data-m="pinch">ちぢめる</button><button data-m="twist">うずまき</button></div><span class="obs"></span>大きさ<input type="range" id="lqSize" min="10" max="400" value="80"><span id="lqSizeV">80</span>強さ<input type="range" id="lqStr" min="5" max="100" value="50"><span id="lqStrV">50</span></div><div id="obGr" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="grTypes"><button data-t="linear">直線</button><button data-t="radial">円形</button></div><span class="obs"></span>終わり<div class="wkinds" id="grEnds"><button data-e="clear">透明へ</button><button data-e="c2">2色目へ</button></div><input type="color" id="grC2" value="#ffffff" title="2色目"><button class="hb" id="grSwap" title="今の色と2色目を入れかえ">⇄</button><span class="obs"></span>不透明度<input type="range" id="grOp" min="5" max="100" value="100"><span id="grOpV">100</span></div><div id="obSh" style="display:flex;align-items:center;gap:8px"><div class="wkinds" id="shKinds"><button data-k="line" title="直線">／ 直線</button><button data-k="rect" title="四角">□ 四角</button><button data-k="rrect" title="角の丸い四角">▢ 角丸</button><button data-k="ellipse" title="丸・だ円">○ 丸</button></div><span class="obs"></span><div class="wkinds" id="shStyles"><button data-s="solid" title="実線">───</button><button data-s="dash" title="破線">‒ ‒ ‒</button><button data-s="dot" title="点線">・・・</button><button data-s="double" title="二重線">═══</button></div><span id="shArrowW" style="display:flex;align-items:center;gap:6px"><span class="obs"></span><div class="wkinds" id="shArrows"><button data-a="0" title="矢印なし">なし</button><button data-a="1" title="終わりに矢印">→</button><button data-a="2" title="両方に矢印">↔</button></div></span><span class="obs"></span>太さ<input type="range" id="shW" min="1" max="60" value="4"><span id="shWV">4</span><span id="shFillW" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>塗り<div class="wkinds" id="shFills"><button data-f="0">なし</button><button data-f="1">あり</button></div><input type="color" id="shFc" value="#ffffff" title="塗りの色"></span></div><div id="obTx" style="display:flex;align-items:center;gap:8px"><select id="txFont"></select>大きさ<input type="number" id="txSize" min="6" max="600" value="32" style="width:58px"><button class="hb" id="txBold" title="太字"><b>B</b></button><div class="wkinds" id="txAligns"><button data-a="left" title="左揃え">左</button><button data-a="center" title="中央揃え">中</button><button data-a="right" title="右揃え">右</button></div><div class="wkinds" id="txDirs"><button data-d="h" title="横書き">横</button><button data-d="v" title="縦書き">縦</button></div><span class="obs"></span>行間<input type="range" id="txLh" min="80" max="250" value="130"><span class="obs"></span>ふち<input type="range" id="txOw" min="0" max="20" value="0"><span id="txOwV">0</span><input type="color" id="txOc" value="#ffffff" title="ふちの色"><label style="display:flex;align-items:center;gap:3px" title="文字を新しいレイヤーに入れる（あとで動かしやすい）"><input type="checkbox" id="txNewL">新しいレイヤーに</label></div><div id="obXf" style="display:flex;align-items:center;gap:6px"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button><span class="obs"></span><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div></div>
  <div id="cursor"></div>
  <div id="xhair"></div>
 </main>
@@ -1059,7 +1068,7 @@ function pick(p){
 }
 let tapG=null;   // 2本指タップ＝元に戻す、3本指タップ＝やり直す
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('#optbar'))return;   // 上のバー（ボタン・スライダー）を押したときは、キャンバスの操作にしない
+ if(e.target.closest('#optbar,#txBox'))return;   // 上のバー（ボタン・スライダー）を押したときは、キャンバスの操作にしない
  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(!AIM.seen){AIM.seen=true;saveAim();updAimBtn();if(!AIM.on)toast('指で描くときは🎯ボタンで「ずらして描く」が使えるよ')}
   if(touches.size===1)tapG={t:e.timeStamp,max:1,moved:false,start:new Map([[e.pointerId,{x:e.clientX,y:e.clientY}]])};
@@ -1079,6 +1088,7 @@ stage.addEventListener('pointerdown',e=>{
  if(tool==='liquify'){lqDown(e,p);return}
  if(tool==='grad'){grDown(e,p);return}
  if(tool==='shape'){shDown(e,p);return}
+ if(tool==='text'){txDown(e,p);return}
  if(tool==='select'){const op=selOpOf(e);if(SM.mode==='wand')wandAt(p,op);else{SM.drag={mode:SM.mode,a:p,b:p,pts:[p],pid:e.pointerId,op}}return}
  if(tool==='picker'||e.altKey){picking=true;pick(p);return}
  if(tool==='fill'){floodFill(p.x,p.y);return}
@@ -1101,6 +1111,7 @@ stage.addEventListener('pointermove',e=>{
  if(LQ.st&&e.pointerId===LQ.st.pid){lqMove(e);return}
  if(GR.st&&e.pointerId===GR.st.pid){grMove(e);return}
  if(SH.st&&e.pointerId===SH.st.pid){shMove(e);return}
+ if(TX.cur&&TX.cur.drag&&e.pointerId===TX.cur.drag.pid){txMove(e);return}
  if(SM.drag&&e.pointerId===SM.drag.pid){const p=toDoc(e);SM.drag.b=p;if(SM.drag.mode==='lasso'){const l=SM.drag.pts[SM.drag.pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)*vs.s>2)SM.drag.pts.push(p)}drawOvl();return}
  if(picking){pick(toDoc(e));return}
  if(moving&&e.pointerId===moving.pid){const p=toDoc(e);moving.dx=Math.round(p.x-moving.sx);moving.dy=Math.round(p.y-moving.sy);schedule();return}
@@ -1116,6 +1127,7 @@ function up(e){
  if(LQ.st&&e.pointerId===LQ.st.pid){lqUp();return}
  if(GR.st&&e.pointerId===GR.st.pid){grUp(e.type==='pointercancel');return}
  if(SH.st&&e.pointerId===SH.st.pid){shUp(e.type==='pointercancel');return}
+ if(TX.cur&&TX.cur.drag&&e.pointerId===TX.cur.drag.pid){TX.cur.drag=null;return}
  if(SM.drag&&e.pointerId===SM.drag.pid){const d=SM.drag;SM.drag=null;if(e.type!=='pointercancel'){const c=selShapeFromDrag(d);if(c)selApply(c,d.op);else if(d.op==='new')selNone()}drawOvl();return}
  if(picking){picking=false;return}
  if(moving&&e.pointerId===moving.pid){const m=moving;moving=null;if(e.type!=='pointercancel')shiftLayers(m.ids,m.dx,m.dy);else render();return}
@@ -1346,7 +1358,7 @@ function drawOvl(){
   for(const[hx,hy]of XH){const p=xfWorld(hx*hw,hy*hh),[s,t]=d2s(p.x,p.y);x.fillStyle='#fff';x.strokeStyle='#2a7fb8';x.lineWidth=1.2;x.fillRect(s-4.5,t-4.5,9,9);x.strokeRect(s-4.5,t-4.5,9,9)}
   const c=xfWorld(0,0),[s,t]=d2s(c.x,c.y);x.beginPath();x.arc(s,t,3,0,Math.PI*2);x.fillStyle='#2a7fb8';x.fill()}
 }
-function drawOvlExtra(x){if(MESH)meshOvl(x);if(GR.st)grOvl(x)}
+function drawOvlExtra(x){if(TX.cur)txOvl(x);if(MESH)meshOvl(x);if(GR.st)grOvl(x)}
 setInterval(()=>{if(SM.on&&!XF&&!MESH&&!document.hidden){SM.ant=(SM.ant+1)%8;drawOvl()}},220);
 window.addEventListener('resize',()=>drawOvl());
 {const f=applyView;applyView=function(){f();drawOvl()}}
@@ -1556,6 +1568,76 @@ document.querySelectorAll('#shArrows button').forEach(b=>b.onclick=()=>{SH.arrow
 document.querySelectorAll('#shFills button').forEach(b=>b.onclick=()=>{SH.fill=+b.dataset.f;saveSh();updShUI()});
 $('shW').oninput=e=>{SH.w=+e.target.value;$('shWV').textContent=SH.w;saveSh()};$('shFc').oninput=e=>{SH.fc=e.target.value;saveSh()};
 updShUI();
+
+/* ---------- 文字 ---------- */
+const TX_FONTS=[
+ {n:'ゴシック',f:'"Yu Gothic UI","Yu Gothic","Meiryo","Hiragino Sans","Noto Sans JP",sans-serif'},
+ {n:'明朝',f:'"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif'},
+ {n:'丸ゴシック',f:'"Zen Maru Gothic","Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif',web:'Zen+Maru+Gothic:wght@400;700'},
+ {n:'手書き風',f:'"Klee One",cursive',web:'Klee+One:wght@400;600'},
+ {n:'ポップ',f:'"Mochiy Pop One",sans-serif',web:'Mochiy+Pop+One'},
+ {n:'ドット',f:'"DotGothic16",monospace',web:'DotGothic16'}];
+const TX={font:0,size:32,bold:false,align:'left',dir:'h',lh:130,ow:0,oc:'#ffffff',newL:true,cur:null};
+try{Object.assign(TX,JSON.parse(localStorage.getItem('nagisa-text')||'{}'),{cur:null})}catch(e){}
+const saveTx=()=>{try{const{cur,...o}=TX;localStorage.setItem('nagisa-text',JSON.stringify(o))}catch(e){}};
+let txWebLoaded=false;
+function txLoadWeb(){if(txWebLoaded)return;txWebLoaded=true;const l=document.createElement('link');l.rel='stylesheet';
+ l.href='https://fonts.googleapis.com/css2?'+TX_FONTS.filter(x=>x.web).map(x=>'family='+x.web).join('&')+'&display=swap';document.head.appendChild(l)}
+const txFontStr=()=>`${TX.bold?'bold ':''}${TX.size}px ${TX_FONTS[TX.font].f}`;
+function txDown(e,p){const c=TX.cur;
+ if(c){const b=txBounds();if(b&&p.x>=b.x-4&&p.x<=b.x+b.w+4&&p.y>=b.y-4&&p.y<=b.y+b.h+4){c.drag={pid:e.pointerId,p0:p,x0:c.x,y0:c.y};return}txCommit()}
+ const L=tgt();if(!owner(L).visible){toast('非表示のレイヤーには描けないよ');return}
+ wcGuard();txLoadWeb();
+ TX.cur={x:p.x,y:p.y,text:'',L:null,base:null};$('txIn').value='';txPlaceBox();$('txBox').classList.add('show');setTimeout(()=>$('txIn').focus(),0);txDraw()}
+function txMove(e){const c=TX.cur,d=c.drag,p=toDoc(e);c.x=d.x0+p.x-d.p0.x;c.y=d.y0+p.y-d.p0.y;txDraw();txPlaceBox()}
+function txPlaceBox(){const c=TX.cur;if(!c)return;const b=txBounds()||{x:c.x,y:c.y,w:0,h:TX.size},[sx,sy]=d2s(b.x,b.y+b.h),st=stage.getBoundingClientRect(),bx=$('txBox');
+ bx.style.left=Math.max(6,Math.min(st.width-250,sx))+'px';bx.style.top=Math.max(6,Math.min(st.height-130,sy+10))+'px'}
+// 行に分けて、1文字ずつ／1行ずつの位置を出す
+function txLayout(x){const c=TX.cur,lines=(c.text||'').split('\n'),sz=TX.size,lh=sz*TX.lh/100;x.font=txFontStr();
+ if(TX.dir==='v'){let maxH=0;const cols=lines.map(l=>{const ch=[...l];maxH=Math.max(maxH,ch.length*sz);return ch});
+  return{v:true,cols,w:Math.max(sz,(cols.length-1)*lh+sz),h:Math.max(sz,maxH),lh,sz}}
+ const ws=lines.map(l=>x.measureText(l).width),w=Math.max(sz*.5,...ws);return{v:false,lines,ws,w,h:Math.max(sz,(lines.length-1)*lh+sz),lh,sz}}
+function txBounds(){const c=TX.cur;if(!c)return null;const[,x]=scr(11,1,1),m=txLayout(x);
+ const bx=TX.dir==='v'?c.x-m.w:TX.align==='center'?c.x-m.w/2:TX.align==='right'?c.x-m.w:c.x;return{x:bx,y:c.y,w:m.w,h:m.h}}
+function txPaint(x){const c=TX.cur,m=txLayout(x),ow=TX.ow;x.textBaseline='top';x.lineJoin='round';x.fillStyle=color;x.strokeStyle=TX.oc;x.lineWidth=ow*2;
+ const put=(t,px,py)=>{if(ow)x.strokeText(t,px,py);x.fillText(t,px,py)};
+ if(m.v){x.textAlign='center';m.cols.forEach((ch,i)=>{const cx=c.x-m.sz/2-i*m.lh;ch.forEach((t,j)=>{const py=c.y+j*m.sz;
+   if('ー〜～…‥（）「」『』【】()-—―'.includes(t)){x.save();x.translate(cx,py+m.sz/2);x.rotate(Math.PI/2);put(t,0,-m.sz/2);x.restore()}   // 縦書きで横向きの記号は回す
+   else if('、。，．'.includes(t))put(t,cx+m.sz*.55,py-m.sz*.55);else put(t,cx,py)})})}
+ else{x.textAlign=TX.align;m.lines.forEach((l,i)=>put(l,c.x,c.y+i*m.lh))}}
+function txDraw(){const c=TX.cur;if(!c){drawOvl();return}
+ const L=tgt();if(!c.L||c.L!==L){if(c.L&&c.base){c.L.ctx.save();reset(c.L.ctx);c.L.ctx.globalCompositeOperation='copy';c.L.ctx.drawImage(c.base,0,0);c.L.ctx.restore()}c.L=L;c.base=mk();c.base.getContext('2d').drawImage(L.canvas,0,0)}
+ const[tc,tx]=scr(12,W,H);if(c.text)txPaint(tx);
+ if(SM.on){tx.globalCompositeOperation='destination-in';tx.drawImage(SM.c,0,0);tx.globalCompositeOperation='source-over'}
+ const k=c.L.ctx;k.save();reset(k);k.globalCompositeOperation='copy';k.drawImage(c.base,0,0);k.globalCompositeOperation=(c.L.lock&&!c.L.isMask)?'source-atop':'source-over';k.drawImage(tc,0,0);k.restore();schedule();drawOvl()}
+function txRestore(c){if(c.L&&c.base){const k=c.L.ctx;k.save();reset(k);k.globalCompositeOperation='copy';k.drawImage(c.base,0,0);k.restore()}}
+function txCommit(){const c=TX.cur;if(!c)return;TX.cur=null;$('txBox').classList.remove('show');txRestore(c);
+ if(!c.text.trim()){render();drawOvl();return}
+ const[tc,tx]=scr(12,W,H);TX.cur=c;txPaint(tx);TX.cur=null;if(SM.on){tx.globalCompositeOperation='destination-in';tx.drawImage(SM.c,0,0);tx.globalCompositeOperation='source-over'}
+ let L=c.L;
+ if(TX.newL&&!L.isMask){$('lAdd').click();L=layers[cur];L.name='T '+c.text.replace(/\s+/g,' ').slice(0,12);L.ctx.drawImage(tc,0,0);refreshLayers()}
+ else{const before=snap(L,{x:0,y:0,w:W,h:H});L.ctx.save();L.ctx.globalCompositeOperation=(L.lock&&!L.isMask)?'source-atop':'source-over';L.ctx.drawImage(tc,0,0);L.ctx.restore();pushU({t:'px',L,r:{x:0,y:0,w:W,h:H},before})}
+ if(!L.isMask)addRecent(color);updThumb(L);render();drawOvl()}
+function txCancel(){const c=TX.cur;if(!c)return;TX.cur=null;$('txBox').classList.remove('show');txRestore(c);render();drawOvl()}
+function txOvl(x){const b=txBounds();if(!b)return;const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]].map(([a,c])=>d2s(a-3,c-3));
+ x.beginPath();P.forEach(([s,t],i)=>i?x.lineTo(s,t):x.moveTo(s,t));x.closePath();x.strokeStyle='#fff';x.lineWidth=1;x.stroke();x.setLineDash([4,3]);x.strokeStyle='#2a7fb8';x.stroke();x.setLineDash([])}
+$('txIn').oninput=e=>{if(!TX.cur)return;TX.cur.text=e.target.value;txDraw();txPlaceBox()};
+$('txIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();txCommit()}else if(e.key==='Escape'){e.preventDefault();txCancel()}};
+$('txOk').onclick=txCommit;$('txNo').onclick=txCancel;
+{const sel=$('txFont');TX_FONTS.forEach((o,i)=>{const op=document.createElement('option');op.value=i;op.textContent=o.n;sel.appendChild(op)});}
+function updTxUI(){$('txFont').value=TX.font;$('txSize').value=TX.size;$('txBold').classList.toggle('on',TX.bold);
+ document.querySelectorAll('#txAligns button').forEach(b=>b.classList.toggle('on',b.dataset.a===TX.align));document.querySelectorAll('#txDirs button').forEach(b=>b.classList.toggle('on',b.dataset.d===TX.dir));
+ $('txAligns').style.display=TX.dir==='v'?'none':'flex';$('txLh').value=TX.lh;$('txOw').value=TX.ow;$('txOwV').textContent=TX.ow;$('txOc').style.display=TX.ow?'':'none';$('txOc').value=TX.oc;$('txNewL').checked=TX.newL}
+const txCh=()=>{saveTx();updTxUI();if(TX.cur){txDraw();txPlaceBox()}};
+$('txFont').onchange=e=>{TX.font=+e.target.value;txLoadWeb();const f=TX_FONTS[TX.font];if(f.web&&document.fonts)document.fonts.load(`${TX.size}px ${f.f}`,'あA').then(()=>{if(TX.cur)txDraw()});txCh()};
+$('txSize').oninput=e=>{const v=+e.target.value;if(v>=1){TX.size=Math.min(600,v);txCh()}};$('txSize').onkeydown=e=>e.stopPropagation();
+$('txBold').onclick=()=>{TX.bold=!TX.bold;txCh()};
+document.querySelectorAll('#txAligns button').forEach(b=>b.onclick=()=>{TX.align=b.dataset.a;txCh()});
+document.querySelectorAll('#txDirs button').forEach(b=>b.onclick=()=>{TX.dir=b.dataset.d;txCh()});
+$('txLh').oninput=e=>{TX.lh=+e.target.value;txCh()};$('txOw').oninput=e=>{TX.ow=+e.target.value;txCh()};$('txOc').oninput=e=>{TX.oc=e.target.value;txCh()};
+$('txNewL').onchange=e=>{TX.newL=e.target.checked;saveTx()};
+if(document.fonts)document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{if(TX.cur)txDraw()});
+updTxUI();window.__txReady=true;
 window.__selReady=true;selReset();
 
 /* ---------- レイヤーUI ---------- */
@@ -1809,7 +1891,7 @@ let hsv={h:220,s:.5,v:.33};
 function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
  if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return{h,s:mx?d/mx:0,v:mx}}
 function hsv2hex(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return'#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
-function setColor(c,fromWheel){if(PAL&&PAL.lock&&curPal())c=nearestPal(c);color=c;if(document.getElementById('palSel'))drawPalSel();$('curColor').value=c;$('hex').textContent=c;$('curSw').style.background=c;
+function setColor(c,fromWheel){if(window.__txReady)setTimeout(()=>{if(TX.cur)txDraw()},0);if(PAL&&PAL.lock&&curPal())c=nearestPal(c);color=c;if(document.getElementById('palSel'))drawPalSel();$('curColor').value=c;$('hex').textContent=c;$('curSw').style.background=c;
  const[r,g,b]=hexRgb(c);$('rgb').textContent=`R${r} G${g} B${b}`;
  if(!fromWheel){const n=rgb2hsv(r,g,b);hsv.s=n.s;hsv.v=n.v;if(n.s>0&&n.v>0)hsv.h=n.h}
  drawWheel();drawPreview()}
@@ -1894,12 +1976,13 @@ $('curColor').oninput=e=>setColor(e.target.value);
 function setTool(t){
  if(XF&&t!=='xform')xfCommit();
  if(t==='xform'&&!XF&&!xfStart()){t=tool==='xform'?'select':tool}
+ if(TX.cur&&t!=='text')txCommit();
  if(MESH&&t!=='mesh')meshCommit();
  if(t==='mesh'&&!MESH&&!meshStart()){t=tool==='mesh'?'select':tool}
  tool=t;for(const G of GRPS){if(G.t.includes(t)){G.last=t;$(G.g+'Ic').setAttribute('href','#i-'+t);{const el=$(G.f).querySelector(`[data-tool=${t}]`);$(G.g+'Nm').textContent=el.dataset.short||el.querySelector('.nm').textContent}}$(G.g).classList.toggle('on',G.t.includes(t));$(G.f).classList.remove('show')}
  document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
  const isB=!!BR[t],isF=t==='fill',isM=t==='marker',isW=t==='water';
- $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform'||t==='mesh'||t==='liquify'||t==='grad'||t==='shape');$('obSh').style.display=t==='shape'?'flex':'none';$('obGr').style.display=t==='grad'?'flex':'none';$('obMesh').style.display=t==='mesh'?'flex':'none';$('obLq').style.display=t==='liquify'?'flex':'none';$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
+ $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform'||t==='mesh'||t==='liquify'||t==='grad'||t==='shape'||t==='text');$('obTx').style.display=t==='text'?'flex':'none';$('obSh').style.display=t==='shape'?'flex':'none';$('obGr').style.display=t==='grad'?'flex':'none';$('obMesh').style.display=t==='mesh'?'flex':'none';$('obLq').style.display=t==='liquify'?'flex':'none';$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
  ['rowDry','rowBleed'].forEach(id=>$(id).style.display=isM?'':'none');
  const S0=SET[t]||{};$('rowTaper').style.display=(isB&&S0.tin!==undefined)?'':'none';$('advBtn').style.display=(isB&&S0.tin!==undefined)?'':'none';if(!(isB&&S0.tin!==undefined))$('adv').classList.remove('show');$('advT').textContent=(isB?BR[t].name:'')+'のくわしい設定';$('rowMinS').style.display=(isB&&S0.minS!=null&&BR[t].sizeP)?'':'none';
  if(isB){if(S0.tin!==undefined){$('tin').value=S0.tin;$('tout').value=S0.tout;$('tinV').textContent=S0.tin?S0.tin+'px':'なし';$('toutV').textContent=S0.tout?S0.tout+'px':'なし'}
@@ -1908,10 +1991,10 @@ function setTool(t){
  updMinA();
  $('rowWash').style.display=(BR[t]&&BR[t].washable&&WASH_OK)?'':'none';if(BR[t]&&BR[t].washable)$('wash').checked=!!SET[t].wash;
  document.querySelector('#rowOp label').textContent=isM?'インクの濃さ':t==='blender'?'強さ':'不透明度';
- $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':t==='select'?'選択範囲':t==='xform'?'自由変形':t==='shape'?'図形':t==='grad'?'グラデーション':t==='mesh'?'メッシュ変形':t==='liquify'?'ゆがみ':'手のひら';
+ $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':t==='select'?'選択範囲':t==='xform'?'自由変形':t==='text'?'文字':t==='shape'?'図形':t==='grad'?'グラデーション':t==='mesh'?'メッシュ変形':t==='liquify'?'ゆがみ':'手のひら';
  ['rowPrev','rowSize','rowChips','rowOp','rowStab','rowMouse'].forEach(id=>$(id).style.display=isB?'':'none');if(isW){$('rowOp').style.display='none';$('rowPrev').style.display='none'}
  ['rowTol','rowGrow','rowRef'].forEach(id=>$(id).style.display=isF?'':'none');
- $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='shape'?'ドラッグで図形を描くよ（線の色は今の色）。Shift：直線は15°ずつ／四角・丸は正方形・正円。Alt：真ん中から広げる。選択範囲があればその中だけ。':t==='grad'?'ドラッグした向きに、今の色から「透明」か「2色目」へだんだん変わる塗りをするよ。Shiftで15°ずつ。選択範囲があればその中だけ、マスクに描いているときはマスクに（だんだん隠れる）。':t==='mesh'?'網の目の点をドラッグして、絵をぐにゃっと曲げるよ。点のないところをドラッグすると全体を動かす。上のバーで分割の細かさを変えられる。Enterで確定、Escでやめる。':t==='liquify'?'なぞったところの絵を、指でこするみたいにゆがませるよ。押す＝なぞった向きに押し流す、ふくらます／ちぢめる／うずまき＝押している間ずっと効く。選択範囲があればその中だけ。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
+ $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='text'?'キャンバスをクリックすると、文字を入れる箱が出るよ（色は今の色）。打っている間に文字をドラッグすると動かせる。Ctrl+Enterか「確定」で決定、Escでやめる。ほかの場所をクリックすると決定して、そこに新しい文字。':t==='shape'?'ドラッグで図形を描くよ（線の色は今の色）。Shift：直線は15°ずつ／四角・丸は正方形・正円。Alt：真ん中から広げる。選択範囲があればその中だけ。':t==='grad'?'ドラッグした向きに、今の色から「透明」か「2色目」へだんだん変わる塗りをするよ。Shiftで15°ずつ。選択範囲があればその中だけ、マスクに描いているときはマスクに（だんだん隠れる）。':t==='mesh'?'網の目の点をドラッグして、絵をぐにゃっと曲げるよ。点のないところをドラッグすると全体を動かす。上のバーで分割の細かさを変えられる。Enterで確定、Escでやめる。':t==='liquify'?'なぞったところの絵を、指でこするみたいにゆがませるよ。押す＝なぞった向きに押し流す、ふくらます／ちぢめる／うずまき＝押している間ずっと効く。選択範囲があればその中だけ。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
  if(isM){$('dry').value=SET.marker.dry;$('dryV').textContent=SET.marker.dry+'秒';$('bleed').value=SET.marker.bleed;$('bleedV').textContent=SET.marker.bleed}
  if(isB){const s=SET[t];setSize(s.size);$('opacity').value=s.op;$('opV').textContent=s.op;$('stab').value=s.stab;$('stabV').textContent=s.stab}
  updStageCursor();if(lastCur)showCursor(lastCur);updWetChip();
@@ -1982,6 +2065,7 @@ const ACTIONS=[
  {id:'zoom100',name:'100%で表示',def:['1'],run:()=>zoomTo(1)},
  {id:'fHsl',name:'色相・彩度・明度',def:['Ctrl+U'],run:()=>adjDlg('hsl')},
  {id:'fCurve',name:'トーンカーブ',def:['Ctrl+M'],run:()=>adjDlg('curve')},
+ {id:'text',name:'文字',def:['T'],run:()=>setTool('text')},
  {id:'shape',name:'図形',def:['U'],run:()=>setTool('shape')},
  {id:'grad',name:'グラデーション',def:[],run:()=>setTool('grad')},
  {id:'mesh',name:'メッシュ変形',def:[],run:()=>setTool('mesh')},
@@ -3013,7 +3097,7 @@ function wcFinal(){
  wcOut();WC.active=false;if(WC.raf){cancelAnimationFrame(WC.raf);WC.raf=0}const L=WC.L;updThumb(L);dirty();tlSnap();render();updWetChip()}
 // ほかの道具で同じレイヤーをさわる前などに、いまの状態ですぐ乾かして確定する
 function wcFinish(){if(!WC.active)return;wcFlush();wcFinal()}
-const wcGuard=()=>{if(XF)xfCommit();if(MESH)meshCommit();if(WC.active)wcFinish()};
+const wcGuard=()=>{if(TX.cur)txCommit();if(XF)xfCommit();if(MESH)meshCommit();if(WC.active)wcFinish()};
 function wcPush(x,y,r,p,res){
  const S=SET.water;let bx=WC.dir[0],by=WC.dir[1],k=1;
  if(S.kind==='flat'){const a=-Math.PI/4,ex=Math.cos(a),ey=Math.sin(a);bx=ex;by=ey;const dl=Math.hypot(WC.dir[0],WC.dir[1])||1,dx=WC.dir[0]/dl,dy=WC.dir[1]/dl,t=r*(.15+.13*p);
