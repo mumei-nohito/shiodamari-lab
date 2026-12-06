@@ -47,10 +47,29 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 .tool.on{background:var(--accent2);border-color:var(--accent)}
 .tool.on .nm{color:var(--accent);font-weight:700}
 .tool:disabled{opacity:.35;cursor:default;background:none}
+.tool{position:relative}
+.gtri{position:absolute;right:5px;bottom:5px;width:0;height:0;border-left:5px solid transparent;border-bottom:5px solid currentColor;opacity:.55}
+.fly{position:fixed;display:none;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,30,50,.22);padding:6px;z-index:40;min-width:170px}
+.fly.show{display:flex}
+.fly .tool{flex-direction:row;width:auto;padding:6px 10px;gap:10px;justify-content:flex-start;border-radius:8px}
+.fly .tool .nm{font-size:13px;color:var(--ink)}
+.fly .tool .fk{margin-left:auto;font-size:11px;color:var(--sub);font-family:monospace}
+.fly .tool.on .fk{color:var(--panel)}
+.dmenu{position:absolute;left:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,30,50,.2);padding:6px;min-width:270px;z-index:30;display:none}
+.dmenu.show{display:block}
+#optbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:0 4px 14px rgba(0,30,50,.15);z-index:6;font-size:12px;white-space:nowrap;max-width:calc(100% - 16px);overflow-x:auto}
+#optbar.show{display:flex}
+#optbar .wkinds{display:flex;margin:0;gap:3px}
+#optbar .wkinds button,#optbar .hb{font-size:12px;padding:4px 9px}
+#optbar .obs{width:1px;align-self:stretch;background:var(--line)}
+#optbar input[type=range]{width:90px}
 .tsep{width:40px;border-top:1px dashed var(--line);margin:4px 0}
 #stage{position:relative;overflow:hidden;background:var(--stage);touch-action:none;cursor:crosshair}
+#ovl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #board{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 14px rgba(0,30,50,.25)}
 #view{display:block}
+#rowSel .wkinds button,#rowXf button{flex:1}
+.selbtns{display:flex;gap:4px;margin:4px 0}.selbtns .hb{flex:1;font-size:12px;padding:5px 2px}
 #xhair{position:absolute;pointer-events:none;width:15px;height:15px;transform:translate(-50%,-50%);display:none;background:
  linear-gradient(#222,#222) center/1.5px 100% no-repeat,linear-gradient(#222,#222) center/100% 1.5px no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 #xhair::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#fff;border-radius:50%}
@@ -287,6 +306,8 @@ body.nopanel #panel{display:none}
 <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M3.5 15.5l9-9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H7.5z"/><path d="M8.5 10.5l6 6"/><path d="M11 20h9"/></symbol>
 <symbol id="i-fill" viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M12 4L9.5 1.5"/><path d="M20.5 15.5c1 1.6 1.4 2.6 1.4 3.2a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.6 1.4-3.2z"/></symbol>
 <symbol id="i-picker" viewBox="0 0 24 24"><path d="M17.5 2.8a2.6 2.6 0 0 1 3.7 3.7l-3 3-3.7-3.7z"/><path d="M15.6 8.4l-9.4 9.4-1.7 3.2 3.2-1.7 9.4-9.4"/><path d="M13 7l4 4"/></symbol>
+<symbol id="i-select" viewBox="0 0 24 24"><path d="M4 4h3M10 4h4M17 4h3v3M20 10v4M20 17v3h-3M14 20h-4M7 20H4v-3M4 14v-4M4 7V4" /></symbol>
+<symbol id="i-xform" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/><path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z"/></symbol>
 <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
 <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3.3-5a1.5 1.5 0 0 1 2.5-1.7L8 14"/></symbol>
 <symbol id="i-marker" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="1.2"/><path d="M9 6h6"/><path d="M9.6 15l-.6 4h6l-.6-4"/><path d="M10 19l2 3 2-3"/></symbol>
@@ -309,6 +330,26 @@ body.nopanel #panel{display:none}
  <h1>🐚<span class="ttl"> なぎさアトリエ</span></h1>
  <button class="hb" id="undoBtn" title="元に戻す（Ctrl+Z）"><svg class="ico"><use href="#i-undo"/></svg></button>
  <button class="hb" id="redoBtn" title="やり直す（Ctrl+Y）"><svg class="ico"><use href="#i-redo"/></svg></button>
+ <div class="mwrap"><button class="hb" id="selMenuBtn" title="選択範囲のメニュー"><svg class="ico"><use href="#i-select"/></svg><span class="wide"> 選択範囲 ▾</span></button>
+  <div class="dmenu" id="selMenu">
+   <button class="mi" data-a="selAll">全て選択<span class="kb" data-kb="selAll"></span></button>
+   <button class="mi" data-a="selNone">解除<span class="kb" data-kb="selNone"></span></button>
+   <button class="mi" data-a="selInv">反転<span class="kb" data-kb="selInv"></span></button>
+   <div class="msep"></div>
+   <button class="mi" data-a="grow">範囲を広げる…</button>
+   <button class="mi" data-a="shrink">範囲を狭める…</button>
+   <div class="msep"></div>
+   <button class="mi" data-a="clear">中を消す<span class="kb" data-kb="clearLayer"></span></button>
+   <button class="mi" data-a="fill">今の色で塗る</button>
+   <div class="msep"></div>
+   <button class="mi" data-a="cut">切り取り<span class="kb" data-kb="cut"></span></button>
+   <button class="mi" data-a="copy">コピー<span class="kb" data-kb="copy"></span></button>
+   <button class="mi" data-a="paste">貼り付け（新しいレイヤーに）<span class="kb" data-kb="paste"></span></button>
+   <div class="msep"></div>
+   <button class="mi" data-a="xform">自由変形<span class="kb" data-kb="xform"></span></button>
+   <button class="mi" data-a="flipH">左右反転</button>
+   <button class="mi" data-a="flipV">上下反転</button>
+  </div></div>
  <span class="sp"></span>
  <button id="wetChip" title="クリックで、濡れてるところを色で表示／非表示"><span id="wetIc">☀</span><span id="wetTx">かわいてる</span><span class="bar"><i id="wetBar"></i></span></button>
  <span id="viewBadge"></span>
@@ -352,21 +393,27 @@ body.nopanel #panel{display:none}
  <button class="hb" id="panelBtn">⚙</button>
 </header>
 <nav id="tools">
+ <button class="tool grp" id="gBrush" title="ブラシ（クリックで一覧）"><span class="ic"><svg class="ico"><use id="gBrushIc" href="#i-pen"/></svg></span><span class="nm" id="gBrushNm">ペン</span><span class="gtri"></span></button>
+ <div id="brushFly" class="fly">
  <button class="tool" data-tool="pen" title="ペン（B）"><span class="ic"><svg class="ico"><use href="#i-pen"/></svg></span><span class="nm">ペン</span></button>
  <button class="tool" data-tool="pencil" title="鉛筆（N）"><span class="ic"><svg class="ico"><use href="#i-pencil"/></svg></span><span class="nm">鉛筆</span></button>
  <button class="tool" data-tool="air" title="エアブラシ（A）"><span class="ic"><svg class="ico"><use href="#i-air"/></svg></span><span class="nm">エアブラシ</span></button>
+ <button class="tool" data-tool="marker"><span class="ic"><svg class="ico"><use href="#i-marker"/></svg></span><span class="nm">マーカー</span></button>
+ <button class="tool" data-tool="blender"><span class="ic"><svg class="ico"><use href="#i-blender"/></svg></span><span class="nm">透明ﾌﾞﾚﾝﾀﾞｰ</span></button>
+ <button class="tool" data-tool="water"><span class="ic"><svg class="ico"><use href="#i-water"/></svg></span><span class="nm">水彩</span></button>
+ </div>
  <button class="tool" data-tool="eraser" title="消しゴム（E）"><span class="ic"><svg class="ico"><use href="#i-eraser"/></svg></span><span class="nm">消しゴム</span></button>
  <button class="tool" data-tool="fill" title="塗りつぶし（G）"><span class="ic"><svg class="ico"><use href="#i-fill"/></svg></span><span class="nm">塗りつぶし</span></button>
  <button class="tool" data-tool="picker" title="スポイト（I／Altを押しながら）"><span class="ic"><svg class="ico"><use href="#i-picker"/></svg></span><span class="nm">スポイト</span></button>
  <button class="tool" data-tool="move"><span class="ic"><svg class="ico"><use href="#i-move"/></svg></span><span class="nm">移動</span></button>
+ <button class="tool" data-tool="select"><span class="ic"><svg class="ico"><use href="#i-select"/></svg></span><span class="nm">選択範囲</span></button>
+ <button class="tool" data-tool="xform"><span class="ic"><svg class="ico"><use href="#i-xform"/></svg></span><span class="nm">自由変形</span></button>
  <button class="tool" data-tool="hand" title="手のひら（スペースを押しながら）"><span class="ic"><svg class="ico"><use href="#i-hand"/></svg></span><span class="nm">手のひら</span></button>
- <div class="tsep"></div>
- <button class="tool" data-tool="marker"><span class="ic"><svg class="ico"><use href="#i-marker"/></svg></span><span class="nm">マーカー</span></button>
- <button class="tool" data-tool="blender"><span class="ic"><svg class="ico"><use href="#i-blender"/></svg></span><span class="nm">透明ﾌﾞﾚﾝﾀﾞｰ</span></button>
- <button class="tool" data-tool="water"><span class="ic"><svg class="ico"><use href="#i-water"/></svg></span><span class="nm">水彩</span></button>
 </nav>
 <main id="stage">
  <div id="board"><canvas id="view"></canvas></div>
+ <canvas id="ovl"></canvas>
+ <div id="optbar"><div id="obSel" style="display:flex;align-items:center;gap:10px"><div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div><span class="obs"></span><div class="wkinds" id="selOps" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div><span id="rowSelWand" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>許容範囲<input type="range" id="selTol" min="0" max="100" value="20"><span id="selTolV">20</span><label style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="selRef">ほかのレイヤーも見る</label></span><span class="obs"></span><button class="hb" id="obNone">解除</button></div><div id="obXf" style="display:flex;align-items:center;gap:6px"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button><span class="obs"></span><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div></div>
  <div id="cursor"></div>
  <div id="xhair"></div>
 </main>
@@ -428,6 +475,13 @@ body.nopanel #panel{display:none}
    <div class="row" title="0だと描き進めたときだけかすれる。上げると描きはじめからかすれる"><label>はじめからかすれ</label><input type="range" id="wKz" min="0" max="100"><span class="val" id="wKzV"></span></div>
    <div style="font-size:10px;opacity:.6;line-height:1.4;margin-top:4px">水彩の計算は <a href="https://github.com/omochi7777/nijimisuisai" target="_blank" rel="noopener" style="color:inherit">にじみ帖</a>（omochi7777・<a href="LICENSE-nijimi.txt" target="_blank" style="color:inherit">MIT</a>）をもとにしています</div>
    </details>
+  </div>
+  <div id="rowSel">
+   <div class="note" id="selInfo"></div>
+   <div class="selbtns"><button class="hb" id="sAll">全部</button><button class="hb" id="sNone">解除</button><button class="hb" id="sInv">反転</button></div>
+   <div class="selbtns"><button class="hb" id="sClear">中を消す</button><button class="hb" id="sFill">今の色で塗る</button></div>
+   <div class="selbtns"><button class="hb" id="sCut">切り取り</button><button class="hb" id="sCopy">コピー</button><button class="hb" id="sPaste">貼り付け</button></div>
+   <button class="hb" id="sXf" style="width:100%;margin:4px 0">⤢ 自由変形（Ctrl+T）</button>
   </div>
   <div class="row" id="rowDry"><label>乾くまで</label><input type="range" id="dry" min="1" max="15" value="3"><span class="val" id="dryV">3秒</span></div>
   <div class="row" id="rowBleed"><label>にじみ</label><input type="range" id="bleed" min="0" max="10" value="3"><span class="val" id="bleedV">3</span></div>
@@ -519,7 +573,7 @@ function makePaper(){paperH.width=W;paperH.height=H;const t=mk(W,H),x=t.getConte
   x.globalAlpha=a;x.drawImage(n,0,0,sw,sh,-c,-c,sw*c,sh*c)}
  const g=paperH.getContext('2d');g.filter="contrast(1.9)";g.drawImage(t,0,0);g.filter='none'}
 makePaper();
-function allocBuffers(){for(const c of [view,buf,live,grp,gbuf,m1,m2,m3,m4,wet,wsnap]){c.width=W;c.height=H}makeGrain();makePaper()}
+function allocBuffers(){for(const c of [view,buf,live,grp,gbuf,m1,m2,m3,m4,wet,wsnap]){c.width=W;c.height=H}makeGrain();makePaper();if(window.__selReady)selReset()}
 
 let layers=[],cur=0,uid=1,paper='#ffffff';
 function newLayer(name){const c=mk();return{id:uid++,name,canvas:c,ctx:c.getContext('2d'),opacity:1,visible:true,lock:false,clip:false,blend:'source-over',thumb:null}}
@@ -540,6 +594,7 @@ const BR={
 };
 const SET={water:{size:40,op:100,stab:1,kind:'round',wa:60,pg:60,sp:55,dry:8,gr:35,edge:60,kas:'brush',kz:0},pen:{size:6,op:100,stab:3,wash:true,tin:0,tout:0,minS:12,minA:4},pencil:{size:8,op:100,stab:2,tin:0,tout:0,minS:60,minA:25},air:{size:80,op:100,stab:1},eraser:{size:24,op:100,stab:1,wash:false,tin:0,tout:0,minS:30,minA:10},marker:{size:18,op:45,stab:2,dry:3,bleed:3,tin:0,tout:0,minS:60},blender:{size:30,op:60,stab:2,minS:60}};
 let pgam=50,lastRawP=null;const pcurve=p=>Math.pow(Math.min(1,Math.max(0,p)),Math.pow(2,(pgam-50)/25));
+const BRG=['pen','pencil','air','marker','blender','water'];let lastBrush='pen';
 let tool='pen',color='#2b3a55',mouseDyn=false,fillTol=20,fillGrow=1,refAll=true;
 
 /* ---------- 合成 ---------- */
@@ -622,7 +677,12 @@ function applyBlender(ctx,L){
  xq.globalCompositeOperation='destination-over';xq.drawImage(ctx.canvas,x,y,w,h,0,0,w,h);reset(xq);
  ctx.clearRect(x,y,w,h);ctx.drawImage(cq,0,0,w,h,x,y,w,h);
 }
-function applyBuf(ctx,L,Rg){
+function applyBuf(ctx,L,Rg){   // 選択範囲があるときは、その中にだけ描く
+ if(!SM.on)return applyBuf0(ctx,L,Rg);
+ const R=Rg||sRect();if(!R.w||!R.h)return;
+ const[c,x]=scr(10,R.w,R.h);x.drawImage(ctx.canvas,R.x,R.y,R.w,R.h,0,0,R.w,R.h);
+ applyBuf0(ctx,L,R);selClip(ctx,R,c)}
+function applyBuf0(ctx,L,Rg){
  const b=stroke.brush,R=Rg||sRect();if(!R.w||!R.h)return;
  if(b.marker)return applyMarker(ctx,L,R);
  if(b.blender)return applyBlender(ctx,L);
@@ -940,8 +1000,11 @@ stage.addEventListener('pointerdown',e=>{
  if(e.button===1||spaceDown||tool==='hand'){pan={x:e.clientX,y:e.clientY,ox:vs.x,oy:vs.y,pid:e.pointerId};stage.style.cursor='grabbing';return}
  if(e.button!==0)return;
  const p=toDoc(e);showCursor(e);
+ if(XF){xfDown(e);return}
+ if(tool==='select'){const op=selOpOf(e);if(SM.mode==='wand')wandAt(p,op);else{SM.drag={mode:SM.mode,a:p,b:p,pts:[p],pid:e.pointerId,op}}return}
  if(tool==='picker'||e.altKey){picking=true;pick(p);return}
  if(tool==='fill'){floodFill(p.x,p.y);return}
+ if(tool==='move'&&SM.on){if(xfStart()){XF.auto=true;xfDown(e);XF.drag.k='move';drawOvl()}return}   // 選択範囲があるときは、選んだところだけ動かす
  if(tool==='move'){moving={ids:new Set(sel),sx:p.x,sy:p.y,dx:0,dy:0,pid:e.pointerId};return}
  if(BR[tool])beginStroke(e,p);
 });
@@ -952,6 +1015,8 @@ stage.addEventListener('pointermove',e=>{
   if(pinch&&touches.size===2){const[a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,r=stage.getBoundingClientRect();
    vs.x+=cx-pinch.cx;vs.y+=cy-pinch.cy;zoomAt(d/pinch.d,cx-r.left,cy-r.top);pinch={d,cx,cy};return}}
  if(pan&&e.pointerId===pan.pid){vs.x=pan.ox+e.clientX-pan.x;vs.y=pan.oy+e.clientY-pan.y;applyView();return}
+ if(XF){xfMove(e);return}
+ if(SM.drag&&e.pointerId===SM.drag.pid){const p=toDoc(e);SM.drag.b=p;if(SM.drag.mode==='lasso'){const l=SM.drag.pts[SM.drag.pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)*vs.s>2)SM.drag.pts.push(p)}drawOvl();return}
  if(picking){pick(toDoc(e));return}
  if(moving&&e.pointerId===moving.pid){const p=toDoc(e);moving.dx=Math.round(p.x-moving.sx);moving.dy=Math.round(p.y-moving.sy);schedule();return}
  if(stroke&&e.pointerId===stroke.pid)moveStroke(e);
@@ -961,6 +1026,8 @@ function up(e){
   if(tapG&&touches.size===0){const g=tapG;tapG=null;if(g.max>=2&&!g.moved&&e.timeStamp-g.t<350){g.max>=3?redo():undo();toast(g.max>=3?'やり直したよ':'元に戻したよ');return}}
   xhair.style.display='none';cursorEl.style.display='none'}
  if(pan&&e.pointerId===pan.pid){pan=null;updStageCursor();return}
+ if(XF&&XF.drag){const a=XF.auto;xfUp();if(a)xfCommit();return}
+ if(SM.drag&&e.pointerId===SM.drag.pid){const d=SM.drag;SM.drag=null;if(e.type!=='pointercancel'){const c=selShapeFromDrag(d);if(c)selApply(c,d.op);else if(d.op==='new')selNone()}drawOvl();return}
  if(picking){picking=false;return}
  if(moving&&e.pointerId===moving.pid){const m=moving;moving=null;if(e.type!=='pointercancel')shiftLayers(m.ids,m.dx,m.dy);else render();return}
  if(stroke&&e.pointerId===stroke.pid)endStroke(e.type==='pointercancel');
@@ -1021,11 +1088,193 @@ function floodFill(fx,fy){wcGuard();
  const fc=mk(r.w,r.h),fx2=fc.getContext('2d'),im=fx2.createImageData(r.w,r.h),[cr,cg,cb]=hexRgb(color);
  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){if(m[(y+r.y)*W+x+r.x]){const i=(y*r.w+x)*4;im.data[i]=cr;im.data[i+1]=cg;im.data[i+2]=cb;im.data[i+3]=255}}
  fx2.putImageData(im,0,0);
+ if(SM.on){fx2.globalCompositeOperation='destination-in';fx2.drawImage(SM.c,r.x,r.y,r.w,r.h,0,0,r.w,r.h);fx2.globalCompositeOperation='source-over'}
  const before=snap(L,r);
  L.ctx.globalCompositeOperation=L.lock?'source-atop':'source-over';L.ctx.drawImage(fc,r.x,r.y);L.ctx.globalCompositeOperation='source-over';
  pushU({t:'px',L,r,before});
  addRecent(color);render();updThumb(L);
 }
+
+/* ---------- 選択範囲 ---------- */
+// SM.c：選ばれているところが不透明（アルファ）になっているマスク。ふちはやわらかくてもOK
+const SM={c:mk(),on:false,runs:null,bb:null,mode:'rect',op:'new',tol:20,ref:false,drag:null,ant:0};
+SM.x=SM.c.getContext('2d',{willReadFrequently:true});
+const ovl=$('ovl'),ox2=ovl.getContext('2d');
+function selReset(){SM.c.width=W;SM.c.height=H;SM.on=false;SM.runs=null;SM.bb=null;SM.drag=null;updSelUI();drawOvl()}
+// マスクが変わったら：範囲（bb）と、点線を引くためのふちの線（runs）を計算しなおす
+function selChanged(){
+ const d=SM.x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+ for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++)if(d[(o+x)*4+3]>=128){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<0){SM.on=false;SM.runs=null;SM.bb=null;updSelUI();drawOvl();return}
+ SM.on=true;SM.bb={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+ const ins=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&d[(y*W+x)*4+3]>=128,r=[];
+ for(let y=y0;y<=y1+1;y++){let s=-1;for(let x=x0;x<=x1+1;x++){const e=x<=x1&&ins(x,y)!==ins(x,y-1);if(e&&s<0)s=x;if(!e&&s>=0){r.push(s,y,x,y);s=-1}}}
+ for(let x=x0;x<=x1+1;x++){let s=-1;for(let y=y0;y<=y1+1;y++){const e=y<=y1&&ins(x,y)!==ins(x-1,y);if(e&&s<0)s=y;if(!e&&s>=0){r.push(x,s,x,y);s=-1}}}
+ SM.runs=new Float32Array(r);updSelUI();drawOvl()}
+// 新しく選んだ形（shape：Wx Hのキャンバス）を、いまの選択範囲と組み合わせる
+function selApply(shape,op){
+ wcGuard();const x=SM.x;x.globalCompositeOperation='source-over';
+ if(op==='new'){x.clearRect(0,0,W,H);x.drawImage(shape,0,0)}
+ else{x.globalCompositeOperation=op==='add'?'source-over':op==='sub'?'destination-out':'destination-in';x.drawImage(shape,0,0);x.globalCompositeOperation='source-over'}
+ selChanged()}
+function selGrowDlg(dir){if(!SM.on){toast('先に範囲を選んでね');return}
+ nameDlg(dir>0?'範囲を広げる（px）':'範囲を狭める（px）','4',v=>{const n=Math.max(1,Math.min(100,Math.round(+v)||0));if(n)selGrow(dir*n)})}
+function selGrow(n){wcGuard();const k=Math.abs(n),t=mk(),x=t.getContext('2d',{willReadFrequently:true});x.filter=`blur(${k*.8}px)`;x.drawImage(SM.c,0,0);x.filter='none';
+ const im=x.getImageData(0,0,W,H),d=im.data,th=n>0?30:225;for(let i=3;i<d.length;i+=4)d[i]=d[i]>th?255:0;
+ SM.x.clearRect(0,0,W,H);SM.x.putImageData(im,0,0);selChanged()}
+function selFlip(h){if(!xfStart())return;xfFlip(h);xfCommit()}
+function selAll(){wcGuard();SM.x.fillStyle='#000';SM.x.fillRect(0,0,W,H);selChanged()}
+function selNone(){if(XF)xfCommit();if(!SM.on)return;wcGuard();SM.x.clearRect(0,0,W,H);selChanged()}
+function selInvert(){wcGuard();const x=SM.x;x.globalCompositeOperation='xor';x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';selChanged()}
+const selOpOf=e=>e.shiftKey&&e.altKey?'and':e.shiftKey?'add':e.altKey?'sub':SM.op;
+// 自動選択：クリックした色とつながっている似た色の範囲（塗りつぶしと同じ探し方）
+function regionAt(fx,fy,ref,tol){
+ const L=layers[cur],sx=Math.floor(fx),sy=Math.floor(fy);if(sx<0||sy<0||sx>=W||sy>=H)return null;
+ let src;
+ if(ref){const c=mk(),x=c.getContext('2d');const save=stroke;stroke=null;composite(x,false);stroke=save;src=x.getImageData(0,0,W,H).data}
+ else{const c=mk(),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(L.canvas,0,0);src=x.getImageData(0,0,W,H).data}
+ const i0=(sy*W+sx)*4,tr=src[i0],tg=src[i0+1],tb=src[i0+2],ta=src[i0+3],tl=tol*2.55;
+ const ok=i=>{const a=src[i+3];if(ta===0&&a===0)return true;return Math.abs(a-ta)<=tl&&Math.abs(src[i]-tr)<=tl&&Math.abs(src[i+1]-tg)<=tl&&Math.abs(src[i+2]-tb)<=tl};
+ const m=new Uint8Array(W*H);const st=[sx,sy];let bx=sx,by=sy,bx2=sx,by2=sy;
+ while(st.length){
+  const y=st.pop();let x=st.pop();
+  while(x>=0&&!m[y*W+x]&&ok((y*W+x)*4))x--;x++;
+  let upF=false,dnF=false;
+  while(x<W&&!m[y*W+x]&&ok((y*W+x)*4)){
+   m[y*W+x]=1;if(x<bx)bx=x;if(x>bx2)bx2=x;if(y<by)by=y;if(y>by2)by2=y;
+   if(y>0){const q=((y-1)*W+x);if(!m[q]&&ok(q*4)){if(!upF){st.push(x,y-1);upF=true}}else upF=false}
+   if(y<H-1){const q=((y+1)*W+x);if(!m[q]&&ok(q*4)){if(!dnF){st.push(x,y+1);dnF=true}}else dnF=false}
+   x++}}
+ return{m,bx,by,bx2,by2}}
+function wandAt(p,op){
+ const g=regionAt(p.x,p.y,SM.ref,SM.tol);if(!g)return;
+ // ふちのなめらかな部分（半透明）も取りこぼさないように、1pxだけ広げる
+ const bx=Math.max(0,g.bx-1),by=Math.max(0,g.by-1),bx2=Math.min(W-1,g.bx2+1),by2=Math.min(H-1,g.by2+1),m=g.m,w=bx2-bx+1,h=by2-by+1;
+ const c=mk(),x=c.getContext('2d'),im=x.createImageData(w,h);
+ for(let y=by;y<=by2;y++)for(let xx=bx;xx<=bx2;xx++){const i=y*W+xx;if(m[i]||(xx>0&&m[i-1])||(xx<W-1&&m[i+1])||(y>0&&m[i-W])||(y<H-1&&m[i+W]))im.data[((y-by)*w+xx-bx)*4+3]=255}
+ x.putImageData(im,bx,by);selApply(c,op)}
+function selShapeFromDrag(d){
+ const c=mk(),x=c.getContext('2d');x.fillStyle='#000';
+ if(d.mode==='rect'){const r=dragRect(d);if(r.w<1||r.h<1)return null;x.fillRect(r.x,r.y,r.w,r.h)}
+ else{if(d.pts.length<3)return null;x.beginPath();d.pts.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.closePath();x.fill()}
+ return c}
+function dragRect(d){let x0=Math.min(d.a.x,d.b.x),y0=Math.min(d.a.y,d.b.y),x1=Math.max(d.a.x,d.b.x),y1=Math.max(d.a.y,d.b.y);
+ x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));x1=Math.min(W,Math.round(x1));y1=Math.min(H,Math.round(y1));return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
+// 描いた結果を、選択範囲の中だけに残す（before＝描く前、ctx＝描いたあと。R の範囲で合成しなおす）
+function selClip(ctx,R,before){
+ if(!SM.on||!R.w||!R.h)return;
+ const[ca,xa]=scr(11,R.w,R.h);xa.clearRect(0,0,R.w,R.h);xa.drawImage(ctx.canvas,R.x,R.y,R.w,R.h,0,0,R.w,R.h);xa.globalCompositeOperation='destination-in';xa.drawImage(SM.c,R.x,R.y,R.w,R.h,0,0,R.w,R.h);
+ const[cb,xb]=scr(12,R.w,R.h);xb.clearRect(0,0,R.w,R.h);xb.drawImage(before,0,0,R.w,R.h,0,0,R.w,R.h);xb.globalCompositeOperation='destination-out';xb.drawImage(SM.c,R.x,R.y,R.w,R.h,0,0,R.w,R.h);
+ xa.globalCompositeOperation='lighter';xa.drawImage(cb,0,0,R.w,R.h,0,0,R.w,R.h);reset(xa);reset(xb);
+ ctx.save();reset(ctx);ctx.clearRect(R.x,R.y,R.w,R.h);ctx.drawImage(ca,0,0,R.w,R.h,R.x,R.y,R.w,R.h);ctx.restore()}
+function selClear(){wcGuard();const L=layers[cur];if(!SM.on){$('lClear').click();return}
+ const r=SM.bb,before=snap(L,r);L.ctx.globalCompositeOperation='destination-out';L.ctx.drawImage(SM.c,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);L.ctx.globalCompositeOperation='source-over';
+ pushU({t:'px',L,r,before});render();updThumb(L)}
+function selFill(){wcGuard();const L=layers[cur];if(!L.visible){toast('非表示のレイヤーには描けないよ');return}if(!SM.on){toast('先に範囲を選んでね');return}
+ const r=SM.bb,before=snap(L,r),[c,x]=scr(12,r.w,r.h);x.clearRect(0,0,r.w,r.h);x.fillStyle=color;x.fillRect(0,0,r.w,r.h);x.globalCompositeOperation='destination-in';x.drawImage(SM.c,r.x,r.y,r.w,r.h,0,0,r.w,r.h);reset(x);
+ L.ctx.globalCompositeOperation=L.lock?'source-atop':'source-over';L.ctx.drawImage(c,0,0,r.w,r.h,r.x,r.y,r.w,r.h);L.ctx.globalCompositeOperation='source-over';
+ pushU({t:'px',L,r,before});addRecent(color);render();updThumb(L)}
+let CLIP=null;
+function layerBB(L){const d=L.ctx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}
+function selCopy(cut){wcGuard();const L=layers[cur],r=SM.on?SM.bb:layerBB(L);if(!r){toast('コピーするものがないよ');return}
+ const c=mk(r.w,r.h),x=c.getContext('2d');x.drawImage(L.canvas,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+ if(SM.on){x.globalCompositeOperation='destination-in';x.drawImage(SM.c,r.x,r.y,r.w,r.h,0,0,r.w,r.h);x.globalCompositeOperation='source-over'}
+ CLIP={c,x:r.x,y:r.y};
+ if(cut){if(SM.on)selClear();else{const before=snap(L,r);L.ctx.clearRect(r.x,r.y,r.w,r.h);pushU({t:'px',L,r,before});render();updThumb(L)}toast('切り取ったよ')}
+ else toast('コピーしたよ（Ctrl+Vで新しいレイヤーに貼り付け）')}
+function selPaste(){if(!CLIP){toast('先にコピーしてね');return}wcGuard();
+ $('lAdd').click();const L=layers[cur];L.name='貼り付け';L.ctx.drawImage(CLIP.c,CLIP.x,CLIP.y);updThumb(L);refreshLayers();
+ SM.x.clearRect(0,0,W,H);SM.x.drawImage(CLIP.c,CLIP.x,CLIP.y);selChanged();render();setTool('xform');toast('貼り付けたよ。動かしたら Enter で確定')}
+
+/* ---------- 自由変形 ---------- */
+let XF=null;
+function xfStart(){
+ if(XF)return true;wcGuard();const L=layers[cur];if(!L.visible){toast('非表示のレイヤーは変形できないよ');return false}
+ const r=SM.on?SM.bb:layerBB(L);if(!r){toast('このレイヤーには変形するものがないよ');return false}
+ const full={x:0,y:0,w:W,h:H},before=snap(L,full);
+ const fl=mk(r.w,r.h),fx=fl.getContext('2d');fx.drawImage(L.canvas,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+ const base=mk(),bx=base.getContext('2d');bx.drawImage(L.canvas,0,0);
+ let smF=null;
+ if(SM.on){fx.globalCompositeOperation='destination-in';fx.drawImage(SM.c,r.x,r.y,r.w,r.h,0,0,r.w,r.h);fx.globalCompositeOperation='source-over';
+  bx.globalCompositeOperation='destination-out';bx.drawImage(SM.c,0,0);bx.globalCompositeOperation='source-over';
+  smF=mk(r.w,r.h);smF.getContext('2d').drawImage(SM.c,r.x,r.y,r.w,r.h,0,0,r.w,r.h)}
+ else bx.clearRect(r.x,r.y,r.w,r.h);
+ XF={L,base,fl,smF,r,before,full,cx:r.x+r.w/2,cy:r.y+r.h/2,sx:1,sy:1,a:0,drag:null};
+ xfDraw();return true}
+function xfMat(x){const X=XF;x.translate(X.cx,X.cy);x.rotate(X.a);x.scale(X.sx,X.sy);x.translate(-X.r.w/2,-X.r.h/2)}
+function xfDraw(){const X=XF,c=X.L.ctx;c.save();reset(c);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.drawImage(X.base,0,0);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';xfMat(c);c.drawImage(X.fl,0,0);c.restore();schedule();drawOvl()}
+function xfCommit(){const X=XF;if(!X)return;XF=null;
+ const moved=X.cx!==X.r.x+X.r.w/2||X.cy!==X.r.y+X.r.h/2||X.sx!==1||X.sy!==1||X.a!==0;
+ if(moved){pushU({t:'px',L:X.L,r:X.full,before:X.before});
+  if(X.smF){const x=SM.x;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);XF=X;xfMat(x);XF=null;x.drawImage(X.smF,0,0);x.restore();selChanged()}}
+ else restoreSnap(X.L,X.full,X.before);
+ updThumb(X.L);render();drawOvl();if(tool==='xform')setTool(SM.on?'select':'move');else{drawOvl()}}
+function xfCancel(){const X=XF;if(!X)return;XF=null;restoreSnap(X.L,X.full,X.before);updThumb(X.L);render();drawOvl();if(tool==='xform')setTool(SM.on?'select':'move')}
+function xfFlip(h){if(!XF&&!xfStart())return;if(h)XF.sx*=-1;else XF.sy*=-1;xfDraw()}
+// 画面の座標（ステージ左上から）⇔ キャンバスの座標
+function d2s(x,y){return[vs.flip?vs.x+(W-x)*vs.s:vs.x+x*vs.s,vs.y+y*vs.s]}
+function xfLocal(p){const X=XF,dx=p.x-X.cx,dy=p.y-X.cy,c=Math.cos(-X.a),s=Math.sin(-X.a);return{x:dx*c-dy*s,y:dx*s+dy*c}}
+function xfWorld(lx,ly){const X=XF,c=Math.cos(X.a),s=Math.sin(X.a);return{x:X.cx+lx*c-ly*s,y:X.cy+lx*s+ly*c}}
+const XH=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]];
+function xfHit(e){const X=XF,r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,hw=X.r.w*X.sx/2,hh=X.r.h*X.sy/2;
+ for(const[hx,hy]of XH){const w=xfWorld(hx*hw,hy*hh),[sx,sy]=d2s(w.x,w.y);if(Math.hypot(mx-sx,my-sy)<10)return{k:'scale',hx,hy}}
+ const l=xfLocal(toDoc(e));if(Math.abs(l.x)<=Math.abs(hw)&&Math.abs(l.y)<=Math.abs(hh))return{k:'move'};return{k:'rot'}}
+function xfDown(e){const X=XF,p=toDoc(e),h=xfHit(e);X.drag={...h,p0:p,cx:X.cx,cy:X.cy,sx:X.sx,sy:X.sy,a:X.a,pid:e.pointerId};
+ if(h.k==='scale'){X.drag.A=xfWorld(-h.hx*X.r.w*X.sx/2,-h.hy*X.r.h*X.sy/2)}}
+function xfMove(e){const X=XF,d=X.drag,p=toDoc(e);
+ if(!d){const h=xfHit(e);stage.style.cursor=h.k==='move'?'move':h.k==='rot'?'alias':(h.hx*h.hy>0?'nwse-resize':h.hx*h.hy<0?'nesw-resize':h.hx?'ew-resize':'ns-resize');return}
+ if(d.k==='move'){X.cx=d.cx+p.x-d.p0.x;X.cy=d.cy+p.y-d.p0.y}
+ else if(d.k==='rot'){let a=d.a+Math.atan2(p.y-d.cy,p.x-d.cx)-Math.atan2(d.p0.y-d.cy,d.p0.x-d.cx);if(e.shiftKey)a=Math.round(a/(Math.PI/12))*(Math.PI/12);X.a=a}
+ else{const c=Math.cos(-X.a),s=Math.sin(-X.a),dx=p.x-d.A.x,dy=p.y-d.A.y,lx=dx*c-dy*s,ly=dx*s+dy*c;
+  let sx=d.hx?lx*d.hx/X.r.w:d.sx,sy=d.hy?ly*d.hy/X.r.h:d.sy;
+  if(e.shiftKey&&d.hx&&d.hy){const k=Math.max(Math.abs(sx/d.sx),Math.abs(sy/d.sy));sx=Math.sign(sx||1)*Math.abs(d.sx)*k;sy=Math.sign(sy||1)*Math.abs(d.sy)*k}
+  if(Math.abs(sx)*X.r.w<1)sx=(sx<0?-1:1)/X.r.w;if(Math.abs(sy)*X.r.h<1)sy=(sy<0?-1:1)/X.r.h;
+  X.sx=sx;X.sy=sy;const c2=Math.cos(X.a),s2=Math.sin(X.a),ox=(d.hx*X.r.w*sx)/2,oy=(d.hy*X.r.h*sy)/2;
+  X.cx=d.A.x+ox*c2-oy*s2;X.cy=d.A.y+ox*s2+oy*c2;
+}
+ xfDraw()}
+function xfUp(){if(XF)XF.drag=null}
+
+/* ---------- 選択範囲・変形の表示（画面の上に重ねる） ---------- */
+function drawOvl(){
+ const r=stage.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+ if(ovl.width!==w||ovl.height!==h){ovl.width=w;ovl.height=h}
+ const x=ox2;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(dpr,0,0,dpr,0,0);x.lineWidth=1;
+ const seg=(a,b,c,d)=>{const[p,q]=d2s(a,b),[s,t]=d2s(c,d);x.moveTo(Math.round(p)+.5,Math.round(q)+.5);x.lineTo(Math.round(s)+.5,Math.round(t)+.5)};
+ if(SM.on&&SM.runs&&!XF){const R=SM.runs;x.beginPath();for(let i=0;i<R.length;i+=4)seg(R[i],R[i+1],R[i+2],R[i+3]);
+  x.strokeStyle='#fff';x.setLineDash([]);x.stroke();if(R.length<240000){x.strokeStyle='#000';x.setLineDash([4,4]);x.lineDashOffset=-SM.ant;x.stroke();x.setLineDash([])}}
+ const d=SM.drag;
+ if(d){x.beginPath();if(d.mode==='rect'){const q=dragRect(d);seg(q.x,q.y,q.x+q.w,q.y);seg(q.x+q.w,q.y,q.x+q.w,q.y+q.h);seg(q.x+q.w,q.y+q.h,q.x,q.y+q.h);seg(q.x,q.y+q.h,q.x,q.y)}
+  else{d.pts.forEach((q,i)=>{const[s,t]=d2s(q.x,q.y);i?x.lineTo(s,t):x.moveTo(s,t)})}
+  x.strokeStyle='#fff';x.stroke();x.strokeStyle='#000';x.setLineDash([4,4]);x.stroke();x.setLineDash([])}
+ if(XF){const X=XF,hw=X.r.w*X.sx/2,hh=X.r.h*X.sy/2,pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const p=xfWorld(a*hw,b*hh);return d2s(p.x,p.y)});
+  x.beginPath();pts.forEach(([s,t],i)=>i?x.lineTo(s,t):x.moveTo(s,t));x.closePath();x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3;x.stroke();x.strokeStyle='#2a7fb8';x.lineWidth=1.2;x.stroke();
+  for(const[hx,hy]of XH){const p=xfWorld(hx*hw,hy*hh),[s,t]=d2s(p.x,p.y);x.fillStyle='#fff';x.strokeStyle='#2a7fb8';x.lineWidth=1.2;x.fillRect(s-4.5,t-4.5,9,9);x.strokeRect(s-4.5,t-4.5,9,9)}
+  const c=xfWorld(0,0),[s,t]=d2s(c.x,c.y);x.beginPath();x.arc(s,t,3,0,Math.PI*2);x.fillStyle='#2a7fb8';x.fill()}
+}
+setInterval(()=>{if(SM.on&&!XF&&!document.hidden){SM.ant=(SM.ant+1)%8;drawOvl()}},220);
+window.addEventListener('resize',()=>drawOvl());
+{const f=applyView;applyView=function(){f();drawOvl()}}
+
+/* ---------- 選択・変形のパネル ---------- */
+function updSelUI(){
+ document.querySelectorAll('#selModes button').forEach(b=>b.classList.toggle('on',b.dataset.m===SM.mode));
+ document.querySelectorAll('#selOps button').forEach(b=>b.classList.toggle('on',b.dataset.o===SM.op));
+ if($('rowSelWand'))$('rowSelWand').style.display=SM.mode==='wand'?'flex':'none';
+ if($('selInfo'))$('selInfo').textContent=SM.on?`選択中：${SM.bb.w}×${SM.bb.h}px`:'いまは何も選んでないよ（全体が対象）';
+}
+document.querySelectorAll('#selModes button').forEach(b=>b.onclick=()=>{SM.mode=b.dataset.m;updSelUI()});
+document.querySelectorAll('#selOps button').forEach(b=>b.onclick=()=>{SM.op=b.dataset.o;updSelUI()});
+$('selTol').oninput=e=>{SM.tol=+e.target.value;$('selTolV').textContent=SM.tol};
+$('selRef').onchange=e=>{SM.ref=e.target.checked};
+$('sAll').onclick=selAll;$('sNone').onclick=selNone;$('sInv').onclick=selInvert;$('sClear').onclick=selClear;$('sFill').onclick=selFill;
+$('sCopy').onclick=()=>selCopy(false);$('sCut').onclick=()=>selCopy(true);$('sPaste').onclick=selPaste;$('sXf').onclick=()=>setTool('xform');
+$('obNone').onclick=selNone;$('xfOk').onclick=xfCommit;$('xfNo').onclick=xfCancel;$('xfH').onclick=()=>xfFlip(true);$('xfV').onclick=()=>xfFlip(false);
+updSelUI();
+window.__selReady=true;selReset();
 
 /* ---------- レイヤーUI ---------- */
 function updThumb(L){if(!L.thumb)return;const t=L.thumb.getContext('2d');t.clearRect(0,0,96,72);t.drawImage(L.canvas,0,0,96,72)}
@@ -1183,7 +1432,7 @@ function folderDelete(fid){const F=fById(fid),ms=members(fid);
 function mergeInto(up,lo){lo.ctx.globalAlpha=up.opacity;lo.ctx.globalCompositeOperation=(up.clip||lo.lock)?'source-atop':(up.blend||'source-over');lo.ctx.drawImage(up.canvas,0,0);lo.ctx.globalAlpha=1;lo.ctx.globalCompositeOperation='source-over';updThumb(lo)}
 $('lMerge').onclick=()=>{wcGuard();if(cur<=0)return;const up=layers[cur],lo=layers[cur-1];if(!up.visible){toast('非表示のレイヤーは結合できないよ');return}
  const before=snap(lo,{x:0,y:0,w:W,h:H}),i=cur;mergeInto(up,lo);layers.splice(i,1);cur=i-1;pushU({t:'merge',upper:up,lower:lo,i,before});render();refreshLayers()};
-$('lClear').onclick=()=>{wcGuard();const L=layers[cur],r={x:0,y:0,w:W,h:H},before=snap(L,r);L.ctx.clearRect(0,0,W,H);pushU({t:'px',L,r,before});render();updThumb(L)};
+$('lClear').onclick=()=>{wcGuard();if(SM.on){selClear();return}const L=layers[cur],r={x:0,y:0,w:W,h:H},before=snap(L,r);L.ctx.clearRect(0,0,W,H);pushU({t:'px',L,r,before});render();updThumb(L)};
 
 /* ---------- 色 ---------- */
 const SW=['#2b3a55','#000000','#5b5b66','#9a9aa6','#ffffff','#6b4a3a','#c98b5f','#f2d2b6',
@@ -1334,9 +1583,12 @@ $('curColor').oninput=e=>setColor(e.target.value);
 
 /* ---------- ツール切り替え ---------- */
 function setTool(t){
- tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+ if(XF&&t!=='xform')xfCommit();
+ if(t==='xform'&&!XF&&!xfStart()){t=tool==='xform'?'select':tool}
+ tool=t;if(BRG.includes(t)){lastBrush=t;$('gBrushIc').setAttribute('href','#i-'+t);$('gBrushNm').textContent=$('brushFly').querySelector(`[data-tool=${t}] .nm`).textContent}$('gBrush').classList.toggle('on',BRG.includes(t));$('brushFly').classList.remove('show');
+ document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
  const isB=!!BR[t],isF=t==='fill',isM=t==='marker',isW=t==='water';
- $('rowWater').style.display=isW?'':'none';if(isW)updWaterUI();
+ $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform');$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
  ['rowDry','rowBleed'].forEach(id=>$(id).style.display=isM?'':'none');
  const S0=SET[t]||{};$('rowTaper').style.display=(isB&&S0.tin!==undefined)?'':'none';$('advBtn').style.display=(isB&&S0.tin!==undefined)?'':'none';if(!(isB&&S0.tin!==undefined))$('adv').classList.remove('show');$('advT').textContent=(isB?BR[t].name:'')+'のくわしい設定';$('rowMinS').style.display=(isB&&S0.minS!=null&&BR[t].sizeP)?'':'none';
  if(isB){if(S0.tin!==undefined){$('tin').value=S0.tin;$('tout').value=S0.tout;$('tinV').textContent=S0.tin?S0.tin+'px':'なし';$('toutV').textContent=S0.tout?S0.tout+'px':'なし'}
@@ -1345,10 +1597,10 @@ function setTool(t){
  updMinA();
  $('rowWash').style.display=(BR[t]&&BR[t].washable&&WASH_OK)?'':'none';if(BR[t]&&BR[t].washable)$('wash').checked=!!SET[t].wash;
  document.querySelector('#rowOp label').textContent=isM?'インクの濃さ':t==='blender'?'強さ':'不透明度';
- $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':'手のひら';
+ $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':t==='select'?'選択範囲':t==='xform'?'自由変形':'手のひら';
  ['rowPrev','rowSize','rowChips','rowOp','rowStab','rowMouse'].forEach(id=>$(id).style.display=isB?'':'none');if(isW){$('rowOp').style.display='none';$('rowPrev').style.display='none'}
  ['rowTol','rowGrow','rowRef'].forEach(id=>$(id).style.display=isF?'':'none');
- $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
+ $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
  if(isM){$('dry').value=SET.marker.dry;$('dryV').textContent=SET.marker.dry+'秒';$('bleed').value=SET.marker.bleed;$('bleedV').textContent=SET.marker.bleed}
  if(isB){const s=SET[t];setSize(s.size);$('opacity').value=s.op;$('opV').textContent=s.op;$('stab').value=s.stab;$('stabV').textContent=s.stab}
  updStageCursor();if(lastCur)showCursor(lastCur);updWetChip();
@@ -1401,6 +1653,14 @@ const ACTIONS=[
  {id:'blender',name:'透明ブレンダー',def:['K'],run:()=>setTool('blender')},
  {id:'move',name:'移動',def:['V'],run:()=>setTool('move')},
  {id:'hand',name:'手のひら',def:['H'],run:()=>setTool('hand')},
+ {id:'select',name:'選択範囲',def:['S'],run:()=>setTool('select')},
+ {id:'xform',name:'自由変形',def:['Ctrl+T'],run:()=>setTool('xform')},
+ {id:'selAll',name:'全部を選択',def:['Ctrl+A'],run:()=>selAll()},
+ {id:'selNone',name:'選択を解除',def:['Ctrl+D'],run:()=>selNone()},
+ {id:'selInv',name:'選択範囲を反転',def:['Ctrl+Shift+I'],run:()=>selInvert()},
+ {id:'copy',name:'コピー',def:['Ctrl+C'],run:()=>selCopy(false)},
+ {id:'cut',name:'切り取り',def:['Ctrl+X'],run:()=>selCopy(true)},
+ {id:'paste',name:'貼り付け（新しいレイヤーに）',def:['Ctrl+V'],run:()=>selPaste()},
  {id:'undo',name:'元に戻す',def:['Ctrl+Z'],run:()=>undo()},
  {id:'redo',name:'やり直す',def:['Ctrl+Y','Ctrl+Shift+Z'],run:()=>redo()},
  {id:'sizeUp',name:'ブラシを太く',def:[']'],run:()=>{if(BR[tool]){const s=SET[tool];setSize(Math.max(s.size+1,s.size*1.2))}}},
@@ -1435,7 +1695,7 @@ function comboOf(e){
 const keyLabel=c=>c.replace('Delete','Del').replace('Backspace','BS');
 function keysOf(id){return(KEYMAP[id]||[]).map(keyLabel).join(' / ')}
 function updKeyLabels(){
- document.querySelectorAll('.tool[data-tool]').forEach(b=>{const n=b.querySelector('.nm').textContent,k=keysOf(b.dataset.tool);b.title=n+(k?`（${k}）`:'')});
+ document.querySelectorAll('.tool[data-tool]').forEach(b=>{const n=b.querySelector('.nm').textContent,k=keysOf(b.dataset.tool);b.title=n+(k?`（${k}）`:'');if(b.closest('#brushFly')){let fk=b.querySelector('.fk');if(!fk){fk=document.createElement('span');fk.className='fk';b.appendChild(fk)}fk.textContent=k}});
  $('undoBtn').title='元に戻す'+(keysOf('undo')?`（${keysOf('undo')}）`:'');$('redoBtn').title='やり直す'+(keysOf('redo')?`（${keysOf('redo')}）`:'');
  document.querySelectorAll('[data-kb]').forEach(el=>el.textContent=keysOf(el.dataset.kb));
 }
@@ -1445,6 +1705,7 @@ window.addEventListener('keydown',e=>{
  if($('dlg').classList.contains('show')){if(e.key==='Escape')closeDlg();return}
  const t=e.target;if((t.tagName==='INPUT'&&t.type!=='range'&&t.type!=='checkbox'&&t.type!=='radio')||t.tagName==='TEXTAREA')return;
  if(e.key===' '&&!e.ctrlKey&&!e.altKey){e.preventDefault();if(!spaceDown){spaceDown=true;updStageCursor();cursorEl.style.display='none'}return}
+ if(XF&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();e.key==='Enter'?xfCommit():xfCancel();return}
  if(e.key==='Escape'){$('menu').classList.remove('show');return}
  if(tool==='move'&&!e.ctrlKey&&!e.altKey&&e.key.startsWith('Arrow')&&!stroke&&!moving){e.preventDefault();const n=e.shiftKey?10:1,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];shiftLayers(new Set(sel),d[0],d[1]);return}
  const c=comboOf(e);if(!c)return;
@@ -1471,8 +1732,15 @@ function togglePanel(){PST.nopanel=!PST.nopanel;applyPanels();savePanels();if(wi
 $('mAllPanel').onchange=e=>{PST.nopanel=!e.target.checked;applyPanels();savePanels()};
 $('mFold').onclick=()=>{for(const[id]of SECS)PST.closed[id]=true;applyPanels();savePanels()};
 $('mUnfold').onclick=()=>{for(const[id]of SECS)PST.closed[id]=false;applyPanels();savePanels();drawPCurve()};
-$('menuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('show')};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mwrap'))$('menu').classList.remove('show')});
+$('menuBtn').onclick=e=>{e.stopPropagation();$('selMenu').classList.remove('show');$('menu').classList.toggle('show')};
+$('selMenuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.remove('show');$('selMenu').classList.toggle('show')};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mwrap')){$('menu').classList.remove('show');$('selMenu').classList.remove('show')}if(!e.target.closest('#brushFly,#gBrush'))$('brushFly').classList.remove('show')});
+{const A={selAll,selNone,selInv:selInvert,grow:()=>selGrowDlg(1),shrink:()=>selGrowDlg(-1),clear:selClear,fill:selFill,cut:()=>selCopy(true),copy:()=>selCopy(false),paste:selPaste,xform:()=>setTool('xform'),flipH:()=>selFlip(true),flipV:()=>selFlip(false)};
+ document.querySelectorAll('#selMenu .mi').forEach(b=>b.onclick=()=>{$('selMenu').classList.remove('show');A[b.dataset.a]()})}
+$('gBrush').onclick=e=>{e.stopPropagation();const f=$('brushFly');if(!BRG.includes(tool)){setTool(lastBrush)}
+ if(f.classList.contains('show')){f.classList.remove('show');return}
+ const r=$('gBrush').getBoundingClientRect();f.style.left=(r.right+6)+'px';f.classList.add('show');
+ f.style.top=Math.max(50,Math.min(r.top,window.innerHeight-f.offsetHeight-10))+'px'};
 $('mCanvas').onclick=()=>{$('menu').classList.remove('show');canvasDlg('resize')};
 $('mKeys').onclick=()=>{$('menu').classList.remove('show');keysDlg()};
 $('mAdj').onclick=()=>{$('menu').classList.remove('show');adjDlg()};
@@ -2344,6 +2612,7 @@ function wcStart(L){
  wcAlloc();const gl=WC.gl;gl.viewport(0,0,W,H);wcPrep();
  gl.bindTexture(gl.TEXTURE_2D,WC.Lt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.canvas);
  for(let i=0;i<2;i++){wcTarget(WC.fSim[i]);wcUse('init',{uL:WC.Lt});wcQuad();wcTarget(WC.fF[i]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+ if(SM.on){WC.base=WC.base&&WC.base.width===W&&WC.base.height===H?WC.base:mk();const bx=WC.base.getContext('2d');bx.clearRect(0,0,W,H);bx.drawImage(L.canvas,0,0)}else WC.base=null;
  WC.si=0;WC.fi=0;WC.L=L;WC.active=true;WC.q=[];WC.rect=null;WC.lt=0;WC.acc=0;WC.fc=0;WC.until=performance.now()+3e4;
  if(!WC.raf)WC.raf=requestAnimationFrame(wcFrame);
  return true;
@@ -2379,7 +2648,7 @@ function wcCheck(){
 function wcOut(){
  const gl=WC.gl;gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  wcUse('out',{u_W:WC.Wt[WC.si],u_P:WC.Pt[WC.si],u_D:WC.Dt[WC.si],u_paper:WC.paper,u_granStr:wcParams().granStr});wcQuad();
- const L=WC.L;L.ctx.clearRect(0,0,W,H);L.ctx.drawImage(WC.cv,0,0)}
+ const L=WC.L;L.ctx.clearRect(0,0,W,H);L.ctx.drawImage(WC.cv,0,0);if(SM.on&&WC.base)selClip(L.ctx,{x:0,y:0,w:W,h:H},WC.base)}
 // ためた筆あとを、水・絵の具として紙に置く
 function wcFlush(){
  if(!WC.q.length)return;const gl=WC.gl,S=SET.water,k=S.kind,doc=[W,H];gl.disable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
@@ -2411,7 +2680,7 @@ function wcFinal(){
  wcOut();WC.active=false;if(WC.raf){cancelAnimationFrame(WC.raf);WC.raf=0}const L=WC.L;updThumb(L);dirty();tlSnap();render();updWetChip()}
 // ほかの道具で同じレイヤーをさわる前などに、いまの状態ですぐ乾かして確定する
 function wcFinish(){if(!WC.active)return;wcFlush();wcFinal()}
-const wcGuard=()=>{if(WC.active)wcFinish()};
+const wcGuard=()=>{if(XF)xfCommit();if(WC.active)wcFinish()};
 function wcPush(x,y,r,p,res){
  const S=SET.water;let bx=WC.dir[0],by=WC.dir[1],k=1;
  if(S.kind==='flat'){const a=-Math.PI/4,ex=Math.cos(a),ey=Math.sin(a);bx=ex;by=ey;const dl=Math.hypot(WC.dir[0],WC.dir[1])||1,dx=WC.dir[0]/dl,dy=WC.dir[1]/dl,t=r*(.15+.13*p);
