@@ -34,6 +34,8 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 #status .ico{width:14px;height:14px}
 #status .ssep{width:1px;height:14px;background:var(--line)}
 #docSize{white-space:nowrap}
+#rotLbl{min-width:38px}
+#rotLbl.rot{color:var(--accent);border-color:var(--accent);font-weight:700}
 #tools{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;overflow-y:auto}
 .tool{width:52px;border:1px solid transparent;background:none;border-radius:10px;padding:5px 0 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .tool .ic{line-height:1;display:flex}
@@ -530,7 +532,7 @@ body.nopanel #panel{display:none}
   </div>
  </div>
 </aside>
-<footer id="status"><button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot"><svg class="ico"><use href="#i-rec"/></svg></span><span id="tlTx"> 記録</span></button><span class="ssep"></span><span id="saved"></span><span id="viewBadge"></span><span class="sp"></span><span id="docSize" title="キャンバスの大きさ"></span><span class="ssep"></span><button class="hb" id="zoutBtn" title="縮小">－</button><span id="zoomlbl">100%</span><button class="hb" id="zinBtn" title="拡大">＋</button><button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button><button class="hb wide" id="oneBtn" title="100%で表示">100%</button></footer>
+<footer id="status"><button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot"><svg class="ico"><use href="#i-rec"/></svg></span><span id="tlTx"> 記録</span></button><span class="ssep"></span><span id="saved"></span><span id="viewBadge"></span><span class="sp"></span><span id="docSize" title="キャンバスの大きさ"></span><span class="ssep"></span><button class="hb" id="rotL" title="左に15°回す（4）">⟲</button><button class="hb" id="rotLbl" title="クリックで回転をもとに戻す（5）。Shift+スペースを押しながらドラッグで自由に回せるよ">0°</button><button class="hb" id="rotR" title="右に15°回す（6）">⟳</button><span class="ssep"></span><button class="hb" id="zoutBtn" title="縮小">－</button><span id="zoomlbl">100%</span><button class="hb" id="zinBtn" title="拡大">＋</button><button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button><button class="hb wide" id="oneBtn" title="100%で表示">100%</button></footer>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="l2a" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/></filter><filter id="pencilA" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.25"/></filter></svg>
 <div id="adv"><div class="advh" id="advH"><b id="advT">ペンのくわしい設定</b><button class="hb" id="advX" title="閉じる">✕</button></div><div class="advb">
@@ -774,10 +776,19 @@ function redo(){if(stroke)return;wcGuard();const a=redoS.pop();if(!a)return;doAc
 
 /* ---------- 表示（拡大・移動） ---------- */
 const stage=$('stage'),board=$('board'),cursorEl=$('cursor');
-let vs={s:1,x:0,y:0,flip:false,gray:false};
-function applyView(){vs.x=Math.round(vs.x);vs.y=Math.round(vs.y);
+let vs={s:1,x:0,y:0,r:0,flip:false,gray:false};
+// 表示の座標計算：キャンバスの真ん中を中心に、拡大（s）・回転（r）・左右反転（flip）して、画面の (vs.x, vs.y) からの位置に置く
+function vC(){return[vs.x+W*vs.s/2,vs.y+H*vs.s/2]}
+function v2s(x,y){const fl=vs.flip?-1:1,c=Math.cos(vs.r),sn=Math.sin(vs.r),u=fl*vs.s*(x-W/2),v=vs.s*(y-H/2),[cx,cy]=vC();return[cx+u*c-v*sn,cy+u*sn+v*c]}
+function s2d(px,py){const fl=vs.flip?-1:1,c=Math.cos(vs.r),sn=Math.sin(vs.r),[cx,cy]=vC(),dx=px-cx,dy=py-cy,u=(dx*c+dy*sn)/vs.s,v=(-dx*sn+dy*c)/vs.s;return{x:fl*u+W/2,y:v+H/2}}
+// キャンバスの点 (x,y) が、画面の (px,py) に来るように置きなおす
+function viewPut(x,y,px,py){const fl=vs.flip?-1:1,c=Math.cos(vs.r),sn=Math.sin(vs.r),u=fl*vs.s*(x-W/2),v=vs.s*(y-H/2);vs.x=px-(u*c-v*sn)-W*vs.s/2;vs.y=py-(u*sn+v*c)-H*vs.s/2}
+function rotAt(da,px,py){const d=s2d(px,py);let r=vs.r+da;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<.004)r=0;vs.r=r;viewPut(d.x,d.y,px,py);applyView()}
+function rotView(deg,abs){const r=stage.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;rotAt(abs?deg*Math.PI/180-vs.r:deg*Math.PI/180,cx,cy)}
+function applyView(){if(!vs.r){vs.x=Math.round(vs.x);vs.y=Math.round(vs.y)}
  // 左右反転は「見え方だけ」。絵そのものは反転しない
- board.style.transform=vs.flip?`translate(${vs.x+W*vs.s}px,${vs.y}px) scale(${-vs.s},${vs.s})`:`translate(${vs.x}px,${vs.y}px) scale(${vs.s})`;
+ {const[cx,cy]=vC();board.style.transform=`translate(${cx}px,${cy}px) rotate(${vs.r}rad) scale(${vs.flip?-vs.s:vs.s},${vs.s}) translate(${-W/2}px,${-H/2}px)`}
+ {const dg=Math.round(vs.r*180/Math.PI);$('rotLbl').textContent=dg+'°';$('rotLbl').classList.toggle('rot',!!dg)}
  view.style.filter=vs.gray?'grayscale(1)':'none';$('flipBtn').classList.toggle('on',vs.flip);$('grayBtn').classList.toggle('on',vs.gray);$('viewBadge').textContent=[vs.flip?'左右反転中':'',vs.gray?'白黒表示中':''].filter(Boolean).join('・');view.style.imageRendering=vs.s>=4?'pixelated':'auto';
  const z=Math.round(vs.s*100)+'%';$('zoomlbl').textContent=z;$('docSize').textContent=W+'×'+H+'px';$('nZoomV').textContent=z;$('nZoom').value=Math.round(Math.log2(vs.s)*100);
  updCursorSize();drawNavRect()}
@@ -805,12 +816,12 @@ function updNav(){if(navT)return;navT=setTimeout(()=>{navT=null;if(PST.hidden.se
  const t=navThumb.getContext('2d');t.imageSmoothingQuality='high';t.clearRect(0,0,navThumb.width,navThumb.height);t.drawImage(view,0,0,navThumb.width,navThumb.height);drawNavRect()},150)}
 function drawNavRect(){if(!nav.width)return;const dpr=window.devicePixelRatio||1,k=navScale*dpr,r=stage.getBoundingClientRect();
  nvx.clearRect(0,0,nav.width,nav.height);nvx.drawImage(navThumb,0,0);
- let w=r.width/vs.s*k,h=r.height/vs.s*k,x=vs.flip?(W-(r.width-vs.x)/vs.s)*k:-vs.x/vs.s*k,y=-vs.y/vs.s*k;
- nvx.fillStyle='rgba(20,40,50,.18)';nvx.beginPath();nvx.rect(0,0,nav.width,nav.height);nvx.rect(x,y,w,h);nvx.fill('evenodd');
- nvx.strokeStyle='#e0303c';nvx.lineWidth=2*dpr;nvx.strokeRect(Math.max(dpr,x),Math.max(dpr,y),Math.min(nav.width-2*dpr,x+w)-Math.max(dpr,x),Math.min(nav.height-2*dpr,y+h)-Math.max(dpr,y))}
+ const P=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]].map(([a,b])=>{const d=s2d(a,b);return[d.x*k,d.y*k]});
+ nvx.fillStyle='rgba(20,40,50,.18)';nvx.beginPath();nvx.rect(0,0,nav.width,nav.height);P.forEach(([a,b],i)=>i?nvx.lineTo(a,b):nvx.moveTo(a,b));nvx.closePath();nvx.fill('evenodd');
+ nvx.strokeStyle='#e0303c';nvx.lineWidth=2*dpr;nvx.beginPath();P.forEach(([a,b],i)=>i?nvx.lineTo(a,b):nvx.moveTo(a,b));nvx.closePath();nvx.stroke()}
 let navDrag=false;
 function navGo(e){const b=nav.getBoundingClientRect(),px=(e.clientX-b.left)/navScale,py=(e.clientY-b.top)/navScale,r=stage.getBoundingClientRect();
- vs.x=r.width/2-(vs.flip?W-px:px)*vs.s;vs.y=r.height/2-py*vs.s;applyView()}
+ viewPut(px,py,r.width/2,r.height/2);applyView()}
 nav.addEventListener('pointerdown',e=>{navDrag=true;nav.setPointerCapture(e.pointerId);navGo(e)});
 nav.addEventListener('pointermove',e=>{if(navDrag)navGo(e)});
 nav.addEventListener('pointerup',()=>navDrag=false);
@@ -819,7 +830,7 @@ $('nZoom').oninput=e=>zoomTo(Math.pow(2,e.target.value/100));
 $('nFit').onclick=()=>fit();$('n100').onclick=()=>zoomTo(1);$('n50').onclick=()=>zoomTo(.5);$('n200').onclick=()=>zoomTo(2);
 $('oneBtn')&&($('oneBtn').onclick=()=>zoomTo(1));
 // 反転しても、画面のまん中に見えている場所はそのまま
-function toggleFlip(){const r=stage.getBoundingClientRect(),c=toDoc({clientX:r.left+r.width/2,clientY:r.top+r.height/2});vs.flip=!vs.flip;vs.x=r.width/2-(vs.flip?W-c.x:c.x)*vs.s;applyView();toast(vs.flip?'左右反転して表示中（絵そのものは反転してないよ）':'反転をもとに戻したよ')}
+function toggleFlip(){const r=stage.getBoundingClientRect(),c=toDoc({clientX:r.left+r.width/2,clientY:r.top+r.height/2});vs.flip=!vs.flip;vs.r=-vs.r;viewPut(c.x,c.y,r.width/2,r.height/2);applyView();toast(vs.flip?'左右反転して表示中（絵そのものは反転してないよ）':'反転をもとに戻したよ')}
 function toggleGray(){vs.gray=!vs.gray;applyView();toast(vs.gray?'白黒で表示中（色は変わってないよ）':'色つき表示に戻したよ')}
 $('flipBtn').onclick=toggleFlip;
 function updAimBtn(){const b=$('aimBtn');b.style.display=(AIM.seen||matchMedia('(pointer:coarse)').matches)?'':'none';b.classList.toggle('on',AIM.on);
@@ -834,16 +845,17 @@ applyUI();
 gripDrag($('pgrip'),(dx,dy,u)=>{UI.pw=u.pw-dx},()=>{UI.pw=270});
 gripDrag($('navGrip'),(dx,dy,u)=>{UI.navH=u.navH+dy;sizeNav();updNav();drawNavRect()},()=>{UI.navH=170});
 function fit(){const r=stage.getBoundingClientRect();const s=Math.min((r.width-40)/W,(r.height-40)/H);vs.s=Math.max(.05,s);vs.x=(r.width-W*vs.s)/2;vs.y=(r.height-H*vs.s)/2;applyView()}
-function zoomAt(f,cx,cy){const ns=Math.min(16,Math.max(.05,vs.s*f));const k=ns/vs.s;vs.x=cx-(cx-vs.x)*k;vs.y=cy-(cy-vs.y)*k;vs.s=ns;applyView()}
+function zoomAt(f,cx,cy){const ns=Math.min(16,Math.max(.05,vs.s*f));const d=s2d(cx,cy);vs.s=ns;viewPut(d.x,d.y,cx,cy);applyView()}
 /* 🎯 ずらして描く：指で描くとき、ペン先を指の少し上（ななめ上）に出して、線が指に隠れないようにする */
 function aimOff(e){if(!(e&&e.pointerType==='touch'&&AIM.on&&(BR[tool]||tool==='fill'||tool==='picker')))return[0,0];const d=AIMDIR[AIM.dir]||AIMDIR.ul;return[d[0]*AIM.dist,d[1]*AIM.dist]}
-function toDoc(e){const r=stage.getBoundingClientRect(),[ax,ay]=aimOff(e),x=(e.clientX+ax-r.left-vs.x)/vs.s;return{x:vs.flip?W-x:x,y:(e.clientY+ay-r.top-vs.y)/vs.s}}
+function toDoc(e){const r=stage.getBoundingClientRect(),[ax,ay]=aimOff(e);return s2d(e.clientX+ax-r.left,e.clientY+ay-r.top)}
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
  if(e.ctrlKey||!e.shiftKey&&Math.abs(e.deltaX)<1){zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top)}
  else{vs.x-=e.deltaX||e.deltaY;applyView()}},{passive:false});
 $('zinBtn').onclick=()=>{const r=stage.getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2)};
 $('zoutBtn').onclick=()=>{const r=stage.getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2)};
 $('fitBtn').onclick=fit;
+$('rotL').onclick=()=>rotView(-15);$('rotR').onclick=()=>rotView(15);$('rotLbl').onclick=()=>rotView(0,true);
 window.addEventListener('resize',()=>{});
 
 /* ---------- 入力 ---------- */
@@ -995,9 +1007,10 @@ stage.addEventListener('pointerdown',e=>{
   if(touches.size===1)tapG={t:e.timeStamp,max:1,moved:false,start:new Map([[e.pointerId,{x:e.clientX,y:e.clientY}]])};
   else if(tapG){tapG.max=Math.max(tapG.max,touches.size);tapG.start.set(e.pointerId,{x:e.clientX,y:e.clientY})}
   if(touches.size===3){pinch=null;return}
-  if(touches.size===2){endStroke(true);const[a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};return}
+  if(touches.size===2){endStroke(true);const[a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x),acc:0};return}
   if(touches.size>2)return}
  stage.setPointerCapture(e.pointerId);
+ if((spaceDown||tool==='hand')&&e.shiftKey){const r=stage.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;pan={rot:true,cx,cy,a:Math.atan2(e.clientY-r.top-cy,e.clientX-r.left-cx),pid:e.pointerId};return}   // Shift+スペース（または手のひら＋Shift）でドラッグ＝回転
  if(e.button===1||spaceDown||tool==='hand'){pan={x:e.clientX,y:e.clientY,ox:vs.x,oy:vs.y,pid:e.pointerId};stage.style.cursor='grabbing';return}
  if(e.button!==0)return;
  const p=toDoc(e);showCursor(e);
@@ -1014,7 +1027,10 @@ stage.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touches.has(e.pointerId)){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(tapG){const s0=tapG.start.get(e.pointerId);if(s0&&Math.hypot(e.clientX-s0.x,e.clientY-s0.y)>12)tapG.moved=true}
   if(pinch&&touches.size===2){const[a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,r=stage.getBoundingClientRect();
-   vs.x+=cx-pinch.cx;vs.y+=cy-pinch.cy;zoomAt(d/pinch.d,cx-r.left,cy-r.top);pinch={d,cx,cy};return}}
+   const an=Math.atan2(b.y-a.y,b.x-a.x);let da=an-pinch.a;da=Math.atan2(Math.sin(da),Math.cos(da));pinch.acc+=da;
+   vs.x+=cx-pinch.cx;vs.y+=cy-pinch.cy;zoomAt(d/pinch.d,cx-r.left,cy-r.top);if(pinch.rot||Math.abs(pinch.acc)>.14){if(!pinch.rot){da=pinch.acc;pinch.rot=true}rotAt(da,cx-r.left,cy-r.top)}   // 2本指をひねると回転（少しひねってから回りはじめる）
+   pinch={d,cx,cy,a:an,acc:pinch.acc,rot:pinch.rot};return}}
+ if(pan&&pan.rot&&e.pointerId===pan.pid){const r=stage.getBoundingClientRect(),a=Math.atan2(e.clientY-r.top-pan.cy,e.clientX-r.left-pan.cx);let da=a-pan.a;pan.a=a;rotAt(da,pan.cx,pan.cy);return}
  if(pan&&e.pointerId===pan.pid){vs.x=pan.ox+e.clientX-pan.x;vs.y=pan.oy+e.clientY-pan.y;applyView();return}
  if(XF){xfMove(e);return}
  if(SM.drag&&e.pointerId===SM.drag.pid){const p=toDoc(e);SM.drag.b=p;if(SM.drag.mode==='lasso'){const l=SM.drag.pts[SM.drag.pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)*vs.s>2)SM.drag.pts.push(p)}drawOvl();return}
@@ -1216,7 +1232,7 @@ function xfCommit(){const X=XF;if(!X)return;XF=null;
 function xfCancel(){const X=XF;if(!X)return;XF=null;restoreSnap(X.L,X.full,X.before);updThumb(X.L);render();drawOvl();if(tool==='xform')setTool(SM.on?'select':'move')}
 function xfFlip(h){if(!XF&&!xfStart())return;if(h)XF.sx*=-1;else XF.sy*=-1;xfDraw()}
 // 画面の座標（ステージ左上から）⇔ キャンバスの座標
-function d2s(x,y){return[vs.flip?vs.x+(W-x)*vs.s:vs.x+x*vs.s,vs.y+y*vs.s]}
+function d2s(x,y){return v2s(x,y)}
 function xfLocal(p){const X=XF,dx=p.x-X.cx,dy=p.y-X.cy,c=Math.cos(-X.a),s=Math.sin(-X.a);return{x:dx*c-dy*s,y:dx*s+dy*c}}
 function xfWorld(lx,ly){const X=XF,c=Math.cos(X.a),s=Math.sin(X.a);return{x:X.cx+lx*c-ly*s,y:X.cy+lx*s+ly*c}}
 const XH=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]];
@@ -1670,6 +1686,9 @@ const ACTIONS=[
  {id:'zoomOut',name:'縮小',def:['-'],run:()=>$('zoutBtn').click()},
  {id:'fit',name:'全体を表示',def:['Ctrl+0','0'],run:()=>fit()},
  {id:'zoom100',name:'100%で表示',def:['1'],run:()=>zoomTo(1)},
+ {id:'rotL',name:'キャンバスを左に回す',def:['4'],run:()=>rotView(-15)},
+ {id:'rotR',name:'キャンバスを右に回す',def:['6'],run:()=>rotView(15)},
+ {id:'rotReset',name:'回転をもとに戻す',def:['5'],run:()=>rotView(0,true)},
  {id:'flipView',name:'左右反転して見る',def:['F'],run:()=>toggleFlip()},
  {id:'grayView',name:'白黒で見る',def:['Shift+G'],run:()=>toggleGray()},
  {id:'addLayer',name:'レイヤーを追加',def:['Shift+N'],run:()=>$('lAdd').click()},
