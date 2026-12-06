@@ -149,10 +149,16 @@ body.nopanel #pgrip{display:none}
 .ly.clip::before{content:"↳";color:var(--accent);margin-left:-14px;width:10px}
 .ly .eye{border:none;background:none;cursor:pointer;font-size:14px;width:22px;padding:0;opacity:.9}
 .ly .eye.off{opacity:.3}
+.ly canvas.tgt{outline:2px solid var(--accent);outline-offset:1px}
+.ly canvas.mth{background:#fff}
+.ly canvas.moff{opacity:.35}
 .ly canvas{width:48px;height:36px;border:1px solid var(--line);border-radius:4px;background:
  repeating-conic-gradient(#d9e3e6 0 25%,#fff 0 50%) 0 0/10px 10px;flex:none}
 .ly .ln{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ly .ln input{width:100%;border:1px solid var(--accent);border-radius:4px;padding:2px 4px;background:var(--panel);-webkit-user-select:text;user-select:text}
+.maskbar{display:none;align-items:center;gap:4px;flex-wrap:wrap;margin:6px 0;padding:6px;border:1px dashed var(--accent);border-radius:8px}
+.maskbar.show{display:flex}.maskbar .note{flex:1 1 100%;margin:0}
+.maskbar .hb{font-size:12px;padding:3px 8px}
 .ly .badges{font-size:11px;color:var(--sub);white-space:nowrap}
 .lbtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .lbtns .hb{padding:4px 7px;font-size:12px}
@@ -519,6 +525,7 @@ body.nopanel #panel{display:none}
   <label class="chk"><input type="checkbox" id="lLock">透明部分を保護（塗ったところにだけ描ける）</label>
   <label class="chk"><input type="checkbox" id="lClip">下のレイヤーでクリッピング</label>
   <div id="layers"></div>
+  <div id="maskBar" class="maskbar"><span class="note" id="maskInfo"></span><button class="hb" id="mkOn"></button><button class="hb" id="mkApply" title="マスクで隠れているところを本当に消して、マスクをはずす">適用</button><button class="hb" id="mkDel" style="color:var(--danger)">マスクを削除</button></div>
   <div class="lbtns">
    <button class="hb" id="lAdd">＋ 追加</button>
    <button class="hb" id="fAdd" title="選んでるレイヤーをまとめて新しいフォルダに入れる">📁＋ フォルダ</button>
@@ -528,6 +535,7 @@ body.nopanel #panel{display:none}
    <button class="hb" id="lDown" title="下へ">▼</button>
    <button class="hb" id="lMerge">下と結合</button>
    <button class="hb" id="lClear">中身を消す</button>
+   <button class="hb" id="lMask" title="レイヤーマスク：塗ったところが隠れる（消しゴムでまた見える）。絵そのものは消えない">🎭 マスク</button>
    <button class="hb" id="lDel" style="color:var(--danger)">削除</button>
   </div>
   <div class="note" style="margin-top:6px">名前はダブルクリックで変更。ドラッグで並べ替え・フォルダに入れられるよ。Ctrl+クリック／Shift+クリックで複数選択</div>
@@ -591,6 +599,14 @@ function allocBuffers(){for(const c of [view,buf,live,grp,gbuf,m1,m2,m3,m4,wet,w
 let layers=[],cur=0,uid=1,paper='#ffffff';
 function newLayer(name){const c=mk();return{id:uid++,name,canvas:c,ctx:c.getContext('2d'),opacity:1,visible:true,lock:false,clip:false,blend:'source-over',thumb:null}}
 let sel=new Set(),moving=null,folders=[],fuid=1,selF=null;
+/* ---------- レイヤーマスク ----------
+ L.mask：マスク用のキャンバス。「塗ったところが隠れる」（不透明なほど隠れる）。消しゴムで消すとまた見える
+ L.maskOn：マスクを効かせるか。maskEdit：いま描く先がマスクかどうか */
+let maskEdit=false;
+function maskProxy(L){if(!L.mask)return null;if(!L.mp||L.mp.canvas!==L.mask)L.mp={id:'m'+L.id,isMask:true,owner:L,name:L.name+'のマスク',canvas:L.mask,ctx:L.mask.getContext('2d'),lock:false,visible:true,opacity:1};return L.mp}
+// 描く・塗る・消すの対象（マスクを編集中ならマスク）
+function tgt(){const L=layers[cur];return(maskEdit&&L&&L.mask)?maskProxy(L):L}
+const owner=L=>L&&L.isMask?L.owner:L;
 const FCOL=['#7cb6d9','#f08a7e','#f4c35c','#7cbf6a','#a58fd6','#e58ac0','#9aa7b0'];
 const fById=id=>folders.find(f=>f.id===id);
 const vis=L=>L.visible&&(!L.folder||!fById(L.folder)||fById(L.folder).visible);
@@ -714,6 +730,12 @@ function applyBuf0(ctx,L,Rg){
  dr(ctx,src,R);reset(ctx);
 }
 function layerImg(L){
+ const c=layerImg0(L);if(!L.mask||!L.maskOn)return c;
+ const m=(stroke&&L.mp&&stroke.layer===L.mp)?layerImg0(L.mp):L.mask;
+ if(!L.mc||L.mc.width!==W||L.mc.height!==H){L.mc=mk()}const x=L.mc.getContext('2d');
+ x.globalCompositeOperation='copy';x.globalAlpha=1;x.drawImage(c,0,0);x.globalCompositeOperation='destination-out';x.drawImage(m,0,0);x.globalCompositeOperation='source-over';return L.mc}
+const maskedOf=L=>(L.mask&&L.maskOn)?(()=>{const c=mk(),x=c.getContext('2d');x.drawImage(L.canvas,0,0);x.globalCompositeOperation='destination-out';x.drawImage(L.mask,0,0);return c})():L.canvas;
+function layerImg0(L){
  if(!stroke||stroke.layer!==L||stroke.brush.water)return L.canvas;
  if(!stroke.live0){lctx.globalCompositeOperation='copy';lctx.globalAlpha=1;lctx.drawImage(L.canvas,0,0);reset(lctx);stroke.live0=true}
  else{
@@ -752,6 +774,8 @@ function composite(ctx,withPaper){
 }
 const ox=L=>moving&&moving.ids.has(L.id)?moving.dx:0,oy=L=>moving&&moving.ids.has(L.id)?moving.dy:0;
 function render(){composite(vctx,true);
+ {const L=layers[cur];if(maskEdit&&L&&L.mask&&vis(L)){const m=(stroke&&stroke.layer===L.mp)?layerImg0(L.mp):L.mask;   // マスクを編集中は、隠れているところを赤く見せる
+  m3x.globalCompositeOperation='copy';m3x.drawImage(m,0,0);m3x.globalCompositeOperation='source-in';m3x.fillStyle='rgba(225,40,60,.42)';m3x.fillRect(0,0,W,H);reset(m3x);vctx.drawImage(m3,0,0)}}
  if(showWet&&wetL!==null){   // 濡れてるところを水色で表示（乾き具合 wet は「1＝乾いた」なので、反対にして色をつける）
   m3x.globalCompositeOperation='copy';m3x.fillStyle='rgba(70,160,235,.45)';m3x.fillRect(0,0,W,H);m3x.globalCompositeOperation='destination-out';m3x.drawImage(wet,0,0);reset(m3x);
   vctx.drawImage(m3,0,0)}
@@ -774,6 +798,7 @@ function doAct(a,back){
  else if(a.t==='move'){const L=a.L;layers.splice(layers.indexOf(L),1);const to=back?a.from:a.to;layers.splice(to,0,L);cur=to}
  else if(a.t==='swap'){for(const it of a.items){const c=back?it.before:it.after;it.L.canvas=c;it.L.ctx=c.getContext('2d');updThumb(it.L)}}
  else if(a.t==='struct'){applySnap(back?a.before:a.after)}
+ else if(a.t==='mask'){const v=back?a.before:a.after;a.L.mask=v.mask;a.L.maskOn=v.on;a.L.mp=null;if(!v.mask)maskEdit=false;updMaskThumb(a.L)}
  else if(a.t==='multi'){for(const b of(back?a.acts.slice().reverse():a.acts))doAct(b,back)}
  else if(a.t==='merge'){
   if(back){restoreSnap(a.lower,{x:0,y:0,w:W,h:H},a.before);layers.splice(a.i,0,a.upper);cur=a.i;updThumb(a.lower)}
@@ -954,8 +979,9 @@ function markDirty(s,x,y,r){const d=s.dd||(s.dd=[1e9,1e9,-1e9,-1e9]);d[0]=Math.m
 function clearBuf(){if(stroke){stroke.full=true;stroke.dd=null}bctx.globalAlpha=1;bctx.globalCompositeOperation='source-over';bctx.clearRect(0,0,W,H);if(stroke&&stroke.wash){bctx.fillStyle='#000';bctx.fillRect(0,0,W,H)}}
 function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
 function beginStroke(e,p){
- const L=layers[cur];
- if(!L.visible){toast('非表示のレイヤーには描けないよ');return}
+ const L=tgt();
+ if(!owner(L).visible){toast('非表示のレイヤーには描けないよ');return}
+ if(L.isMask&&(BR[tool].water||BR[tool].marker||BR[tool].blender)){toast('マスクには、ペン・鉛筆・エアブラシ・消しゴム・塗りつぶしで描いてね');return}
  if(BR[tool].water){if(!wcStart(L))return}else if(WC.active&&WC.L===L)wcFinish();
  const B=BR[tool],mono=B.erase||B.blender;let[r,g,b]=mono?[0,0,0]:hexRgb(color);
  if(B.marker){const a=SET.marker.op/100;[r,g,b]=[r,g,b].map(v=>Math.round(255-(255-v)*a))}
@@ -1088,7 +1114,7 @@ function shiftLayers(ids,dx,dy){wcGuard();
 
 /* ---------- 塗りつぶし ---------- */
 function floodFill(fx,fy){wcGuard();
- const L=layers[cur];if(!L.visible){toast('非表示のレイヤーには描けないよ');return}
+ const L=tgt();if(!owner(L).visible){toast('非表示のレイヤーには描けないよ');return}
  const sx=Math.floor(fx),sy=Math.floor(fy);if(sx<0||sy<0||sx>=W||sy>=H)return;
  let src;
  if(refAll){const c=mk(),x=c.getContext('2d');const save=stroke;stroke=null;composite(x,false);stroke=save;src=x.getImageData(0,0,W,H).data}
@@ -1194,10 +1220,10 @@ function selClip(ctx,R,before){
  const[cb,xb]=scr(12,R.w,R.h);xb.clearRect(0,0,R.w,R.h);xb.drawImage(before,0,0,R.w,R.h,0,0,R.w,R.h);xb.globalCompositeOperation='destination-out';xb.drawImage(SM.c,R.x,R.y,R.w,R.h,0,0,R.w,R.h);
  xa.globalCompositeOperation='lighter';xa.drawImage(cb,0,0,R.w,R.h,0,0,R.w,R.h);reset(xa);reset(xb);
  ctx.save();reset(ctx);ctx.clearRect(R.x,R.y,R.w,R.h);ctx.drawImage(ca,0,0,R.w,R.h,R.x,R.y,R.w,R.h);ctx.restore()}
-function selClear(){wcGuard();const L=layers[cur];if(!SM.on){$('lClear').click();return}
+function selClear(){wcGuard();const L=tgt();if(!SM.on){$('lClear').click();return}
  const r=SM.bb,before=snap(L,r);L.ctx.globalCompositeOperation='destination-out';L.ctx.drawImage(SM.c,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);L.ctx.globalCompositeOperation='source-over';
  pushU({t:'px',L,r,before});render();updThumb(L)}
-function selFill(){wcGuard();const L=layers[cur];if(!L.visible){toast('非表示のレイヤーには描けないよ');return}if(!SM.on){toast('先に範囲を選んでね');return}
+function selFill(){wcGuard();const L=tgt();if(!owner(L).visible){toast('非表示のレイヤーには描けないよ');return}if(!SM.on){toast('先に範囲を選んでね');return}
  const r=SM.bb,before=snap(L,r),[c,x]=scr(12,r.w,r.h);x.clearRect(0,0,r.w,r.h);x.fillStyle=color;x.fillRect(0,0,r.w,r.h);x.globalCompositeOperation='destination-in';x.drawImage(SM.c,r.x,r.y,r.w,r.h,0,0,r.w,r.h);reset(x);
  L.ctx.globalCompositeOperation=L.lock?'source-atop':'source-over';L.ctx.drawImage(c,0,0,r.w,r.h,r.x,r.y,r.w,r.h);L.ctx.globalCompositeOperation='source-over';
  pushU({t:'px',L,r,before});addRecent(color);render();updThumb(L)}
@@ -1304,7 +1330,7 @@ updSelUI();
 window.__selReady=true;selReset();
 
 /* ---------- レイヤーUI ---------- */
-function updThumb(L){if(!L.thumb)return;const t=L.thumb.getContext('2d');t.clearRect(0,0,96,72);t.drawImage(L.canvas,0,0,96,72)}
+function updThumb(L){if(L.isMask){updMaskThumb(L.owner);return}if(!L.thumb)return;const t=L.thumb.getContext('2d');t.clearRect(0,0,96,72);t.drawImage(L.canvas,0,0,96,72)}
 function structSnap(){return{order:layers.slice(),fo:layers.map(l=>l.folder||null),folders:folders.map(f=>({...f})),cur:layers[cur],selF}}
 function applySnap(sn){layers=sn.order.slice();layers.forEach((l,i)=>l.folder=sn.fo[i]);folders=sn.folders.map(f=>({...f}));cur=Math.max(0,layers.indexOf(sn.cur));selF=sn.selF&&fById(sn.selF)?sn.selF:null}
 function structOp(fn){wcGuard();const before=structSnap();fn();normalize();const after=structSnap();pushU({t:'struct',before,after});render();refreshLayers()}
@@ -1331,16 +1357,23 @@ function layerRow(L,i){
  if(!L.thumb){L.thumb=mk(96,72)}updThumb(L);
  const nm=document.createElement('div');nm.className='ln';nm.textContent=L.name;
  const bd=document.createElement('span');bd.className='badges';bd.textContent=(L.lock?'🔒':'')+(L.opacity<1?Math.round(L.opacity*100)+'%':'');
- row.append(eye,L.thumb,nm,bd);
+ row.append(eye,L.thumb);
+ if(L.mask){if(!L.mthumb)L.mthumb=mk(96,72);updMaskThumb(L);L.mthumb.className='mth'+(L.maskOn?'':' moff');row.append(L.mthumb);
+  const edit=i===cur&&maskEdit;L.thumb.classList.toggle('tgt',i===cur&&!maskEdit);L.mthumb.classList.toggle('tgt',edit);
+  L.thumb.onclick=ev=>{if(ev.ctrlKey||ev.shiftKey||ev.metaKey)return;ev.stopPropagation();cur=i;selF=null;sel=new Set([L.id]);maskEdit=false;refreshLayers();render()};
+  L.mthumb.onclick=ev=>{if(ev.ctrlKey||ev.shiftKey||ev.metaKey)return;ev.stopPropagation();cur=i;selF=null;sel=new Set([L.id]);maskEdit=true;refreshLayers();render()};
+  L.mthumb.title='マスク（クリックでマスクに描く／Shift+クリックで一時オフ）';L.mthumb.onclick=(f=>ev=>{if(ev.shiftKey){ev.stopPropagation();maskToggle(L);return}f(ev)})(L.mthumb.onclick)}
+ else if(L.thumb)L.thumb.classList.remove('tgt');
+ row.append(nm,bd);
  if(sel.has(L.id)&&(i!==cur||selF))row.classList.add('sel');
  row.ondblclick=ev=>{ev.stopPropagation();startRename(row.querySelector('.ln'),L)};
  dndRow(row,{L});
  row.onclick=ev=>{
-  if(ev.target.tagName==='INPUT')return;
+  if(ev.target.tagName==='INPUT')return;const pc=cur;
   if(ev.ctrlKey||ev.metaKey){selF=null;if(sel.has(L.id)&&L.id!==layers[cur].id)sel.delete(L.id);else{sel.add(L.id);cur=i}}
   else if(ev.shiftKey){selF=null;const a=Math.min(cur,i),b=Math.max(cur,i);for(let k=a;k<=b;k++)sel.add(layers[k].id);cur=i}
   else{if(i===cur&&!selF&&sel.size===1)return;selF=null;sel=new Set([L.id]);cur=i}
-  refreshLayers()};
+  if(cur!==pc)maskEdit=false;refreshLayers();render()};
  return row;
 }
 function folderRow(F){
@@ -1393,12 +1426,30 @@ function doDrop(t,pos){
   if(!d.F&&folder){const F=fById(folder);if(F)F.open=true}
  });
 }
+function updMaskThumb(L){if(!L.mthumb||!L.mask)return;const t=L.mthumb.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,96,72);t.globalCompositeOperation='source-over';
+ const c=mk(96,72),x=c.getContext('2d');x.drawImage(L.mask,0,0,96,72);x.globalCompositeOperation='source-in';x.fillStyle='#222';x.fillRect(0,0,96,72);t.drawImage(c,0,0)}
+function maskState(L){return{mask:L.mask,on:L.maskOn}}
+function maskAdd(){wcGuard();const L=layers[cur];if(!L)return;if(L.mask){maskEdit=true;refreshLayers();render();return}
+ const before=maskState(L),m=mk(),x=m.getContext('2d');
+ if(SM.on){x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalCompositeOperation='destination-out';x.drawImage(SM.c,0,0);x.globalCompositeOperation='source-over'}   // 選択範囲があれば、その外側を隠したマスクにする
+ L.mask=m;L.maskOn=true;L.mp=null;maskEdit=true;pushU({t:'mask',L,before,after:maskState(L)});refreshLayers();render();
+ toast(SM.on?'選択範囲の外を隠すマスクを作ったよ':'マスクを作ったよ。描くと隠れて、消しゴムで消すとまた見えるよ')}
+function maskToggle(L){L=L||layers[cur];if(!L.mask)return;wcGuard();const before=maskState(L);L.maskOn=!L.maskOn;pushU({t:'mask',L,before,after:maskState(L)});refreshLayers();render()}
+function maskDel(){const L=layers[cur];if(!L.mask)return;wcGuard();const before=maskState(L);L.mask=null;L.mp=null;maskEdit=false;pushU({t:'mask',L,before,after:maskState(L)});refreshLayers();render();toast('マスクを削除したよ（絵はそのまま）')}
+function maskApply(){const L=layers[cur];if(!L.mask)return;wcGuard();const r={x:0,y:0,w:W,h:H},px={t:'px',L,r,before:snap(L,r)},before=maskState(L);
+ if(L.maskOn){L.ctx.globalCompositeOperation='destination-out';L.ctx.drawImage(L.mask,0,0);L.ctx.globalCompositeOperation='source-over'}
+ L.mask=null;L.mp=null;maskEdit=false;pushU({t:'multi',acts:[px,{t:'mask',L,before,after:maskState(L)}]});updThumb(L);refreshLayers();render();toast('マスクを絵に反映したよ')}
+function updMaskBar(){const L=layers[cur],b=$('maskBar');if(!L||!L.mask||selF){b.classList.remove('show');maskEdit=false;$('lMask').textContent='🎭 マスク';return}
+ b.classList.add('show');$('lMask').textContent=maskEdit?'🖼 絵に描く':'🎭 マスクに描く';
+ $('maskInfo').innerHTML=maskEdit?'<b style="color:var(--danger)">マスクに描いてるよ</b>（描く＝隠す、消しゴム＝戻す。赤いところが隠れてる）':'絵に描いてるよ（右の白いサムネをクリックでマスクに描く）';
+ $('mkOn').textContent=L.maskOn?'一時オフ':'オンに戻す'}
 function refreshLayers(){
  const box=$('layers');box.innerHTML='';
  if(selF&&!fById(selF))selF=null;
  sel=new Set([...sel].filter(id=>byId(id)));if(layers[cur]&&!sel.has(layers[cur].id))sel=new Set([layers[cur].id]);
  for(const F of folders)if(!members(F.id).length)box.appendChild(folderRow(F));
  let shown=null;
+ updMaskBar();
  for(let i=layers.length-1;i>=0;i--){
   const L=layers[i],F=L.folder?fById(L.folder):null;
   if(F&&shown!==F.id){shown=F.id;box.appendChild(folderRow(F))}
@@ -1447,7 +1498,7 @@ $('lLock').onchange=e=>{layers[cur].lock=e.target.checked;refreshLayers();dirty(
 $('lClip').onchange=e=>{layers[cur].clip=e.target.checked;render();refreshLayers();dirty()};
 let lnum=1;
 $('lAdd').onclick=()=>{const L=newLayer('レイヤー'+(++lnum));let i=cur+1;if(selF){const ms=members(selF);L.folder=selF;i=ms.length?layers.indexOf(ms[ms.length-1])+1:layers.length}else L.folder=layers[cur]?layers[cur].folder:null;selF=null;layers.splice(i,0,L);const prev=cur;cur=i;pushU({t:'add',L,i,prev});render();refreshLayers()};
-$('lDup').onclick=()=>{const S=layers[cur],L=newLayer(S.name+'のコピー');L.ctx.drawImage(S.canvas,0,0);Object.assign(L,{opacity:S.opacity,lock:S.lock,clip:S.clip,visible:S.visible,blend:S.blend,folder:S.folder});const i=cur+1;layers.splice(i,0,L);const prev=cur;cur=i;pushU({t:'add',L,i,prev});render();refreshLayers()};
+$('lDup').onclick=()=>{const S=layers[cur],L=newLayer(S.name+'のコピー');L.ctx.drawImage(S.canvas,0,0);if(S.mask){L.mask=mk();L.mask.getContext('2d').drawImage(S.mask,0,0);L.maskOn=S.maskOn}Object.assign(L,{opacity:S.opacity,lock:S.lock,clip:S.clip,visible:S.visible,blend:S.blend,folder:S.folder});const i=cur+1;layers.splice(i,0,L);const prev=cur;cur=i;pushU({t:'add',L,i,prev});render();refreshLayers()};
 $('lDel').onclick=()=>{wcGuard();if(selF){folderDelete(selF);return}if(layers.length<=1)return;const i=cur,L=layers[i];layers.splice(i,1);cur=Math.min(i,layers.length-1);pushU({t:'del',L,i});render();refreshLayers();toast('削除したよ（↩で戻せる）')};
 function folderDelete(fid){const F=fById(fid),ms=members(fid);
  openDlg(`「${F.name}」を削除`,`<div class="note">${ms.length?`中に${ms.length}枚のレイヤーがあるよ。どうする？`:'空のフォルダだよ。'}</div>`,
@@ -1456,10 +1507,12 @@ function folderDelete(fid){const F=fById(fid),ms=members(fid);
    {label:ms.length?'フォルダだけ外す（レイヤーは残す）':'削除',main:true,run:()=>{structOp(()=>{ms.forEach(l=>l.folder=null);folders=folders.filter(f=>f.id!==fid);selF=null})}}]);
  $('dlgT').textContent=`「${F.name}」を削除`;
 }
-function mergeInto(up,lo){lo.ctx.globalAlpha=up.opacity;lo.ctx.globalCompositeOperation=(up.clip||lo.lock)?'source-atop':(up.blend||'source-over');lo.ctx.drawImage(up.canvas,0,0);lo.ctx.globalAlpha=1;lo.ctx.globalCompositeOperation='source-over';updThumb(lo)}
+function mergeInto(up,lo){lo.ctx.globalAlpha=up.opacity;lo.ctx.globalCompositeOperation=(up.clip||lo.lock)?'source-atop':(up.blend||'source-over');lo.ctx.drawImage(maskedOf(up),0,0);lo.ctx.globalAlpha=1;lo.ctx.globalCompositeOperation='source-over';updThumb(lo)}
 $('lMerge').onclick=()=>{wcGuard();if(cur<=0)return;const up=layers[cur],lo=layers[cur-1];if(!up.visible){toast('非表示のレイヤーは結合できないよ');return}
  const before=snap(lo,{x:0,y:0,w:W,h:H}),i=cur;mergeInto(up,lo);layers.splice(i,1);cur=i-1;pushU({t:'merge',upper:up,lower:lo,i,before});render();refreshLayers()};
-$('lClear').onclick=()=>{wcGuard();if(SM.on){selClear();return}const L=layers[cur],r={x:0,y:0,w:W,h:H},before=snap(L,r);L.ctx.clearRect(0,0,W,H);pushU({t:'px',L,r,before});render();updThumb(L)};
+$('lMask').onclick=()=>{const L=layers[cur];if(!L)return;if(!L.mask){maskAdd();return}maskEdit=!maskEdit;refreshLayers();render()};
+$('mkOn').onclick=()=>maskToggle();$('mkApply').onclick=maskApply;$('mkDel').onclick=maskDel;
+$('lClear').onclick=()=>{wcGuard();if(SM.on){selClear();return}const L=tgt(),r={x:0,y:0,w:W,h:H},before=snap(L,r);L.ctx.clearRect(0,0,W,H);pushU({t:'px',L,r,before});render();updThumb(L)};
 
 /* ---------- 色 ---------- */
 const SW=['#2b3a55','#000000','#5b5b66','#9a9aa6','#ffffff','#6b4a3a','#c98b5f','#f2d2b6',
@@ -1819,7 +1872,7 @@ function resizeDoc(w,h,mode,anchor){wcGuard();
  wetL=null;
  W=w;H=h;allocBuffers();
  if(mode==='new'){layers=[newLayer('レイヤー1')];cur=0;lnum=1;folders=[];selF=null}
- else for(const L of old){const c=mk(),x=c.getContext('2d');x.drawImage(L.canvas,ox,oy);L.canvas=c;L.ctx=x}
+ else for(const L of old){const c=mk(),x=c.getContext('2d');x.drawImage(L.canvas,ox,oy);L.canvas=c;L.ctx=x;if(L.mask){const m=mk();m.getContext('2d').drawImage(L.mask,ox,oy);L.mask=m;L.mp=null}}
  undoS.length=0;redoS.length=0;updU();sizeNav();render();refreshLayers();fit();dirty();
  toast(mode==='new'?`${w}×${h} で新しく始めたよ`:`${w}×${h} に変えたよ`);
 }
@@ -1875,7 +1928,7 @@ async function saveDoc(){
  if(!db||!curId)return;if(WC.active){dirty();return}   // 水彩が乾くまでは保存を少し待つ
  clearTimeout(saveT);saveT=null;
  try{
-  const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await toBlobP(L.canvas)})));
+  const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await toBlobP(L.canvas),maskOn:L.maskOn,mask:L.mask?await toBlobP(L.mask):null})));
   const thumb=await toBlobP(thumbCanvas());
   const ok=await idb('works','readwrite',st=>st.put({id:curId,name:curName,w:W,h:H,paper,cur,lnum,layers:ls,folders,fuid,thumb,t:Date.now()}));
   $('saved').textContent=ok?'☁ 自動保存ずみ':'⚠ 自動保存できなかった';
@@ -1885,9 +1938,11 @@ async function applyWork(d){wcGuard();
  if(d.w&&d.h&&(d.w!==W||d.h!==H)){W=d.w;H=d.h;allocBuffers()}
  const out=[];
  for(const s of d.layers){const L=newLayer(s.name);Object.assign(L,{opacity:s.opacity,visible:s.visible,lock:s.lock,clip:s.clip,blend:s.blend||'source-over',folder:s.folder||null});
-  const src=s.blob||(s.png?await (await fetch(s.png)).blob():null);if(src){const img=await createImageBitmap(src);L.ctx.drawImage(img,0,0)}out.push(L)}
+  const src=s.blob||(s.png?await (await fetch(s.png)).blob():null);if(src){const img=await createImageBitmap(src);L.ctx.drawImage(img,0,0)}
+  const ms=s.mask||(s.maskPng?await (await fetch(s.maskPng)).blob():null);if(ms){L.mask=mk();L.mask.getContext('2d').drawImage(await createImageBitmap(ms),0,0);L.maskOn=s.maskOn!==false}
+  out.push(L)}
  layers=out.length?out:[newLayer('レイヤー1')];folders=Array.isArray(d.folders)?d.folders:[];fuid=d.fuid||1+Math.max(0,...folders.map(f=>f.id));cur=Math.min(d.cur||0,layers.length-1);paper=d.paper||'#ffffff';lnum=d.lnum||layers.length;$('paper').value=paper;
- selF=null;sel=new Set();wetL=null;undoS.length=0;redoS.length=0;
+ selF=null;sel=new Set();wetL=null;maskEdit=false;undoS.length=0;redoS.length=0;
 }
 async function loadDoc(){
  if(!db)return false;
@@ -1936,15 +1991,16 @@ async function unzip(buf){
  return out}
 async function exportNagisa(){
  const meta={format:'nagisa-atelier',version:2,name:curName,w:W,h:H,paper,cur,lnum,folders,fuid,layers:[]},files=[{name:'mimetype',data:new TextEncoder().encode('application/x-nagisa-atelier')}];
- for(let i=0;i<layers.length;i++){const L=layers[i];meta.layers.push({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,file:`layers/${i}.png`});
-  files.push({name:`layers/${i}.png`,data:new Uint8Array(await (await toBlobP(L.canvas)).arrayBuffer())})}
+ for(let i=0;i<layers.length;i++){const L=layers[i];meta.layers.push({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,file:`layers/${i}.png`,...(L.mask?{maskFile:`masks/${i}.png`,maskOn:L.maskOn}:{})});
+  files.push({name:`layers/${i}.png`,data:new Uint8Array(await (await toBlobP(L.canvas)).arrayBuffer())});
+  if(L.mask)files.push({name:`masks/${i}.png`,data:new Uint8Array(await (await toBlobP(L.mask)).arrayBuffer())})}
  files.push({name:'thumb.png',data:new Uint8Array(await (await toBlobP(thumbCanvas())).arrayBuffer())});
  files.splice(1,0,{name:'work.json',data:new TextEncoder().encode(JSON.stringify(meta))});
  return zipStore(files)}
 async function readWorkFile(file){
  const buf=await file.arrayBuffer(),u=new Uint8Array(buf);
  if(u[0]===0x50&&u[1]===0x4b){const z=await unzip(buf),d=JSON.parse(new TextDecoder().decode(z.get('work.json')));
-  for(const l of d.layers){const png=z.get(l.file);l.blob=png?new Blob([png],{type:'image/png'}):null}return d}
+  for(const l of d.layers){const png=z.get(l.file);l.blob=png?new Blob([png],{type:'image/png'}):null;const mp=l.maskFile&&z.get(l.maskFile);l.mask=mp?new Blob([mp],{type:'image/png'}):null}return d}
  return JSON.parse(new TextDecoder().decode(u))}   // 前の形式（.nagisa.json）
 async function importWorkFile(file){
  try{const d=await readWorkFile(file);if(d.format!=='nagisa-atelier'||!Array.isArray(d.layers))throw 0;
@@ -2235,7 +2291,7 @@ async function saveDlg(){
  tlCount(curId).then(n=>{const e=$('svTlInfo');if(e)e.textContent=(TL.rec[curId]?'⏺ 記録中・':'')+`この作品の記録：${n}コマ`+(n?'':'（ヘッダーの⏺記録ボタンで記録を始められるよ）')});
  $('svExp').onclick=async()=>{
   if(dl){   // Claudeのページの中では「.nagisa」が保存できないので、前の形式で
-   const ls=layers.map(L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,png:L.canvas.toDataURL('image/png')}));
+   const ls=layers.map(L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,png:L.canvas.toDataURL('image/png'),...(L.mask?{maskPng:L.mask.toDataURL('image/png'),maskOn:L.maskOn}:{})}));
    await saveFile(safeName(curName)+'.nagisa.json',new Blob([JSON.stringify({format:'nagisa-atelier',version:1,name:curName,w:W,h:H,paper,cur,lnum,folders,fuid,layers:ls})],{type:'application/json'}));return}
   await saveFile(safeName(curName)+'.nagisa',await exportNagisa())};
  $('svImp').onclick=()=>$('svFile').click();
