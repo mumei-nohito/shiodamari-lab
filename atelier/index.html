@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;font-size:13px;overflow:hidden;-webkit-user-select:none;user-select:none}
 button,input,select{font:inherit;color:inherit}
-#app{display:grid;grid-template-rows:46px 1fr;grid-template-columns:64px 1fr var(--pw,270px);height:100%}
+#app{display:grid;grid-template-rows:46px 1fr 28px;grid-template-columns:64px 1fr var(--pw,270px);height:100%}
 header{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
 header h1{font-size:15px;margin:0 10px 0 2px;white-space:nowrap;font-weight:700}
 header h1 small{font-weight:400;color:var(--sub);font-size:11px}
@@ -28,7 +28,12 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 .hb:disabled{opacity:.4;cursor:default}
 .hb.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sp{flex:1}
-#zoomlbl{min-width:46px;text-align:center;color:var(--sub)}
+#zoomlbl{min-width:42px;text-align:center;color:var(--sub)}
+#status{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);min-width:0;overflow:hidden}
+#status .hb{padding:1px 8px;font-size:11.5px;border-radius:6px}
+#status .ico{width:14px;height:14px}
+#status .ssep{width:1px;height:14px;background:var(--line)}
+#docSize{white-space:nowrap}
 #tools{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;overflow-y:auto}
 .tool{width:52px;border:1px solid transparent;background:none;border-radius:10px;padding:5px 0 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 .tool .ic{line-height:1;display:flex}
@@ -226,10 +231,11 @@ body.dropping #stage{outline:3px dashed var(--accent);outline-offset:-8px}
 .svdt{font-size:10px;color:var(--sub)}
 .svdel{position:absolute;top:3px;right:3px;border:none;background:rgba(255,255,255,.9);border-radius:6px;font-size:11px;padding:1px 5px;cursor:pointer;color:var(--danger)}
 .svdel.sure{background:var(--danger);color:#fff}
-#wetChip{display:none;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:14px;border:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:pointer}
+#wetChip{display:none;align-items:center;gap:5px;font-size:11px;padding:2px 8px;border-radius:14px;border:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:pointer}
 #wetChip.show{display:inline-flex}
 #wetChip.wet{border-color:#5fa8d9;color:#2f78b0;background:#eaf5fc}
-#wetChip .bar{width:46px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+#wetChip .wcol{display:flex;flex-direction:column;align-items:stretch;gap:2px;line-height:1.15}
+#wetChip .bar{width:100%;min-width:40px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
 #wetChip .bar i{display:block;height:100%;background:#5fa8d9}
 #wetChip.on{box-shadow:0 0 0 2px #5fa8d9 inset}
 #adv{position:fixed;right:286px;top:120px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,30,50,.25);z-index:22;display:none}
@@ -286,14 +292,16 @@ body.nopanel #panel{display:none}
 @media (max-width:760px){
  header{gap:4px;padding:0 6px}
  header .hb{padding:5px 7px}
- #zoutBtn,#zinBtn,#zoomlbl,#fitBtn,#oneBtn,#newBtn,#viewBadge{display:none}
+ #fitBtn,#oneBtn,#newBtn,#docSize,#status .ssep{display:none}
  #pgrip{display:none}
  #app{grid-template-columns:54px 1fr}
  .tool{width:46px}
- #panel{position:fixed;right:0;top:46px;bottom:0;width:min(290px,88vw);transform:translateX(105%);transition:.2s;z-index:5;box-shadow:-4px 0 16px rgba(0,0,0,.2)}
+ #panel{position:fixed;right:0;top:46px;bottom:28px;width:min(290px,88vw);transform:translateX(105%);transition:.2s;z-index:5;box-shadow:-4px 0 16px rgba(0,0,0,.2)}
  #panel.open{transform:none}
  #panelBtn{display:inline-block}
- header h1 .ttl,#saved,.wide{display:none}
+ header h1 .ttl,.wide{display:none}
+ header h1,#grayBtn{display:none}
+ #wetTx{font-size:10px}
 }
 </style>
 </head>
@@ -351,15 +359,7 @@ body.nopanel #panel{display:none}
    <button class="mi" data-a="flipV">上下反転</button>
   </div></div>
  <span class="sp"></span>
- <button id="wetChip" title="クリックで、濡れてるところを色で表示／非表示"><span id="wetIc">☀</span><span id="wetTx">かわいてる</span><span class="bar"><i id="wetBar"></i></span></button>
- <span id="viewBadge"></span>
- <span id="saved"></span>
- <button class="hb" id="zoutBtn" title="縮小">－</button>
- <span id="zoomlbl">100%</span>
- <button class="hb" id="zinBtn" title="拡大">＋</button>
- <button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button>
- <button class="hb wide" id="oneBtn" title="100%で表示">100%</button>
- <button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot"><svg class="ico"><use href="#i-rec"/></svg></span><span class="wide" id="tlTx"> 記録</span></button>
+ <button id="wetChip" title="クリックで、濡れてるところを色で表示／非表示"><span id="wetIc">☀</span><span class="wcol"><span id="wetTx">かわいてる</span><span class="bar"><i id="wetBar"></i></span></span></button>
  <button class="hb" id="aimBtn" title="ずらして描く（指で描くとき、ペン先を指の少し上に出す）"><svg class="ico"><use href="#i-aim"/></svg></button>
  <button class="hb" id="flipBtn" title="左右反転して見る（F）"><svg class="ico"><use href="#i-flip"/></svg></button>
  <button class="hb" id="grayBtn" title="白黒で見る（Shift+G）"><svg class="ico"><use href="#i-gray"/></svg></button>
@@ -530,6 +530,7 @@ body.nopanel #panel{display:none}
   </div>
  </div>
 </aside>
+<footer id="status"><button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot"><svg class="ico"><use href="#i-rec"/></svg></span><span id="tlTx"> 記録</span></button><span class="ssep"></span><span id="saved"></span><span id="viewBadge"></span><span class="sp"></span><span id="docSize" title="キャンバスの大きさ"></span><span class="ssep"></span><button class="hb" id="zoutBtn" title="縮小">－</button><span id="zoomlbl">100%</span><button class="hb" id="zinBtn" title="拡大">＋</button><button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button><button class="hb wide" id="oneBtn" title="100%で表示">100%</button></footer>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="l2a" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/></filter><filter id="pencilA" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.25"/></filter></svg>
 <div id="adv"><div class="advh" id="advH"><b id="advT">ペンのくわしい設定</b><button class="hb" id="advX" title="閉じる">✕</button></div><div class="advb">
@@ -778,7 +779,7 @@ function applyView(){vs.x=Math.round(vs.x);vs.y=Math.round(vs.y);
  // 左右反転は「見え方だけ」。絵そのものは反転しない
  board.style.transform=vs.flip?`translate(${vs.x+W*vs.s}px,${vs.y}px) scale(${-vs.s},${vs.s})`:`translate(${vs.x}px,${vs.y}px) scale(${vs.s})`;
  view.style.filter=vs.gray?'grayscale(1)':'none';$('flipBtn').classList.toggle('on',vs.flip);$('grayBtn').classList.toggle('on',vs.gray);$('viewBadge').textContent=[vs.flip?'左右反転中':'',vs.gray?'白黒表示中':''].filter(Boolean).join('・');view.style.imageRendering=vs.s>=4?'pixelated':'auto';
- const z=Math.round(vs.s*100)+'%';$('zoomlbl').textContent=z;$('nZoomV').textContent=z;$('nZoom').value=Math.round(Math.log2(vs.s)*100);
+ const z=Math.round(vs.s*100)+'%';$('zoomlbl').textContent=z;$('docSize').textContent=W+'×'+H+'px';$('nZoomV').textContent=z;$('nZoom').value=Math.round(Math.log2(vs.s)*100);
  updCursorSize();drawNavRect()}
 function zoomTo(ns){const r=stage.getBoundingClientRect();zoomAt(ns/vs.s,r.width/2,r.height/2)}
 /* ナビゲーター */
