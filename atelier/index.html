@@ -47,6 +47,22 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 .tool.on{background:var(--accent2);border-color:var(--accent)}
 .tool.on .nm{color:var(--accent);font-weight:700}
 .tool:disabled{opacity:.35;cursor:default;background:none}
+.tool{position:relative}
+.gtri{position:absolute;right:5px;bottom:5px;width:0;height:0;border-left:5px solid transparent;border-bottom:5px solid currentColor;opacity:.55}
+.fly{position:fixed;display:none;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,30,50,.22);padding:6px;z-index:40;min-width:170px}
+.fly.show{display:flex}
+.fly .tool{flex-direction:row;width:auto;padding:6px 10px;gap:10px;justify-content:flex-start;border-radius:8px}
+.fly .tool .nm{font-size:13px;color:var(--ink)}
+.fly .tool .fk{margin-left:auto;font-size:11px;color:var(--sub);font-family:monospace}
+.fly .tool.on .fk{color:var(--panel)}
+.dmenu{position:absolute;left:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,30,50,.2);padding:6px;min-width:270px;z-index:30;display:none}
+.dmenu.show{display:block}
+#optbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:0 4px 14px rgba(0,30,50,.15);z-index:6;font-size:12px;white-space:nowrap;max-width:calc(100% - 16px);overflow-x:auto}
+#optbar.show{display:flex}
+#optbar .wkinds{display:flex;margin:0;gap:3px}
+#optbar .wkinds button,#optbar .hb{font-size:12px;padding:4px 9px}
+#optbar .obs{width:1px;align-self:stretch;background:var(--line)}
+#optbar input[type=range]{width:90px}
 .tsep{width:40px;border-top:1px dashed var(--line);margin:4px 0}
 #stage{position:relative;overflow:hidden;background:var(--stage);touch-action:none;cursor:crosshair}
 #ovl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -314,6 +330,26 @@ body.nopanel #panel{display:none}
  <h1>🐚<span class="ttl"> なぎさアトリエ</span></h1>
  <button class="hb" id="undoBtn" title="元に戻す（Ctrl+Z）"><svg class="ico"><use href="#i-undo"/></svg></button>
  <button class="hb" id="redoBtn" title="やり直す（Ctrl+Y）"><svg class="ico"><use href="#i-redo"/></svg></button>
+ <div class="mwrap"><button class="hb" id="selMenuBtn" title="選択範囲のメニュー"><svg class="ico"><use href="#i-select"/></svg><span class="wide"> 選択範囲 ▾</span></button>
+  <div class="dmenu" id="selMenu">
+   <button class="mi" data-a="selAll">全て選択<span class="kb" data-kb="selAll"></span></button>
+   <button class="mi" data-a="selNone">解除<span class="kb" data-kb="selNone"></span></button>
+   <button class="mi" data-a="selInv">反転<span class="kb" data-kb="selInv"></span></button>
+   <div class="msep"></div>
+   <button class="mi" data-a="grow">範囲を広げる…</button>
+   <button class="mi" data-a="shrink">範囲を狭める…</button>
+   <div class="msep"></div>
+   <button class="mi" data-a="clear">中を消す<span class="kb" data-kb="clearLayer"></span></button>
+   <button class="mi" data-a="fill">今の色で塗る</button>
+   <div class="msep"></div>
+   <button class="mi" data-a="cut">切り取り<span class="kb" data-kb="cut"></span></button>
+   <button class="mi" data-a="copy">コピー<span class="kb" data-kb="copy"></span></button>
+   <button class="mi" data-a="paste">貼り付け（新しいレイヤーに）<span class="kb" data-kb="paste"></span></button>
+   <div class="msep"></div>
+   <button class="mi" data-a="xform">自由変形<span class="kb" data-kb="xform"></span></button>
+   <button class="mi" data-a="flipH">左右反転</button>
+   <button class="mi" data-a="flipV">上下反転</button>
+  </div></div>
  <span class="sp"></span>
  <button id="wetChip" title="クリックで、濡れてるところを色で表示／非表示"><span id="wetIc">☀</span><span id="wetTx">かわいてる</span><span class="bar"><i id="wetBar"></i></span></button>
  <span id="viewBadge"></span>
@@ -357,9 +393,15 @@ body.nopanel #panel{display:none}
  <button class="hb" id="panelBtn">⚙</button>
 </header>
 <nav id="tools">
+ <button class="tool grp" id="gBrush" title="ブラシ（クリックで一覧）"><span class="ic"><svg class="ico"><use id="gBrushIc" href="#i-pen"/></svg></span><span class="nm" id="gBrushNm">ペン</span><span class="gtri"></span></button>
+ <div id="brushFly" class="fly">
  <button class="tool" data-tool="pen" title="ペン（B）"><span class="ic"><svg class="ico"><use href="#i-pen"/></svg></span><span class="nm">ペン</span></button>
  <button class="tool" data-tool="pencil" title="鉛筆（N）"><span class="ic"><svg class="ico"><use href="#i-pencil"/></svg></span><span class="nm">鉛筆</span></button>
  <button class="tool" data-tool="air" title="エアブラシ（A）"><span class="ic"><svg class="ico"><use href="#i-air"/></svg></span><span class="nm">エアブラシ</span></button>
+ <button class="tool" data-tool="marker"><span class="ic"><svg class="ico"><use href="#i-marker"/></svg></span><span class="nm">マーカー</span></button>
+ <button class="tool" data-tool="blender"><span class="ic"><svg class="ico"><use href="#i-blender"/></svg></span><span class="nm">透明ﾌﾞﾚﾝﾀﾞｰ</span></button>
+ <button class="tool" data-tool="water"><span class="ic"><svg class="ico"><use href="#i-water"/></svg></span><span class="nm">水彩</span></button>
+ </div>
  <button class="tool" data-tool="eraser" title="消しゴム（E）"><span class="ic"><svg class="ico"><use href="#i-eraser"/></svg></span><span class="nm">消しゴム</span></button>
  <button class="tool" data-tool="fill" title="塗りつぶし（G）"><span class="ic"><svg class="ico"><use href="#i-fill"/></svg></span><span class="nm">塗りつぶし</span></button>
  <button class="tool" data-tool="picker" title="スポイト（I／Altを押しながら）"><span class="ic"><svg class="ico"><use href="#i-picker"/></svg></span><span class="nm">スポイト</span></button>
@@ -367,14 +409,11 @@ body.nopanel #panel{display:none}
  <button class="tool" data-tool="select"><span class="ic"><svg class="ico"><use href="#i-select"/></svg></span><span class="nm">選択範囲</span></button>
  <button class="tool" data-tool="xform"><span class="ic"><svg class="ico"><use href="#i-xform"/></svg></span><span class="nm">自由変形</span></button>
  <button class="tool" data-tool="hand" title="手のひら（スペースを押しながら）"><span class="ic"><svg class="ico"><use href="#i-hand"/></svg></span><span class="nm">手のひら</span></button>
- <div class="tsep"></div>
- <button class="tool" data-tool="marker"><span class="ic"><svg class="ico"><use href="#i-marker"/></svg></span><span class="nm">マーカー</span></button>
- <button class="tool" data-tool="blender"><span class="ic"><svg class="ico"><use href="#i-blender"/></svg></span><span class="nm">透明ﾌﾞﾚﾝﾀﾞｰ</span></button>
- <button class="tool" data-tool="water"><span class="ic"><svg class="ico"><use href="#i-water"/></svg></span><span class="nm">水彩</span></button>
 </nav>
 <main id="stage">
  <div id="board"><canvas id="view"></canvas></div>
  <canvas id="ovl"></canvas>
+ <div id="optbar"><div id="obSel" style="display:flex;align-items:center;gap:10px"><div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div><span class="obs"></span><div class="wkinds" id="selOps" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div><span id="rowSelWand" style="display:flex;align-items:center;gap:6px"><span class="obs"></span>許容範囲<input type="range" id="selTol" min="0" max="100" value="20"><span id="selTolV">20</span><label style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="selRef">ほかのレイヤーも見る</label></span><span class="obs"></span><button class="hb" id="obNone">解除</button></div><div id="obXf" style="display:flex;align-items:center;gap:6px"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button><span class="obs"></span><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div></div>
  <div id="cursor"></div>
  <div id="xhair"></div>
 </main>
@@ -438,19 +477,11 @@ body.nopanel #panel{display:none}
    </details>
   </div>
   <div id="rowSel">
-   <div class="wkinds" id="selModes"><button data-m="rect">四角</button><button data-m="lasso">投げなわ</button><button data-m="wand">自動選択</button></div>
-   <div class="wkinds" id="selOps" style="margin-top:4px" title="Shiftで追加、Altで除外、Shift+Altで共通部分"><button data-o="new">新規</button><button data-o="add">追加</button><button data-o="sub">除外</button><button data-o="and">共通</button></div>
-   <div id="rowSelWand"><div class="row"><label>許容範囲</label><input type="range" id="selTol" min="0" max="100" value="20"><span class="val" id="selTolV">20</span></div>
-    <label class="chk"><input type="checkbox" id="selRef">ほかのレイヤーの色も見て選ぶ</label></div>
    <div class="note" id="selInfo"></div>
    <div class="selbtns"><button class="hb" id="sAll">全部</button><button class="hb" id="sNone">解除</button><button class="hb" id="sInv">反転</button></div>
    <div class="selbtns"><button class="hb" id="sClear">中を消す</button><button class="hb" id="sFill">今の色で塗る</button></div>
    <div class="selbtns"><button class="hb" id="sCut">切り取り</button><button class="hb" id="sCopy">コピー</button><button class="hb" id="sPaste">貼り付け</button></div>
    <button class="hb" id="sXf" style="width:100%;margin:4px 0">⤢ 自由変形（Ctrl+T）</button>
-  </div>
-  <div id="rowXf">
-   <div class="selbtns"><button class="hb" id="xfH">⇋ 左右反転</button><button class="hb" id="xfV">⇵ 上下反転</button></div>
-   <div class="selbtns"><button class="hb" id="xfOk" style="font-weight:700">✓ 確定（Enter）</button><button class="hb" id="xfNo">✕ やめる（Esc）</button></div>
   </div>
   <div class="row" id="rowDry"><label>乾くまで</label><input type="range" id="dry" min="1" max="15" value="3"><span class="val" id="dryV">3秒</span></div>
   <div class="row" id="rowBleed"><label>にじみ</label><input type="range" id="bleed" min="0" max="10" value="3"><span class="val" id="bleedV">3</span></div>
@@ -563,6 +594,7 @@ const BR={
 };
 const SET={water:{size:40,op:100,stab:1,kind:'round',wa:60,pg:60,sp:55,dry:8,gr:35,edge:60,kas:'brush',kz:0},pen:{size:6,op:100,stab:3,wash:true,tin:0,tout:0,minS:12,minA:4},pencil:{size:8,op:100,stab:2,tin:0,tout:0,minS:60,minA:25},air:{size:80,op:100,stab:1},eraser:{size:24,op:100,stab:1,wash:false,tin:0,tout:0,minS:30,minA:10},marker:{size:18,op:45,stab:2,dry:3,bleed:3,tin:0,tout:0,minS:60},blender:{size:30,op:60,stab:2,minS:60}};
 let pgam=50,lastRawP=null;const pcurve=p=>Math.pow(Math.min(1,Math.max(0,p)),Math.pow(2,(pgam-50)/25));
+const BRG=['pen','pencil','air','marker','blender','water'];let lastBrush='pen';
 let tool='pen',color='#2b3a55',mouseDyn=false,fillTol=20,fillGrow=1,refAll=true;
 
 /* ---------- 合成 ---------- */
@@ -1085,6 +1117,12 @@ function selApply(shape,op){
  if(op==='new'){x.clearRect(0,0,W,H);x.drawImage(shape,0,0)}
  else{x.globalCompositeOperation=op==='add'?'source-over':op==='sub'?'destination-out':'destination-in';x.drawImage(shape,0,0);x.globalCompositeOperation='source-over'}
  selChanged()}
+function selGrowDlg(dir){if(!SM.on){toast('先に範囲を選んでね');return}
+ nameDlg(dir>0?'範囲を広げる（px）':'範囲を狭める（px）','4',v=>{const n=Math.max(1,Math.min(100,Math.round(+v)||0));if(n)selGrow(dir*n)})}
+function selGrow(n){wcGuard();const k=Math.abs(n),t=mk(),x=t.getContext('2d',{willReadFrequently:true});x.filter=`blur(${k*.8}px)`;x.drawImage(SM.c,0,0);x.filter='none';
+ const im=x.getImageData(0,0,W,H),d=im.data,th=n>0?30:225;for(let i=3;i<d.length;i+=4)d[i]=d[i]>th?255:0;
+ SM.x.clearRect(0,0,W,H);SM.x.putImageData(im,0,0);selChanged()}
+function selFlip(h){if(!xfStart())return;xfFlip(h);xfCommit()}
 function selAll(){wcGuard();SM.x.fillStyle='#000';SM.x.fillRect(0,0,W,H);selChanged()}
 function selNone(){if(XF)xfCommit();if(!SM.on)return;wcGuard();SM.x.clearRect(0,0,W,H);selChanged()}
 function selInvert(){wcGuard();const x=SM.x;x.globalCompositeOperation='xor';x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';selChanged()}
@@ -1225,7 +1263,7 @@ window.addEventListener('resize',()=>drawOvl());
 function updSelUI(){
  document.querySelectorAll('#selModes button').forEach(b=>b.classList.toggle('on',b.dataset.m===SM.mode));
  document.querySelectorAll('#selOps button').forEach(b=>b.classList.toggle('on',b.dataset.o===SM.op));
- if($('rowSelWand'))$('rowSelWand').style.display=SM.mode==='wand'?'':'none';
+ if($('rowSelWand'))$('rowSelWand').style.display=SM.mode==='wand'?'flex':'none';
  if($('selInfo'))$('selInfo').textContent=SM.on?`選択中：${SM.bb.w}×${SM.bb.h}px`:'いまは何も選んでないよ（全体が対象）';
 }
 document.querySelectorAll('#selModes button').forEach(b=>b.onclick=()=>{SM.mode=b.dataset.m;updSelUI()});
@@ -1234,7 +1272,7 @@ $('selTol').oninput=e=>{SM.tol=+e.target.value;$('selTolV').textContent=SM.tol};
 $('selRef').onchange=e=>{SM.ref=e.target.checked};
 $('sAll').onclick=selAll;$('sNone').onclick=selNone;$('sInv').onclick=selInvert;$('sClear').onclick=selClear;$('sFill').onclick=selFill;
 $('sCopy').onclick=()=>selCopy(false);$('sCut').onclick=()=>selCopy(true);$('sPaste').onclick=selPaste;$('sXf').onclick=()=>setTool('xform');
-$('xfOk').onclick=xfCommit;$('xfNo').onclick=xfCancel;$('xfH').onclick=()=>xfFlip(true);$('xfV').onclick=()=>xfFlip(false);
+$('obNone').onclick=selNone;$('xfOk').onclick=xfCommit;$('xfNo').onclick=xfCancel;$('xfH').onclick=()=>xfFlip(true);$('xfV').onclick=()=>xfFlip(false);
 updSelUI();
 window.__selReady=true;selReset();
 
@@ -1547,9 +1585,10 @@ $('curColor').oninput=e=>setColor(e.target.value);
 function setTool(t){
  if(XF&&t!=='xform')xfCommit();
  if(t==='xform'&&!XF&&!xfStart()){t=tool==='xform'?'select':tool}
- tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+ tool=t;if(BRG.includes(t)){lastBrush=t;$('gBrushIc').setAttribute('href','#i-'+t);$('gBrushNm').textContent=$('brushFly').querySelector(`[data-tool=${t}] .nm`).textContent}$('gBrush').classList.toggle('on',BRG.includes(t));$('brushFly').classList.remove('show');
+ document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
  const isB=!!BR[t],isF=t==='fill',isM=t==='marker',isW=t==='water';
- $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('rowXf').style.display=t==='xform'?'':'none';if(isW)updWaterUI();
+ $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform');$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
  ['rowDry','rowBleed'].forEach(id=>$(id).style.display=isM?'':'none');
  const S0=SET[t]||{};$('rowTaper').style.display=(isB&&S0.tin!==undefined)?'':'none';$('advBtn').style.display=(isB&&S0.tin!==undefined)?'':'none';if(!(isB&&S0.tin!==undefined))$('adv').classList.remove('show');$('advT').textContent=(isB?BR[t].name:'')+'のくわしい設定';$('rowMinS').style.display=(isB&&S0.minS!=null&&BR[t].sizeP)?'':'none';
  if(isB){if(S0.tin!==undefined){$('tin').value=S0.tin;$('tout').value=S0.tout;$('tinV').textContent=S0.tin?S0.tin+'px':'なし';$('toutV').textContent=S0.tout?S0.tout+'px':'なし'}
@@ -1656,7 +1695,7 @@ function comboOf(e){
 const keyLabel=c=>c.replace('Delete','Del').replace('Backspace','BS');
 function keysOf(id){return(KEYMAP[id]||[]).map(keyLabel).join(' / ')}
 function updKeyLabels(){
- document.querySelectorAll('.tool[data-tool]').forEach(b=>{const n=b.querySelector('.nm').textContent,k=keysOf(b.dataset.tool);b.title=n+(k?`（${k}）`:'')});
+ document.querySelectorAll('.tool[data-tool]').forEach(b=>{const n=b.querySelector('.nm').textContent,k=keysOf(b.dataset.tool);b.title=n+(k?`（${k}）`:'');if(b.closest('#brushFly')){let fk=b.querySelector('.fk');if(!fk){fk=document.createElement('span');fk.className='fk';b.appendChild(fk)}fk.textContent=k}});
  $('undoBtn').title='元に戻す'+(keysOf('undo')?`（${keysOf('undo')}）`:'');$('redoBtn').title='やり直す'+(keysOf('redo')?`（${keysOf('redo')}）`:'');
  document.querySelectorAll('[data-kb]').forEach(el=>el.textContent=keysOf(el.dataset.kb));
 }
@@ -1693,8 +1732,15 @@ function togglePanel(){PST.nopanel=!PST.nopanel;applyPanels();savePanels();if(wi
 $('mAllPanel').onchange=e=>{PST.nopanel=!e.target.checked;applyPanels();savePanels()};
 $('mFold').onclick=()=>{for(const[id]of SECS)PST.closed[id]=true;applyPanels();savePanels()};
 $('mUnfold').onclick=()=>{for(const[id]of SECS)PST.closed[id]=false;applyPanels();savePanels();drawPCurve()};
-$('menuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('show')};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mwrap'))$('menu').classList.remove('show')});
+$('menuBtn').onclick=e=>{e.stopPropagation();$('selMenu').classList.remove('show');$('menu').classList.toggle('show')};
+$('selMenuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.remove('show');$('selMenu').classList.toggle('show')};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mwrap')){$('menu').classList.remove('show');$('selMenu').classList.remove('show')}if(!e.target.closest('#brushFly,#gBrush'))$('brushFly').classList.remove('show')});
+{const A={selAll,selNone,selInv:selInvert,grow:()=>selGrowDlg(1),shrink:()=>selGrowDlg(-1),clear:selClear,fill:selFill,cut:()=>selCopy(true),copy:()=>selCopy(false),paste:selPaste,xform:()=>setTool('xform'),flipH:()=>selFlip(true),flipV:()=>selFlip(false)};
+ document.querySelectorAll('#selMenu .mi').forEach(b=>b.onclick=()=>{$('selMenu').classList.remove('show');A[b.dataset.a]()})}
+$('gBrush').onclick=e=>{e.stopPropagation();const f=$('brushFly');if(!BRG.includes(tool)){setTool(lastBrush)}
+ if(f.classList.contains('show')){f.classList.remove('show');return}
+ const r=$('gBrush').getBoundingClientRect();f.style.left=(r.right+6)+'px';f.classList.add('show');
+ f.style.top=Math.max(50,Math.min(r.top,window.innerHeight-f.offsetHeight-10))+'px'};
 $('mCanvas').onclick=()=>{$('menu').classList.remove('show');canvasDlg('resize')};
 $('mKeys').onclick=()=>{$('menu').classList.remove('show');keysDlg()};
 $('mAdj').onclick=()=>{$('menu').classList.remove('show');adjDlg()};
