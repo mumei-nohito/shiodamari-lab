@@ -398,6 +398,12 @@ body.nopanel #panel{display:none}
    <label class="mi"><input type="radio" name="curm" value="dot">小さな十字だけ</label>
    <label class="mi"><input type="radio" name="curm" value="os">いつものマウスカーソル</label>
    <div class="msep"></div>
+   <div class="mh">右クリック（ペンタブのボタン）でドラッグしたとき</div>
+   <label class="mi"><input type="radio" name="rclk" value="pan">キャンバスを動かす</label>
+   <label class="mi"><input type="radio" name="rclk" value="rot">キャンバスを回す</label>
+   <label class="mi"><input type="radio" name="rclk" value="pick">スポイト</label>
+   <label class="mi"><input type="radio" name="rclk" value="none">何もしない</label>
+   <div class="msep"></div>
    <div class="mh">🎯 ずらして描く（指で描くとき）</div>
    <label class="mi"><input type="checkbox" id="aimOn">ペン先を指から離して出す</label>
    <div class="mi" style="cursor:default">距離<input type="range" id="aimDist" min="30" max="140" style="flex:1;accent-color:var(--accent)"><span id="aimDistV" class="kb"></span></div>
@@ -1046,8 +1052,10 @@ stage.addEventListener('pointerdown',e=>{
   if(touches.size===2){endStroke(true);const[a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x),acc:0};return}
   if(touches.size>2)return}
  stage.setPointerCapture(e.pointerId);
- if((spaceDown||tool==='hand')&&e.shiftKey){const r=stage.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;pan={rot:true,cx,cy,a:Math.atan2(e.clientY-r.top-cy,e.clientX-r.left-cx),pid:e.pointerId};return}   // Shift+スペース（または手のひら＋Shift）でドラッグ＝回転
- if(e.button===1||spaceDown||tool==='hand'){pan={x:e.clientX,y:e.clientY,ox:vs.x,oy:vs.y,pid:e.pointerId};stage.style.cursor='grabbing';return}
+ const rB=e.button===2||(e.pointerType==='pen'&&(e.buttons&2));   // 右クリック・ペンのサイドボタン
+ if(rB&&RCLK==='pick'){picking=true;pick(toDoc(e));return}
+ if(((spaceDown||tool==='hand')&&e.shiftKey)||(rB&&RCLK==='rot')){const r=stage.getBoundingClientRect(),cx=r.width/2,cy=r.height/2;pan={rot:true,cx,cy,a:Math.atan2(e.clientY-r.top-cy,e.clientX-r.left-cx),pid:e.pointerId};return}   // Shift+スペース（または手のひら＋Shift）でドラッグ＝回転
+ if(e.button===1||spaceDown||tool==='hand'||(rB&&RCLK==='pan')){pan={x:e.clientX,y:e.clientY,ox:vs.x,oy:vs.y,pid:e.pointerId};stage.style.cursor='grabbing';return}
  if(e.button!==0)return;
  const p=toDoc(e);showCursor(e);
  if(XF){xfDown(e);return}
@@ -1091,6 +1099,7 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 let lastCur=null;
 let curMode='brush';try{curMode=localStorage.getItem('nagisa-cursor')||'brush'}catch(e){}
+let RCLK='pan';try{RCLK=localStorage.getItem('nagisa-rclick')||'pan'}catch(e){}
 const xhair=$('xhair');
 const ownCur=()=>curMode!=='os'&&!spaceDown&&(BR[tool]||tool==='fill'||tool==='picker');
 function showCursor(e){
@@ -2805,6 +2814,7 @@ function wcDab(x,y,r,pr){
  if(!(await loadDoc())){layers=[newLayer('レイヤー1')];cur=0;setCur(newId(),'無題')}
  sizeNav();updTl();
  applyPanels();updKeyLabels();sizeNav();
+ document.querySelectorAll('input[name=rclk]').forEach(r=>{r.checked=r.value===RCLK;r.onchange=()=>{RCLK=r.value;try{localStorage.setItem('nagisa-rclick',RCLK)}catch(e){}}});
  document.querySelectorAll('input[name=curm]').forEach(r=>{r.checked=r.value===curMode;r.onchange=()=>{curMode=r.value;try{localStorage.setItem('nagisa-cursor',curMode)}catch(e){}updStageCursor()}});setTool('pen');setColor(color);drawPCurve();updU();render();refreshLayers();fit();
  window.__ready=true;
 })();
