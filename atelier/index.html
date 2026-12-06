@@ -923,7 +923,7 @@ function doAct(a,back){touchAct(a);
   if(back){restoreSnap(a.lower,{x:0,y:0,w:W,h:H},a.before);layers.splice(a.i,0,a.upper);cur=a.i;updThumb(a.lower)}
   else{mergeInto(a.upper,a.lower);layers.splice(layers.indexOf(a.upper),1);cur=layers.indexOf(a.lower)}
  }
- render();refreshLayers();dirty();
+ render();refreshLayers();dirty(400);   // 元に戻す・やり直しはすぐ保存（すぐ更新しても戻る前の絵に戻らないように）
 }
 function undo(){if(stroke)return;wcGuard();const a=undoS.pop();if(!a)return;doAct(a,true);redoS.push(a);updU();tlSnap()}
 function redo(){if(stroke)return;wcGuard();const a=redoS.pop();if(!a)return;doAct(a,false);undoS.push(a);updU();tlSnap()}
@@ -2339,26 +2339,29 @@ function savePNG(){
 }
 $('pngBtn').onclick=saveDlg;
 // ---- 作品の保存（このブラウザの中に、作品ごとに保存する） ----
-let db=null,saveT=null,curId=null,curName='無題';
+let db=null,saveT=null,saving=false,curId=null,curName='無題';
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('nagisa-atelier',3);
  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('docs'))d.createObjectStore('docs');if(!d.objectStoreNames.contains('works'))d.createObjectStore('works',{keyPath:'id'});if(!d.objectStoreNames.contains('tl')){const t=d.createObjectStore('tl',{autoIncrement:true});t.createIndex('w','w')}};
  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const idb=(store,mode,fn)=>new Promise(res=>{try{const tx=db.transaction(store,mode),st=tx.objectStore(store),rq=fn(st);if(mode==='readonly'){rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)}else{tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}}catch(e){res(null)}});
 const newId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function setCur(id,name){curId=id;curName=name||'無題';try{localStorage.setItem('nagisa-cur',id)}catch(e){}}
-function dirty(){$('saved').textContent='';clearTimeout(saveT);saveT=setTimeout(saveDoc,2500)}
+function dirty(ms){$('saved').textContent='';clearTimeout(saveT);saveT=setTimeout(saveDoc,ms||2500)}
 const toBlobP=(c,type='image/png')=>new Promise(r=>c.toBlob(r,type));
 function thumbCanvas(max=240){const k=Math.min(max/W,max/H,1),c=mk(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)));c.getContext('2d').drawImage(view,0,0,c.width,c.height);return c}
-async function encLayer(L,key,c){const v=L.sv||0,k=L[key];if(k&&k.c===c&&k.v===v)return k.b;const b=await toBlobP(c);L[key]={c,v,b};return b}
+// 画像にする（すぐ終わる書き方）。toBlob はブラウザが忙しいと1秒以上待たされることがあり、そのあいだに更新すると保存がまにあわない
+function syncBlob(c,type='image/png'){const u=c.toDataURL(type),b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type})}
+async function encLayer(L,key,c){const v=L.sv||0,k=L[key];if(k&&k.c===c&&k.v===v)return k.b;const b=syncBlob(c);L[key]={c,v,b};return b}
 async function saveDoc(){
  if(!db||!curId)return;if(WC.active||stroke||XF||MESH||TX.cur||GR.st||SH.st||LQ.st){dirty();return}   // 描いている途中・水彩が乾くまでは保存を少し待つ
- clearTimeout(saveT);saveT=null;
+ clearTimeout(saveT);saveT=null;saving=true;
  try{
   const ls=await Promise.all(layers.map(async L=>({name:L.name,opacity:L.opacity,visible:L.visible,lock:L.lock,clip:L.clip,blend:L.blend,folder:L.folder||null,blob:await encLayer(L,'bc',L.canvas),maskOn:L.maskOn,mask:L.mask?await encLayer(L,'mbc',L.mask):null})));
-  const thumb=await toBlobP(thumbCanvas());
+  const thumb=syncBlob(thumbCanvas(),'image/jpeg');
   const ok=await idb('works','readwrite',st=>st.put({id:curId,name:curName,w:W,h:H,paper,cur,lnum,layers:ls,folders,fuid,thumb,t:Date.now()}));
   $('saved').textContent=ok?'☁ 自動保存ずみ':'⚠ 自動保存できなかった';
  }catch(e){$('saved').textContent='⚠ 自動保存できなかった'}
+ saving=false;
 }
 async function applyWork(d){wcGuard();
  if(d.w&&d.h&&(d.w!==W||d.h!==H)){W=d.w;H=d.h;allocBuffers()}
@@ -2747,6 +2750,8 @@ async function saveDlg(){
   let p=false;try{p=await navigator.storage.persisted()}catch(e){}show(p)})();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT){clearTimeout(saveT);saveDoc()}});
+// 保存がまだのまま更新・閉じようとしたら、すぐ保存を始めて、念のためブラウザの確認を出す（確認のあいだに保存が終わる）
+window.addEventListener('beforeunload',e=>{if(saveT||saving||WC.active){if(saveT&&!WC.active){clearTimeout(saveT);saveDoc()}e.preventDefault();e.returnValue=''}});
 function ask(msg,okLabel,cb){const m=$('modal');$('modalMsg').textContent=msg;$('modalOk').textContent=okLabel;m.classList.add('show');
  $('modalOk').onclick=()=>{m.classList.remove('show');cb()};$('modalNo').onclick=()=>m.classList.remove('show')}
 $('newBtn').onclick=()=>canvasDlg('new');
