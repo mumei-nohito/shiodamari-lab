@@ -1052,6 +1052,7 @@ function pick(p){
 }
 let tapG=null;   // 2本指タップ＝元に戻す、3本指タップ＝やり直す
 stage.addEventListener('pointerdown',e=>{
+ if(e.target.closest('#optbar'))return;   // 上のバー（ボタン・スライダー）を押したときは、キャンバスの操作にしない
  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(!AIM.seen){AIM.seen=true;saveAim();updAimBtn();if(!AIM.on)toast('指で描くときは🎯ボタンで「ずらして描く」が使えるよ')}
   if(touches.size===1)tapG={t:e.timeStamp,max:1,moved:false,start:new Map([[e.pointerId,{x:e.clientX,y:e.clientY}]])};
