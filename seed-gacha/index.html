@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>キャラの種ガチャ</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+:root{--bg:#eef6f1;--fg:#13302a;--card:#fff;--mut:#5a786d;--line:#c8ded3;--ac:#25856a;--on:#fff;--soft:#e3f1ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dusk"]){--bg:#0c1c17;--fg:#dcefe6;--card:#13291f;--mut:#8fb5a4;--line:#264a3c;--ac:#5fcf9f;--on:#06261a;--soft:#183528}}
+:root[data-theme="dark"]{--bg:#0c1c17;--fg:#dcefe6;--card:#13291f;--mut:#8fb5a4;--line:#264a3c;--ac:#5fcf9f;--on:#06261a;--soft:#183528}
+:root[data-theme="dusk"]{--bg:#fbe9df;--fg:#3a2230;--card:#fff7f1;--mut:#80606c;--line:#ecc9bd;--ac:#b8452f;--on:#fff;--soft:#f8e0d4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.45rem;margin:0 0 4px}
+h2{font-size:1rem;margin:0;padding:.55em .9em;border-bottom:1px solid var(--line)}
+.mut{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.35em .9em;cursor:pointer}
+select{font:inherit;font-size:.85rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.3em .6em;cursor:pointer;max-width:60vw}
+button.pri{background:var(--ac);color:var(--on);border:0;font-weight:700;padding:.6em 1.6em;border-radius:999px}
+textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.6em}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+summary{cursor:pointer;padding:.6em .9em;font-weight:700}
+.in{padding:0 .9em .9em}
+.cd{display:grid;grid-template-columns:5em 1fr;gap:6px 10px;align-items:start;margin:4px 0 12px}
+.cd b{font-size:.85rem;color:var(--mut);font-weight:400;padding-top:.35em}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.ops button{font-size:.85rem;border-radius:999px;padding:.25em .9em}
+.ops button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.rw{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center;padding:.4em .7em;border-bottom:1px solid var(--line)}
+.rw:last-child{border-bottom:0}
+.rw>span{color:var(--mut);font-size:.85rem}
+.rw .v{font-weight:700;padding:.1em .3em;border-radius:6px;overflow-wrap:anywhere;min-height:1.7em}
+.rw .v:hover{background:var(--soft)}
+.rw.lk .v{background:var(--soft)}
+.rw .bt{display:flex;gap:6px}
+.rw button{font-size:.8rem;padding:.15em .7em}
+.rw button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.hi{animation:hi .5s ease}@keyframes hi{from{background:var(--soft)}to{background:transparent}}
+.hs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hs button{width:100%;text-align:left;font-size:.85rem;padding:.45em .8em}
+.hs small{display:block;color:var(--mut);font-size:.78rem}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:520px){.rw{grid-template-columns:1fr auto}.rw>span{grid-column:1/-1}.cd{grid-template-columns:1fr}.cd b{padding:0}}
+@media (prefers-reduced-motion:reduce){.hi{animation:none}}
+</style></head>
+<body><main>
+<p class="mut" style="margin:0 0 6px"><a href="../" style="color:inherit">潮だまり工房へ戻る</a></p>
+<div class="top"><h1>キャラの種ガチャ</h1><select id="th" aria-label="表示モード"></select></div>
+<p class="mut">AIチャットのトークプロフィールづくりに。名前・見た目・性格・口調・関係性をブラウザの乱数でまとめて抽選します。気に入った項目は「固定」して、残りだけ引き直せます。結果の文字はクリックすると書き換えられます。</p>
+<div id="conds"></div>
+<div class="row"><button id="go" class="pri">ガチャを回す</button><button id="ul">固定を全部はずす</button></div>
+<div id="res"></div>
+<p class="mut" style="margin:4px 0 0">完全なランダムなので、少し矛盾した組み合わせも出ます。そこをどう解釈するかも楽しみ方のひとつです。</p>
+<div class="row"><button id="cp" class="pri" style="font-size:1rem;padding:.5em 1.3em">プロフィール形式でコピー</button><button id="ca">AIへのお願い文でコピー</button></div>
+<p id="msg" class="mut" style="min-height:1.7em;margin:0 0 6px"></p>
+<details><summary>コピーされる文のプレビュー</summary><div class="in"><p class="mut">上が「プロフィール形式」、下が「AIへのお願い文」です。</p><textarea id="pv1" readonly rows="14"></textarea><textarea id="pv2" readonly rows="14" style="margin-top:8px"></textarea></div></details>
+<details><summary>さっき出たキャラ（最新12件）</summary><div class="in"><p class="mut">押すと、その結果に戻せます。この端末のブラウザ内にだけ保存されます。</p><ul class="hs" id="hs"></ul><div class="row"><button id="hc">履歴を消す</button></div></div></details>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+function R(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+const P=a=>a[R(a.length)],rnd=()=>R(1e6)/1e6;
+const WK={'現代':'m','ファンタジー':'f','和風':'w','SF':'s'};
+const RACE={
+ m:{h:['人間','人間（ちょっと霊感あり）','人間（実は異能持ち）'],x:['吸血鬼','人狼','妖狐','人魚（陸では人の姿）','天使（人間界に潜伏中）','悪魔（契約で人間界に滞在）','幽霊','アンドロイド','竜の末裔','魔女の家系']},
+ f:{h:['人間','人間（王族の血筋）','人間（魔力が強い）'],x:['エルフ','ダークエルフ','ハーフエルフ','竜人','獣人（狼）','獣人（狐）','獣人（猫）','人魚','天使','悪魔','魔族','吸血鬼','精霊','妖精','キメラ','人の姿をとるゴーレム','半神']},
+ w:{h:['人間','人間（陰陽師の家系）','人間（神社の跡取り）'],x:['妖狐','天狗','鬼','龍神','雪女・雪男','付喪神','猫又','土地神','半妖','蛇神','河童の血を引く者']},
+ s:{h:['人間','人間（強化手術済み）','人間（コールドスリープ明け）'],x:['アンドロイド','サイボーグ','ホログラム体のAI','異星人','クローン','遺伝子改造体','宇宙生物との混血','意識をデータ化した存在']}
+};
+const JOB={
+ m:['大学院生','カフェ店員','バーテンダー','会社員（営業）','フリーのイラストレーター','刑事','医者','花屋','古書店の店主','ホスト','バンドのボーカル','教師','執事','探偵','配信者','料理人','画家','プログラマー','御曹司','神父','整体師','葬儀屋','モデル','パティシエ'],
+ f:['騎士','魔術師','傭兵','王子・王女','宮廷薬師','吟遊詩人','冒険者ギルドの受付','領主','錬金術師','盗賊','神官','竜騎士','執事','魔王','引退した勇者','鍛冶屋','占い師','図書館の司書','宿屋の主人','聖女・聖人','暗殺者','学者'],
+ w:['侍','忍','陰陽師','花街の楼主','呉服屋の若旦那','茶屋の看板','神主','巫','薬売り','絵師','岡っ引き','用心棒','浪人','お庭番','刀鍛冶','僧侶','旅芸人','大名の若君・姫君'],
+ s:['宇宙船の艦長','整備士','賞金稼ぎ','研究員','傭兵パイロット','ハッカー','企業の重役','運び屋','医療AIの管理者','情報屋','軍の士官','密航者','ステーションの酒場の店主','警備部隊の指揮官','アイドル','惑星調査員']
+};
+const OUTFIT={
+ m:['オーバーサイズのパーカー','きっちりしたスーツ','黒シャツにスラックス','白衣','普段から着物','ゆるいニット','革ジャン','ジャージ','モード系の黒い服','執事服','エプロン姿','ロングコート'],
+ f:['フードつきのローブ','軽装の鎧','騎士の礼装','旅装束','黒いマント','神官服','貴族の装い','踊り子の衣装','魔術師の長衣','狩人の装束'],
+ w:['着流し','袴姿','黒い羽織','狩衣','忍装束','派手な柄の着物','巫女装束風','和洋折衷の服','浴衣','法衣'],
+ s:['パイロットスーツ','白い研究服','ボディスーツにジャケット','軍服','ネオンの入ったストリート服','つなぎの作業着','光る装飾つきの服','ロングコートと義手','近未来のスーツ']
+};
+const SCENE={
+ m:['雨宿りの軒先で','終電を逃した夜に','引っ越し先の隣の部屋で','行きつけの店で','職場に新しく来た日','怪しい依頼を受けた日'],
+ f:['森で倒れているところを拾う','酒場で相席になる','うっかり召喚してしまった','追われている途中で出会う','城の書庫で','依頼の旅に同行する','異世界から迷い込んだユーザーを保護'],
+ w:['祭りの夜に','神社に迷い込んで','雨の橋の上で','妖に襲われたところを助けられ','奉公先のお屋敷で','狐の嫁入りの日に'],
+ s:['漂流していたポッドを回収','ステーションの酒場で','任務のバディに選ばれ','コールドスリープから目覚めたら','ハッキング中に回線が繋がって','墜落した星で']
+};
+const FIRST={m:['俺','僕','私','自分','オレ','我','わし','拙者','俺様'],f:['私','あたし','わたくし','うち','僕','自分','わらわ'],n:['私','僕','自分','名前呼び']};
+const NM={
+ m:{sur:[['朝霧','あさぎり'],['一条','いちじょう'],['氷室','ひむろ'],['佐倉','さくら'],['真柴','ましば'],['神崎','かんざき'],['水無瀬','みなせ'],['柊','ひいらぎ'],['久遠','くおん'],['鷹野','たかの'],['白石','しらいし'],['黒瀬','くろせ'],['高槻','たかつき'],['藤堂','とうどう'],['葛城','かつらぎ'],['桐生','きりゅう'],['早瀬','はやせ'],['月島','つきしま'],['如月','きさらぎ'],['鳴海','なるみ'],['天野','あまの'],['篠原','しのはら'],['橘','たちばな'],['御影','みかげ'],['夏目','なつめ'],['朝比奈','あさひな'],['霧島','きりしま'],['宮代','みやしろ'],['瀬戸','せと'],['東雲','しののめ'],['小鳥遊','たかなし'],['芹沢','せりざわ'],['日向','ひゅうが'],['榊','さかき'],['相馬','そうま'],['九重','ここのえ'],['七瀬','ななせ'],['羽柴','はしば'],['雨宮','あまみや'],['結城','ゆうき'],['加賀美','かがみ'],['千早','ちはや'],['北条','ほうじょう'],['伊吹','いぶき'],['深山','みやま'],['湊','みなと'],['和泉','いずみ'],['桜庭','さくらば']],
+  m:[['透','とおる'],['蓮','れん'],['湊','みなと'],['朔','さく'],['律','りつ'],['奏多','かなた'],['悠真','ゆうま'],['蒼','あおい'],['陽斗','はると'],['玲','れい'],['司','つかさ'],['迅','じん'],['柊真','しゅうま'],['恭介','きょうすけ'],['真澄','ますみ'],['航','わたる'],['樹','いつき'],['慧','けい'],['静馬','しずま'],['十夜','とおや'],['零','れい'],['燈真','とうま'],['理人','りひと'],['伊織','いおり'],['千景','ちかげ'],['遥','はるか'],['凪','なぎ'],['廉','れん'],['朝陽','あさひ'],['紫苑','しおん']],
+  f:[['紬','つむぎ'],['澪','みお'],['栞','しおり'],['雫','しずく'],['凛','りん'],['詩織','しおり'],['小夜','さよ'],['柚葉','ゆずは'],['千尋','ちひろ'],['葵','あおい'],['琴音','ことね'],['朱里','あかり'],['真白','ましろ'],['結衣','ゆい'],['瑠璃','るり'],['菫','すみれ'],['陽菜','ひな'],['美月','みづき'],['和花','のどか'],['灯','あかり'],['静','しずか'],['花梨','かりん'],['杏','あんず'],['伊織','いおり'],['遥','はるか'],['凪','なぎ'],['千景','ちかげ'],['紫苑','しおん']]},
+ w:{sur:[['九条','くじょう'],['鷹司','たかつかさ'],['朧','おぼろ'],['宵宮','よいみや'],['御門','みかど'],['烏丸','からすま'],['葛葉','くずのは'],['白峰','しらみね'],['蘆屋','あしや'],['土御門','つちみかど'],['月読','つくよみ'],['紅葉','もみじ'],['雪代','ゆきしろ'],['氷見','ひみ'],['狭霧','さぎり'],['霞','かすみ'],['桔梗','ききょう'],['巽','たつみ'],['千歳','ちとせ'],['夜叉丸','やしゃまる'],['朱雀','すざく'],['柳生','やぎゅう']],
+  m:[['宗一郎','そういちろう'],['清明','せいめい'],['左近','さこん'],['右京','うきょう'],['銀之丞','ぎんのじょう'],['蒼月','そうげつ'],['蓮華','れんげ'],['朔夜','さくや'],['藤次郎','とうじろう'],['刹那','せつな'],['兵衛','ひょうえ'],['白夜','びゃくや'],['真之介','しんのすけ'],['弦','げん'],['宵','よい'],['十六夜','いざよい'],['与一','よいち'],['紫電','しでん']],
+  f:[['小町','こまち'],['桔梗','ききょう'],['千代','ちよ'],['お紺','おこん'],['朧','おぼろ'],['菖蒲','あやめ'],['八重','やえ'],['小雪','こゆき'],['綾','あや'],['初音','はつね'],['椿','つばき'],['十六夜','いざよい'],['宵','よい'],['白妙','しろたえ'],['鈴','すず'],['撫子','なでしこ'],['蓮華','れんげ'],['刹那','せつな']]},
+ fa:{a:['ア','エ','イ','リ','ル','セ','シ','ヴァ','ノ','カ','ラ','ミ','ユ','フィ','ゼ','オ','ティ','レ','クロ','ジ','ソ','ネ','ハ','ヴィ'],b:['ル','リ','ラ','シェ','ヴィ','ン','ネ','ディ','ロ','セ','ミ','エ','ノ','レ','ギ','ス'],m:['ス','ド','ン','ル','ク','ト','オン','アス','ルト','ヴァン','リク','ディオ'],f:['ア','ナ','ル','エ','リア','ネ','ラ','ーヌ','ティア','シア','フィ'],
+  fam:['ヴァーノン','アルトリウス','グレイヴス','ローゼンハイム','エヴァンス','シルヴァーナ','ノクターン','ヴェルディ','アッシュフォード','ラングレー','オルブライト','フォーサイス','ミルフォード','エーデルシュタイン','ブラックウッド','ルクレール','サンティエ','ヴァレンティア','モルガーナ','ウィンター']},
+ s:{g:['ノア','カイ','レン','ミラ','ジン','ユーリ','セラ','アッシュ','リオ','ナギ','シオン','イヴ','ゼノ','ルカ','エコー','ハル','ヴェガ','ニコ','ライラ','テオ','キリエ','オルカ'],c:['A','K','N','R','S','V','X','Z','Λ','Σ']}
+};
+const gG=v=>{const g=v.gender;return g==='女性'?'f':g==='性別不詳'?(rnd()<.5?'m':'f'):'m'};
+function mkSur(v){const w=wk(v);
+ if(w==='m'||w==='w'){const x=P(NM[w].sur);return `${x[0]}（${x[1]}）`}
+ if(w==='s'){const d=NM.s;return `識別名 ${P(d.c)}-${String(R(99)+1).padStart(2,'0')}`}
+ return rnd()<.75?P(NM.fa.fam):'（家名なし）'}
+function mkGiven(v){const w=wk(v),G=gG(v);
+ if(w==='m'||w==='w'){const x=P(NM[w][G]);return `${x[0]}（${x[1]}）`}
+ if(w==='s')return P(NM.s.g);
+ const d=NM.fa;let parts=[P(d.a)];if(rnd()<.6){let b;do{b=P(d.b)}while(b===parts[0]);parts.push(b)}
+ let e;do{e=P(G==='f'?d.f:d.m)}while(e===parts[parts.length-1]);parts.push(e);return parts.join('')}
+function fullName(v){const w=wk(v),s=(v.sur||'').trim(),g=(v.given||'').trim(),re=/^(.*?)（(.*)）$/;
+ if(!s&&!g)return '';
+ if(w==='m'||w==='w'){const a=s.match(re),b=g.match(re);const k=[a?a[1]:s,b?b[1]:g].filter(Boolean).join(' '),y=[a&&a[2],b&&b[2]].filter(Boolean).join(' ');return y?`${k}（${y}）`:k}
+ if(w==='s')return s?`${g}（${s}）`:g;
+ return s&&s!=='（家名なし）'?`${g}・${s}`:g}
+const L={
+ name:['短い2音の名前','花や植物にちなんだ名前','星や月にちなんだ名前','宝石の名前','古い言葉で意味を持つ名前','色の名前','季節にちなんだ名前','長い本名と短い愛称','コードネーム','鳥の名前','海や水にちなんだ名前','古風な名前'],
+ age:['18〜20歳くらい','20代前半','20代半ば','20代後半','30代前半','30代後半','40代','年齢不詳（見た目は20代）','数百年生きている（見た目は青年）'],
+ body:['高身長・細身','高身長・がっしり','高身長・しなやか','平均的な身長・細身','平均的な身長・筋肉質','小柄・華奢','小柄・ころっとしている','長身で手足が長い','肩幅が広い','背は低めだが鍛えている'],
+ hairC:['銀髪','白髪','黒髪','焦げ茶','亜麻色','金髪','赤毛','深い青','青みがかった黒','灰色','藤色','桃色','緑がかった銀','毛先だけ色が違う','インナーカラー入り','月光のような淡い金'],
+ hairS:['腰まで届く長髪','長髪を低い位置で一つ結び','三つ編み','ゆるいウェーブ','ウルフカット','ショートカット','前髪長めで目が隠れがち','オールバック','ハーフアップ','肩につく程度のボブ','くせっ毛','刈り上げ','長い髪を編み込み','ポニーテール','後ろ髪だけ長い'],
+ eyeC:['金色','琥珀色','紅','青','灰色','翡翠色','紫','黒','黒眼（白目が黒い）','白っぽい瞳','オッドアイ'],
+ eyeS:['垂れ目','つり目','切れ長','伏し目がち','三白眼','丸い目','縦長の瞳孔'],
+ skin:['色白','透けるような白','健康的な肌色','日焼け肌','褐色','浅黒い','青白い','血色がいい'],
+ face:['中性的な美形','整っているがどこか冷たい','柔らかい雰囲気','人懐っこい笑顔','無表情がデフォルト','色気がある','いつも眠そう','目つきが鋭い','あどけなさが残る','妖しい美しさ','いつも微笑んでいる','強面'],
+ mark:['泣きぼくろ','片耳だけピアス','眼鏡','首元に古い傷','指輪をいつもしている','手袋を外さない','左手に包帯','タトゥーがある','いつも同じ香水の香り','いつも飴をくわえている','髪飾りを大事にしている','片目を前髪で隠している','声が低くて良い','笑うと八重歯が見える','背中に紋様がある'],
+ pers:['穏やかで面倒見がいい','クールで口数が少ない','明るくてお調子者','皮肉屋','真面目で堅物','マイペース','甘え上手','俺様気質','礼儀正しいが距離がある','天然','世話焼き','臆病だが優しい','好奇心旺盛','気だるげ','腹黒','熱血','寂しがり','余裕たっぷり','ツンデレ','忠実'],
+ gap:['実は寂しがり','実は甘いものに目がない','実は泣き虫','実は嫉妬深い','実は不器用','怒ると静かになる','動物にだけ優しい','酔うと甘える','実は家事が完璧','実は怖がり','褒められると固まる','本気になると口調が変わる','実はロマンチスト','実は独占欲が強い','実は世間知らず','実は人見知り'],
+ tone:['丁寧語','ぶっきらぼう','関西弁','ゆるい口調','古風な言い回し','敬語だけど毒舌','甘い口調','淡々とした口調','軍人っぽい口調','おっとりした口調','砕けたタメ口','語尾が「〜っす」','お嬢様・お坊ちゃま口調','少年っぽい口調'],
+ second:['あなた','君','お前','あんた','貴方様','主（あるじ）','名前を呼び捨て','名前にさん付け','ご主人','ちゃん・くん付け'],
+ like:['甘いもの','読書','雨の日','猫','星を見ること','料理','古い時計','紅茶','音楽','昼寝','海','花','刃物の手入れ','賭け事','静かな場所','ユーザーの声','辛いもの','月夜','珍しい鉱石','古地図'],
+ dislike:['大きな音','嘘','雷','早起き','人混み','苦い薬','水','火','虫','約束を破られること','ひとりぼっち','暑さ','寒さ','褒められること','子ども扱い','退屈'],
+ secret:['記憶の一部がない','誰にも言えない過去がある','実は高貴な生まれ','呪いを受けている','誰かの代わりとして作られた','本当の名前を隠している','人ではないことを隠している','昔ユーザーに会ったことがある','もう一つの人格がある','大切な人を失っている','実は敵側の人間','夜になると姿が変わる','体の一部が作り物','約束を果たすために生きている','実は全部わかっていて黙っている'],
+ rel:['幼なじみ','主従（ユーザーが主）','主従（キャラが主）','相棒','同居人','護衛と護衛対象','師匠と弟子','契約関係','元恋人','ライバル','隣人','初対面','雇い主と雇われ','腐れ縁','命の恩人','敵同士','政略結婚の相手']
+};
+const st={world:'おまかせ',gender:'おまかせ',race:'まぜる'};
+const CONDS=[['world','世界観',['おまかせ','現代','ファンタジー','和風','SF']],['gender','性別',['おまかせ','男性','女性','中性的な男性','性別不詳']],['race','種族',['人間だけ','まぜる','人外だけ']]];
+const wk=v=>WK[v.world]||'m';
+const F=[
+ ['基本','world','世界観',()=>st.world==='おまかせ'?Object.keys(WK):[st.world]],
+ ['基本','gender','性別',()=>st.gender==='おまかせ'?['男性','女性','中性的な男性','性別不詳']:[st.gender]],
+ ['基本','sur','名字・家名',v=>[mkSur(v)]],
+ ['基本','given','名前',v=>[mkGiven(v)]],
+ ['基本','name','名前の由来ヒント',()=>L.name],
+ ['基本','age','年齢感',()=>L.age],
+ ['基本','race','種族',v=>{const r=RACE[wk(v)];return st.race==='人間だけ'?r.h:st.race==='人外だけ'?r.x:rnd()<.45?r.h:r.x}],
+ ['基本','job','職業・立場',v=>JOB[wk(v)]],
+ ['見た目','body','体格',()=>L.body],
+ ['見た目','hair','髪',()=>[P(L.hairC)+'・'+P(L.hairS)]],
+ ['見た目','eye','目',()=>[P(L.eyeC)+'・'+P(L.eyeS)]],
+ ['見た目','skin','肌',()=>L.skin],
+ ['見た目','face','顔立ち',()=>L.face],
+ ['見た目','outfit','服装',v=>OUTFIT[wk(v)]],
+ ['見た目','mark','チャームポイント',()=>L.mark],
+ ['中身','pers','性格',()=>L.pers],
+ ['中身','gap','ギャップ',()=>L.gap],
+ ['中身','tone','口調',()=>L.tone],
+ ['中身','first','一人称',v=>{const g=v.gender;return g==='女性'?FIRST.f.concat(FIRST.n):g==='性別不詳'?FIRST.m.concat(FIRST.f):FIRST.m.concat(FIRST.n)}],
+ ['中身','second','二人称',()=>L.second],
+ ['中身','like','好きなもの',()=>L.like],
+ ['中身','dislike','苦手なもの',()=>L.dislike],
+ ['中身','secret','秘密',()=>L.secret],
+ ['ユーザーとの関係','rel','関係',()=>L.rel],
+ ['ユーザーとの関係','scene','出会い方',v=>SCENE[wk(v)]]
+];
+const DEP={world:['race','job','outfit','scene','sur','given'],gender:['first','given']};
+const vals={},locks={},KEY='seedgacha1';let hist=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({vals,locks,st,hist}))}catch(e){}}
+const msg=t=>$('msg').textContent=t;
+function roll(k){const f=F.find(x=>x[1]===k),pool=f[3](vals);let n=P(pool),t=0;while(pool.length>1&&n===vals[k]&&t++<8)n=P(pool);vals[k]=n}
+function deps(k){(DEP[k]||[]).forEach(d=>{if(!locks[d])roll(d)});return [k,...(DEP[k]||[])]}
+function build(){
+ $('conds').innerHTML=CONDS.map(([k,lab,o])=>`<div class="cd"><b>${lab}</b><div class="ops" role="group" aria-label="${lab}">${o.map(x=>`<button data-c="${k}" data-v="${x}" aria-pressed="${st[k]===x}">${x}</button>`).join('')}</div></div>`).join('');
+ const gs=[...new Set(F.map(f=>f[0]))];
+ $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
+}
+function render(ch){
+ F.forEach(([,k])=>{const el=document.querySelector(`.v[data-k="${k}"]`);if(el.textContent!==(vals[k]||''))el.textContent=vals[k]||'';
+  $('r-'+k).classList.toggle('lk',!!locks[k]);document.querySelector(`[data-lock="${k}"]`).setAttribute('aria-pressed',!!locks[k])});
+ (ch||[]).forEach(k=>{const el=document.querySelector(`.v[data-k="${k}"]`);el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi')});
+ pv();save()}
+const body=v=>F.filter(f=>f[1]!=='sur'&&f[1]!=='given').map(f=>`■${f[2]}：${v[f[1]]||''}`).join('\n');
+const tProf=()=>`【名前】${fullName(vals)||'（未定）'}\n${body(vals)}`;
+const tAsk=()=>`次の要素をもとに、AIチャットのトークプロフィール用のキャラクター設定を書いてください。\n・要素どうしが少し矛盾していたら、自然につながるように解釈してふくらませてください。\n・見た目、性格、口調（セリフ例を3つ）、ユーザーとの関係、最初の場面の順でまとめてください。\n\n名前：${fullName(vals)||'おまかせ'}（しっくりこなければ変えてもOK）\n${body(vals)}`;
+function pv(){$('pv1').value=tProf();$('pv2').value=tAsk()}
+function hs(){$('hs').innerHTML='';if(!hist.length){const li=document.createElement('li');li.className='mut';li.textContent='まだありません。ガチャを回すとここに並びます。';$('hs').append(li);return}
+ hist.forEach((x,i)=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('small');b.dataset.h=i;b.textContent=fullName(x.v)||'（名前なし）';s.textContent=`${x.t}・${[x.v.race,x.v.job].join(' / ')}`;b.append(s);li.append(b);$('hs').append(li)})}
+function drawAll(){const ch=[];F.forEach(f=>{if(!locks[f[1]]){roll(f[1]);ch.push(f[1])}});const d=new Date();hist.unshift({t:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,v:{...vals}});hist=hist.slice(0,12);render(ch);hs();msg('')}
+async function cpy(t,ok){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}msg(ok)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c){const k=b.dataset.c;st[k]=b.dataset.v;document.querySelectorAll(`[data-c="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(k==='race'){if(!locks.race)roll('race');render(['race'])}else{if(b.dataset.v!=='おまかせ'){roll(k);locks[k]=false}render(deps(k))}}
+ else if(b.dataset.lock){const k=b.dataset.lock;locks[k]=!locks[k];render()}
+ else if(b.dataset.re){const k=b.dataset.re;roll(k);render(deps(k));msg(F.find(f=>f[1]===k)[2]+'だけ引き直しました')}
+ else if(b.dataset.h){const x=hist[+b.dataset.h];if(x){Object.assign(vals,x.v);render(F.map(f=>f[1]));msg('その結果に戻しました')}}});
+$('go').onclick=drawAll;
+$('ul').onclick=()=>{for(const k in locks)locks[k]=false;render();msg('固定を全部はずしました')};
+$('cp').onclick=()=>cpy(tProf(),'プロフィール形式でコピーしました');
+$('ca').onclick=()=>cpy(tAsk(),'AIへのお願い文をコピーしました');
+$('hc').onclick=()=>{hist=[];hs();save()};
+$('res').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){vals[k]=e.target.textContent;pv();save()}});
+$('res').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k){e.preventDefault();e.target.blur()}});
+build();
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.vals){Object.assign(vals,j.vals);Object.assign(locks,j.locks||{});Object.assign(st,j.st||{});hist=j.hist||[]}}catch(e){}
+document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',st[x.dataset.c]===x.dataset.v));
+F.forEach(f=>{if(!vals[f[1]])roll(f[1])});render();hs();
+const TM=["time","light","dusk","dark","auto"],TL={time:"時間帯",light:"ライト",dusk:"夕方",dark:"ダーク",auto:"端末設定"},t0=document.documentElement.getAttribute("data-theme"),TK="shiodamari-theme";let tm="time";function readTheme(){try{const saved=localStorage.getItem(TK);return TM.includes(saved)?saved:"time"}catch(e){return "time"}}tm=readTheme();
+const PH={light:"昼",dusk:"夕方",dark:"夜"};
+function ph(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),c=Math.cos(2*Math.PI*(n-172)/365),sr=5.6-1.18*c,ss=17.77+1.23*c;return h<sr-.3||h>=ss+.5?"dark":h>=ss-.75?"dusk":"light"}
+function tmu(){const r=document.documentElement,p=ph(),v=tm=="auto"?t0:tm=="time"?p:tm;v?r.setAttribute("data-theme",v):r.removeAttribute("data-theme");$("th").value=tm;for(const o of $("th").options)o.textContent=TL[o.value]+(o.value=="time"?"（今は"+PH[p]+"）":"")}setInterval(tmu,60000);
+function syncTheme(){const next=readTheme();if(next!==tm){tm=next;tmu()}}
+window.addEventListener("storage",e=>{if(e.key===TK||e.key===null)syncTheme()});
+window.addEventListener("focus",syncTheme);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncTheme()});
+TM.forEach(v=>{const o=document.createElement("option");o.value=v;$("th").append(o)});$("th").onchange=()=>{tm=$("th").value;try{localStorage.setItem(TK,tm)}catch(e){}tmu()};
+tmu();
+</script></body></html>
