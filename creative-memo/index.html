@@ -208,6 +208,10 @@ body.viewing .toast{bottom:76px}
 .rrow .inp{padding:5px 9px;font-size:.85rem}
 @media (max-width:560px){.rrow{grid-template-columns:auto 1fr auto auto auto}.rrow .inp{grid-column:1/-1}}
 #relOv .modal{max-width:620px}
+.shareBox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.shareBox .hint{margin:0}
+.shareBox .warnTxt{color:var(--sub)}
+.shareBox .pv{white-space:pre-wrap;word-break:break-word;font-size:.88rem;max-height:9em;overflow:auto;background:var(--input);border-radius:8px;padding:6px 8px}
 .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
 .prow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;text-align:left;width:100%}
 .prow.on{border-color:var(--accent);background:var(--chip)}
@@ -334,6 +338,7 @@ body.viewing .toast{bottom:76px}
       <button id="bnTop">⬆ 上へ</button>
       <button id="bnMd">👁 プレビュー</button>
       <button id="bnEdit" class="pri">✏️ 編集</button>
+      <button id="shareBtn">🔗 共有</button>
       <button id="dupBtn">📑 複製</button>
       <button id="delBtn" class="danger">🗑 削除</button>
     </nav>
@@ -457,7 +462,7 @@ body.viewing .toast{bottom:76px}
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
       <div class="hint" style="margin-top:6px">ファイル保存ができない画面のときは、テキストでやりとりしてね：</div>
       <button class="btn" id="copyJsonBtn">📋 バックアップをテキストでコピー</button>
-      <textarea class="inp" id="pasteJson" style="min-height:70px" placeholder="ここにバックアップのテキストを貼り付け"></textarea>
+      <textarea class="inp" id="pasteJson" style="min-height:70px" placeholder="ここにバックアップのテキストか、共有リンクを貼り付け"></textarea>
       <button class="btn" id="pasteImportBtn">⬆ 貼り付けたテキストから読み込む</button>
     </div>
     <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
@@ -472,6 +477,39 @@ body.viewing .toast{bottom:76px}
       </label>
     </div>
     <div class="acts"><button class="btn" id="backupClose">閉じる</button></div>
+  </div>
+</div>
+
+<!-- 共有 -->
+<div class="overlay" id="shareOv">
+  <div class="modal">
+    <h3>🔗 このメモを共有</h3>
+    <div class="shareBox">
+      <b>共有リンク（文章だけ）</b>
+      <p class="hint">名前・本文・追加の項目・タグ・参考サイトを、リンク1本に詰めこむよ。受け取った人がリンクを開くと、自分の保管庫に取り込めるよ。</p>
+      <button class="btn primary" id="shareLinkBtn">🔗 共有リンクをコピー</button>
+      <p class="hint" id="shareLinkInfo"></p>
+      <p class="hint warnTxt">⚠ リンクを知っている人は誰でも中身を読めるよ。SNSに公開で貼るときは気をつけてね。アイコン・参考画像・つないだメモは入らないよ。</p>
+    </div>
+    <div class="shareBox">
+      <b>ファイルで渡す（画像もぜんぶ）</b>
+      <p class="hint">このメモだけを1つのファイルに書き出すよ。受け取った人は「💾 バックアップ」→「ファイルから読み込む」で取り込めるよ。</p>
+      <button class="btn" id="shareFileBtn">⬇ このメモだけファイルに書き出す</button>
+    </div>
+    <div class="acts"><button class="btn" id="shareClose">閉じる</button></div>
+  </div>
+</div>
+
+<!-- 共有リンクから取り込み -->
+<div class="overlay" id="shareInOv">
+  <div class="modal">
+    <h3>📩 メモが届いたよ</h3>
+    <p class="hint" style="margin-top:0">共有リンクで送られてきたメモだよ。取り込むと、新しいメモとして保管庫に入るよ（今あるメモはそのまま）。</p>
+    <div class="shareBox" id="shareInBody"></div>
+    <div class="acts">
+      <button class="btn" id="shareInNo">やめる</button>
+      <button class="btn primary" id="shareInYes">取り込む</button>
+    </div>
   </div>
 </div>
 
@@ -1759,6 +1797,7 @@ $('#importFile').onchange = async e => {
 };
 $('#pasteImportBtn').onclick = async () => { if(await importText($('#pasteJson').value)) $('#pasteJson').value=''; };
 async function importText(text){
+  if(/#m=[A-Za-z0-9_-]+/.test(text) && !/^\s*\{/.test(text)){ $('#backupOv').classList.remove('show'); return receiveShare(text.match(/#m=([A-Za-z0-9_-]+)/)[1]); }
   let data;
   try{ data = JSON.parse(text); }catch(err){ toast('読み込めなかった…中身を確認してね'); return false; }
   if(!data || data.app!==APP || !Array.isArray(data.profiles)){ toast('このツールのバックアップじゃないみたい'); return false; }
@@ -1782,13 +1821,99 @@ async function importText(text){
   await refresh(); $('#backupOv').classList.remove('show'); toast(`${list.length}件読み込んだよ！`);
   return true;
 }
+
+/* ---------- 共有（リンク／1件だけファイル） ---------- */
+const b64u = {
+  enc(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s += String.fromCharCode(...bytes.subarray(i, i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
+  dec(str){ const b = atob(str.replace(/-/g,'+').replace(/_/g,'/')); const u = new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+};
+async function pipeBytes(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function encodeShare(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){ try{ return 'z' + b64u.enc(await pipeBytes(raw, new CompressionStream('deflate-raw'))); }catch(e){} }
+  return 'u' + b64u.enc(raw);
+}
+async function decodeShare(code){
+  const kind = code[0], bytes = b64u.dec(code.slice(1));
+  let raw;
+  if(kind==='z') raw = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+  else if(kind==='u') raw = bytes; else throw new Error('kind');
+  if(raw.length > 3e6) throw new Error('too big');
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+function sharePayload(p){ // リンクに入れるのは文章だけ（画像やつないだメモは入れない）
+  const o = {v:1, n:p.name||'', t:p.tags||[], p:p.profile||''};
+  if(p.profileLimit) o.pl = p.profileLimit;
+  if((p.fields||[]).length) o.f = p.fields.map(f => [f.title||'', f.body||'', f.limit||0]);
+  if((p.links||[]).length) o.l = p.links.map(l => [l.title||'', l.url]);
+  return o;
+}
+function memoFromShare(o){
+  if(!o || o.v!==1) throw new Error('format');
+  const m = blank(), S = x => String(x==null ? '' : x);
+  m.name = S(o.n).slice(0, 500);
+  m.tags = Array.isArray(o.t) ? [...new Set(o.t.map(x => S(x).trim()).filter(Boolean))].slice(0, 50) : [];
+  m.profile = S(o.p); m.profileLimit = +o.pl || null;
+  m.fields = Array.isArray(o.f) ? o.f.filter(Array.isArray).map(f => ({id:uid(), title:S(f[0]), body:S(f[1]), limit:+f[2]||null})) : [];
+  m.links = Array.isArray(o.l) ? o.l.filter(Array.isArray).map(l => ({id:uid(), title:S(l[0]), url:normUrl(l[1])})).filter(l => l.url) : [];
+  return m;
+}
+function clearShareHash(){ if(/^#m=/.test(location.hash)) try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(e){} }
+let shareIn = null;
+async function receiveShare(code){
+  let m;
+  try{ m = memoFromShare(await decodeShare(code)); }
+  catch(e){ clearShareHash(); toast('共有リンクを読めなかった…途中で切れてないか確認してね'); return false; }
+  shareIn = m;
+  const body = $('#shareInBody'); body.innerHTML = '';
+  const pv = (m.profile || (m.fields[0] && m.fields[0].body) || '').slice(0, 300);
+  body.append(...[
+    el('b',{text:m.name || '（名前なし）'}),
+    m.tags.length ? el('div',{class:'hint', text:'タグ：' + m.tags.join('、')}) : null,
+    pv ? el('div',{class:'pv', text:pv + (pv.length>=300 ? '…' : '')}) : null,
+    el('div',{class:'hint', text:`本文 ${len(m.profile)}字 ／ 追加の項目 ${m.fields.length}件 ／ 参考サイト ${m.links.length}件`})].filter(Boolean));
+  $('#shareInOv').classList.add('show');
+  return true;
+}
+$('#shareInNo').onclick = () => { shareIn = null; clearShareHash(); $('#shareInOv').classList.remove('show'); };
+$('#shareInYes').onclick = async () => {
+  const m = shareIn; if(!m) return;
+  shareIn = null; clearShareHash(); $('#shareInOv').classList.remove('show');
+  try{ await store.put(m); }catch(e){ toast('取り込めなかった…容量がいっぱいかも'); return; }
+  await refresh(); openView(m.id); toast('メモを取り込んだよ！');
+};
+function checkShareHash(){ const m = location.hash.match(/^#m=([A-Za-z0-9_-]+)/); if(m) receiveShare(m[1]); }
+window.addEventListener('hashchange', checkShareHash);
+
+$('#shareBtn').onclick = () => { $('#shareLinkInfo').textContent = ''; $('#shareOv').classList.add('show'); };
+$('#shareClose').onclick = () => $('#shareOv').classList.remove('show');
+$('#shareOv').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.remove('show'); });
+$('#shareLinkBtn').onclick = async () => {
+  if(!current) return;
+  const url = location.href.split('#')[0] + '#m=' + await encodeShare(sharePayload(current));
+  await copyText(url);
+  const n = url.length;
+  $('#shareLinkInfo').textContent = n > 8000
+    ? `コピーしたよ（リンクの長さ：${n.toLocaleString()}文字）。かなり長いから、送る先によっては途中で切れちゃうかも。うまく届かなかったら「ファイルで渡す」を使ってね。`
+    : `コピーしたよ（リンクの長さ：${n.toLocaleString()}文字）。DMなどに貼り付けて送ってね。`;
+};
+$('#shareFileBtn').onclick = () => {
+  if(!current) return;
+  const p = JSON.parse(JSON.stringify(current)); p.relations = []; delete p.order;
+  const data = {app:APP, version:1, exportedAt:new Date().toISOString(), profiles:[p]};
+  const safe = (current.name || 'メモ').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
+  const a = el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'})), download:`AI創作メモ_${safe}.json`});
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('このメモを書き出したよ');
+};
+
 // 背景クリックで閉じる（確認ダイアログ以外）
 ['#backupOv'].forEach(s => $(s).addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.remove('show'); }));
 
 // 潮だまり工房に置いたときだけ「戻る」リンクを出す
 if(/github\.io$/.test(location.hostname) || location.protocol==='file:') $('#portalBack').classList.remove('hidden');
 navRecord('listView', navHome);
-refresh();
+refresh().then(checkShareHash);
 })();
 </script>
 </body>
