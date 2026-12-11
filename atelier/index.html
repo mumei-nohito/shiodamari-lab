@@ -325,6 +325,7 @@ body.nopanel #panel{display:none}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
+<symbol id="i-kabura" viewBox="0 0 24 24"><path d="M12 2.5c3 2 5 4.5 5 7.5 0 2.5-2.5 6.5-5 12-2.5-5.5-5-9.5-5-12 0-3 2-5.5 5-7.5z"/><path d="M12 12.5v9"/><circle cx="12" cy="10.5" r="1.5"/></symbol>
 <symbol id="i-fuchi" viewBox="0 0 24 24"><mask id="fuM" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M4.5 17c3-9 6-11 8-6s4.5 4 7.5-5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 17c3-9 6-11 8-6s4.5 4 7.5-5" fill="none" stroke="#000" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/></mask><rect width="24" height="24" fill="currentColor" stroke="none" mask="url(#fuM)"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 2.5l5 6.5-5 12.5-5-12.5z"/><path d="M12 13.5V21.5"/><circle cx="12" cy="11.5" r="1.4"/><path d="M8.6 7.3h6.8"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/><path d="M4 16l4 4"/><path d="M5.2 18.8l-1.2 1.2" stroke-width="2.6"/></symbol>
@@ -450,6 +451,7 @@ body.nopanel #panel{display:none}
  <button class="tool grp" id="gBrush" title="ブラシ（クリックで一覧）"><span class="ic"><svg class="ico"><use id="gBrushIc" href="#i-pen"/></svg></span><span class="nm" id="gBrushNm">ペン</span><span class="gtri"></span></button>
  <div id="brushFly" class="fly">
  <button class="tool" data-tool="pen" title="ペン（B）"><span class="ic"><svg class="ico"><use href="#i-pen"/></svg></span><span class="nm">ペン</span></button>
+ <button class="tool" data-tool="kabura" title="かぶらペン：硬めで太さが安定した、インクが紙ににじんだようなザラッとしたふちのペン"><span class="ic"><svg class="ico"><use href="#i-kabura"/></svg></span><span class="nm">かぶらペン</span></button>
  <button class="tool" data-tool="fuchi" title="ふちペン（Shift+B）：メインの色でふち、サブの色で中"><span class="ic"><svg class="ico"><use href="#i-fuchi"/></svg></span><span class="nm">ふちペン</span></button>
  <button class="tool" data-tool="pencil" title="鉛筆（N）"><span class="ic"><svg class="ico"><use href="#i-pencil"/></svg></span><span class="nm">鉛筆</span></button>
  <button class="tool" data-tool="air" title="エアブラシ（A）"><span class="ic"><svg class="ico"><use href="#i-air"/></svg></span><span class="nm">エアブラシ</span></button>
@@ -552,6 +554,7 @@ body.nopanel #panel{display:none}
   </div>
   <div class="row" id="rowDry"><label>乾くまで</label><input type="range" id="dry" min="1" max="15" value="3"><span class="val" id="dryV">3秒</span></div>
   <div class="row" id="rowBleed"><label>にじみ</label><input type="range" id="bleed" min="0" max="10" value="3"><span class="val" id="bleedV">3</span></div>
+  <div class="row" id="rowKab"><label>にじみ</label><input type="range" id="kbl" min="0" max="10" value="3"><span class="val" id="kblV">3</span></div>
   <div id="rowFuchi"><div class="row"><label>ふち幅</label><input type="range" id="fw" min="5" max="90" value="40"><span class="val" id="fwV">40</span></div>
   <label class="chk"><input type="checkbox" id="fHollow">中をぬかない（ふちだけ・中は透明）</label></div>
   <button class="hb" id="advBtn" style="width:100%;margin:4px 0 6px">⚙ 入り抜き・筆圧のくわしい設定</button>
@@ -603,7 +606,7 @@ body.nopanel #panel{display:none}
 </aside>
 <footer id="status"><button class="hb" id="tlBtn" title="タイムラプスを記録する（描いた順に絵を残して、あとで動画にできる）"><span id="tlDot"><svg class="ico"><use href="#i-rec"/></svg></span><span id="tlTx"> 記録</span></button><span class="ssep"></span><span id="saved"></span><span id="viewBadge"></span><span class="sp"></span><span id="docSize" title="キャンバスの大きさ"></span><span class="ssep"></span><button class="hb" id="rotL" title="左に15°回す（4）">⟲</button><button class="hb" id="rotLbl" title="クリックで回転をもとに戻す（5）。Shift+スペースを押しながらドラッグで自由に回せるよ">0°</button><button class="hb" id="rotR" title="右に15°回す（6）">⟳</button><span class="ssep"></span><button class="hb" id="zoutBtn" title="縮小">－</button><span id="zoomlbl">100%</span><button class="hb" id="zinBtn" title="拡大">＋</button><button class="hb wide" id="fitBtn" title="画面に合わせる">全体</button><button class="hb wide" id="oneBtn" title="100%で表示">100%</button></footer>
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="l2a" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/></filter><filter id="pencilA" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.25"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="l2a" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/></filter><filter id="kabA" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  6 0 0 0 -2.5"/></filter><filter id="pencilA" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.25"/></filter></svg>
 <div id="adv"><div class="advh" id="advH"><b id="advT">ペンのくわしい設定</b><button class="hb" id="advX" title="閉じる">✕</button></div><div class="advb">
   <div id="rowTaper">
    <div class="row"><label>入り</label><input type="range" id="tin" min="0" max="300" value="0"><span class="val" id="tinV">なし</span></div>
@@ -667,6 +670,7 @@ const vis=L=>L.visible&&(!L.folder||!fById(L.folder)||fById(L.folder).visible);
 /* ---------- ブラシ ---------- */
 const BR={
  pen:   {name:'ペン',soft:false,spacing:.07,sizeP:true,min:.12,flow:p=>1,washable:true},
+ kabura:{name:'かぶらペン',soft:false,spacing:.06,sizeP:true,min:.35,flow:p=>1,kabura:true},
  fuchi: {name:'ふちペン',soft:false,spacing:.05,sizeP:true,min:.3,flow:p=>1,fuchi:true},
  pencil:{name:'鉛筆',soft:false,spacing:.1,sizeP:true,min:.55,flow:p=>.12+.6*p,grain:true,pencil:true},
  air:   {name:'エアブラシ',soft:true,spacing:.1,sizeP:false,min:1,flow:p=>.025+.09*p},
@@ -675,9 +679,9 @@ const BR={
  water:{name:'水彩',soft:false,spacing:.12,sizeP:true,min:.35,flow:p=>1,water:true},
  blender:{name:'透明ブレンダー',soft:false,spacing:.05,sizeP:true,min:.6,flow:p=>1,blender:true},
 };
-const SET={water:{size:40,op:100,stab:1,kind:'round',wa:60,pg:60,sp:55,dry:8,gr:35,edge:60,kas:'brush',kz:0},pen:{size:6,op:100,stab:3,wash:true,tin:0,tout:0,minS:12,minA:4},fuchi:{size:16,op:100,stab:3,fw:40,hollow:false,tin:0,tout:0,minS:60},pencil:{size:8,op:100,stab:2,tin:0,tout:0,minS:60,minA:25},air:{size:80,op:100,stab:1},eraser:{size:24,op:100,stab:1,wash:false,tin:0,tout:0,minS:30,minA:10},marker:{size:18,op:45,stab:2,dry:3,bleed:3,tin:0,tout:0,minS:60},blender:{size:30,op:60,stab:2,minS:60}};
+const SET={water:{size:40,op:100,stab:1,kind:'round',wa:60,pg:60,sp:55,dry:8,gr:35,edge:60,kas:'brush',kz:0},pen:{size:6,op:100,stab:3,wash:true,tin:0,tout:0,minS:12,minA:4},kabura:{size:10,op:100,stab:3,bl:3,tin:0,tout:0,minS:35},fuchi:{size:16,op:100,stab:3,fw:40,hollow:false,tin:0,tout:0,minS:60},pencil:{size:8,op:100,stab:2,tin:0,tout:0,minS:60,minA:25},air:{size:80,op:100,stab:1},eraser:{size:24,op:100,stab:1,wash:false,tin:0,tout:0,minS:30,minA:10},marker:{size:18,op:45,stab:2,dry:3,bleed:3,tin:0,tout:0,minS:60},blender:{size:30,op:60,stab:2,minS:60}};
 let pgam=50,lastRawP=null;const pcurve=p=>Math.pow(Math.min(1,Math.max(0,p)),Math.pow(2,(pgam-50)/25));
-const BRG=['pen','fuchi','pencil','air','marker','blender','water'];
+const BRG=['pen','kabura','fuchi','pencil','air','marker','blender','water'];
 const GRPS=[{g:'gBrush',f:'brushFly',t:BRG,last:'pen'},{g:'gXf',f:'xfFly',t:['xform','mesh','liquify'],last:'xform'},{g:'gFill',f:'fillFly',t:['fill','grad'],last:'fill'}];
 let subColor='#ffffff';try{const v=localStorage.getItem('nagisa-sub')||(JSON.parse(localStorage.getItem('nagisa-grad')||'{}').c2);if(/^#[0-9a-f]{6}$/i.test(v||''))subColor=v}catch(e){}   // サブの色（ふちペンの中・グラデーションの2色目）
 let tool='pen',color='#2b3a55',mouseDyn=false,fillTol=20,fillGrow=1,refAll=true;
@@ -861,6 +865,14 @@ function applyBuf0(ctx,L,Rg){
   clipR(m2x,R);m2x.clearRect(R.x,R.y,R.w,R.h);dr(m2x,buf,R);if(fbuf){m2x.globalCompositeOperation=SET.fuchi.hollow?'destination-out':'source-over';dr(m2x,fbuf,R)}reset(m2x);m2x.restore();
   ctx.globalAlpha=stroke.opacity;ctx.globalCompositeOperation=L.lock?'source-atop':'source-over';dr(ctx,m2,R);reset(ctx);return}
  let src=buf;
+ if(stroke.wash&&b.kabura){
+  // かぶらペン：ひと筆の形を少しぼかして紙の凸凹を足し、半分の高さで切る。
+  // 中はしっかり塗られたまま、ふちだけが紙の目にそってギザギザ（インクがにじんだみたい）になる
+  const bl=kabBlur(),p=Math.ceil(bl*3)+2;clipR(m2x,R);m2x.fillStyle='#000';m2x.fillRect(R.x,R.y,R.w,R.h);
+  const k=kabK();m2x.globalCompositeOperation='lighter';m2x.globalAlpha=1-k;m2x.filter=`blur(${bl.toFixed(2)}px)`;m2x.drawImage(buf,R.x-p,R.y-p,R.w+2*p,R.h+2*p,R.x-p,R.y-p,R.w+2*p,R.h+2*p);m2x.filter='none';
+  m2x.globalAlpha=k;dr(m2x,kabNoise(),R);reset(m2x);m2x.restore();
+  clipR(g2ctx,R);g2ctx.clearRect(R.x,R.y,R.w,R.h);g2ctx.fillStyle=stroke.col;g2ctx.fillRect(R.x,R.y,R.w,R.h);g2ctx.globalCompositeOperation='destination-in';g2ctx.filter='url(#kabA)';dr(g2ctx,m2,R);reset(g2ctx);g2ctx.restore();
+  ctx.globalAlpha=stroke.opacity;ctx.globalCompositeOperation=L.lock?'source-atop':'source-over';dr(ctx,gbuf,R);reset(ctx);return}
  if(stroke.wash&&b.pencil){
   // 鉛筆：押す強さ（v）と紙の凸凹（h）を足して、ある高さを超えたところにだけ色がのる。
   // 弱く描くと紙の山にだけのってザラザラ、強く描くと谷までうまってしっかり濃くなる
@@ -1063,7 +1075,15 @@ function spacingAt(p){return Math.max(.4,radius(stroke.brush,p)*2*stroke.brush.s
 // 「濃さも変わるペン」：ひと筆の中では、いちばん濃く押したところの濃さになる（重ねても濃くならない）
 let WASH_OK=false;
 (()=>{try{const c=mk(2,1),x=c.getContext('2d',{willReadFrequently:true});x.filter='url(#l2a)';if(x.filter==='none')return;x.fillStyle='rgb(128,0,0)';x.fillRect(0,0,2,1);const a=x.getImageData(0,0,1,1).data[3];WASH_OK=a>100&&a<156}catch(e){}})();
-const washOn=()=>{const B=BR[tool];return!!(B&&WASH_OK&&(B.pencil||B.marker||(B.washable&&SET[tool].wash)))};
+const kabBlur=()=>.5+(SET.kabura.bl||0)*.3;
+const kabK=()=>Math.min(.36,.08+(SET.kabura.bl||0)*.07);   // 紙の凸凹をどれだけ効かせるか（にじみが強いほどギザギザ）
+// かぶらペン用のでこぼこ：鉛筆用より粗い、ぽこぽこしたかたまりの模様（インクが紙の繊維にそってにじむ感じ）
+let kabN=null;
+function kabNoise(){if(kabN&&kabN.width===W&&kabN.height===H)return kabN;kabN=mk();const t=mk(),x=t.getContext('2d');x.imageSmoothingEnabled=true;x.fillStyle='#808080';x.fillRect(0,0,W,H);
+ for(const[c,a]of[[5,1],[2.5,.6],[1.3,.25]]){const sw=Math.ceil(W/c)+2,sh=Math.ceil(H/c)+2,n=mk(sw,sh),nx=n.getContext('2d'),im=nx.createImageData(sw,sh);
+  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}nx.putImageData(im,0,0);x.globalAlpha=a;x.drawImage(n,0,0,sw,sh,-c,-c,sw*c,sh*c)}
+ const g=kabN.getContext('2d');g.filter='blur(.6px) contrast(2.2)';g.drawImage(t,0,0);g.filter='none';return kabN}
+const washOn=()=>{const B=BR[tool];return!!(B&&WASH_OK&&(B.pencil||B.marker||B.kabura||(B.washable&&SET[tool].wash)))};
 const washA=p=>{const mn=(SET[tool]&&SET[tool].minA!=null?SET[tool].minA:4)/100;return Math.max(.02,Math.min(1,mn+(1-mn)*Math.pow(Math.max(0,p),.85)))};
 // 対称定規：ひとつの筆あとを、鏡写し・回転した場所にも置く（水彩は wcPush の中で同じことをする）
 function stamp(x,y,p,pa=p,m=1){stamp0(x,y,p,pa,m);if(SYM.mode!=='off'&&!stroke.brush.water)for(const t of symXf())stamp0(t[0]*x+t[2]*y+t[4],t[1]*x+t[3]*y+t[5],p,pa,m)}
@@ -1078,6 +1098,8 @@ function stamp0(x,y,p,pa=p,m=1){   // p＝太さ用の筆圧、pa＝濃さ用の
   if(bw>.5){const g=bctx.createRadialGradient(x,y,0,x,y,R2);g.addColorStop(0,'#fff');g.addColorStop(r/R2,'#fff');g.addColorStop(Math.min(1,(r+bw*.35)/R2),'#7a7a7a');g.addColorStop(1,'#000');bctx.fillStyle=g}else bctx.fillStyle='#fff';
   bctx.beginPath();bctx.arc(x,y,R2,0,Math.PI*2);bctx.fill();bctx.globalCompositeOperation='source-over';
   const b=s.bb;b[0]=Math.min(b[0],x-R2-2);b[1]=Math.min(b[1],y-R2-2);b[2]=Math.max(b[2],x+R2+2);b[3]=Math.max(b[3],y+R2+2);markDirty(s,x,y,R2);return}
+ if(s.wash&&B.kabura){bctx.globalAlpha=1;bctx.globalCompositeOperation='lighten';bctx.fillStyle='#fff';bctx.beginPath();bctx.arc(x,y,r,0,Math.PI*2);bctx.fill();bctx.globalCompositeOperation='source-over';
+  const b=s.bb,e=r+kabBlur()*2+2;b[0]=Math.min(b[0],x-e);b[1]=Math.min(b[1],y-e);b[2]=Math.max(b[2],x+e);b[3]=Math.max(b[3],y+e);markDirty(s,x,y,r+kabBlur()*2);return}
  if(s.wash){const v=Math.round(255*Math.min(1,washA(pa)*(B.grain&&!B.pencil?B.flow(pa)/.72:1)));bctx.globalAlpha=1;bctx.globalCompositeOperation='lighten';
   const soft=B.pencil?r*.55:Math.min(1.4,r*.45);let rr=r;   // 鉛筆はふちをふんわり（紙の目と合わさってザラッとしたふちになる）   // ふちのやわらかさ。小さい丸でも見た目の太さがつながるよう、大きさに合わせて変える
   if(soft>=.5){const g=bctx.createRadialGradient(x,y,0,x,y,r),e=1-soft/r;g.addColorStop(0,`rgb(${v},${v},${v})`);g.addColorStop(e,`rgb(${v},${v},${v})`);g.addColorStop(1,'#000');bctx.fillStyle=g}
@@ -2127,10 +2149,11 @@ function drawPreview(){
   x.globalCompositeOperation=S.hollow?'destination-out':'source-over';x.drawImage(fi,0,0);x.globalCompositeOperation='source-over';
   bpx.clearRect(0,0,480,120);bpx.globalAlpha=S.op/100;bpx.drawImage(c,0,0);bpx.globalAlpha=1;
   if(scl<1){bpx.fillStyle='#8aa';bpx.font='20px sans-serif';bpx.fillText('※ 縮小して表示',300,112)}return}
- const pw=WASH_OK&&(B.pencil||(B.washable&&S.wash));if(pw){x.fillStyle='#000';x.fillRect(0,0,480,120);x.globalCompositeOperation='lighten'}
+ const pw=WASH_OK&&(B.pencil||B.kabura||(B.washable&&S.wash));if(pw){x.fillStyle='#000';x.fillRect(0,0,480,120);x.globalCompositeOperation='lighten'}
  for(let i=0;i<=N;i++){const t=i/N,px=30+t*420,py=60-Math.sin(t*Math.PI*2)*28,p=Math.sin(t*Math.PI),
   tp=(S.tin>0?TMIN+(1-TMIN)*taperEase(t*480/S.tin):1)*(S.tout>0?TMIN+(1-TMIN)*taperEase((1-t)*480/S.tout):1),
   rad=Math.max(.5,(B.sizeP?S.size/2*(minS()+(1-minS())*p):S.size/2)*scale*tp);
+  if(pw&&B.kabura){x.fillStyle='#fff';x.beginPath();x.arc(px,py,rad,0,Math.PI*2);x.fill();continue}
   if(pw){const v=Math.round(255*Math.min(1,washA(p)*(B.grain&&!B.pencil?B.flow(p)/.72:1)));if(B.pencil&&rad>1.5){const gr=x.createRadialGradient(px,py,0,px,py,rad);gr.addColorStop(0,`rgb(${v},${v},${v})`);gr.addColorStop(.45,`rgb(${v},${v},${v})`);gr.addColorStop(1,'#000');x.fillStyle=gr}else x.fillStyle=`rgb(${v},${v},${v})`;x.beginPath();x.arc(px,py,rad,0,Math.PI*2);x.fill();continue}
   x.globalAlpha=Math.min(1,B.flow(p));
   if(B.soft){const gr=x.createRadialGradient(px,py,0,px,py,rad);gr.addColorStop(0,`rgba(${r},${g},${b},1)`);gr.addColorStop(.5,`rgba(${r},${g},${b},.5)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr}
@@ -2139,6 +2162,8 @@ function drawPreview(){
  let c2=c;
  if(pw&&B.pencil){const h=mk(480,120),hx=h.getContext('2d');hx.fillStyle='#000';hx.fillRect(0,0,480,120);hx.globalAlpha=.6;hx.drawImage(c,0,0);hx.globalCompositeOperation='lighter';hx.globalAlpha=.4;hx.drawImage(paperH,0,0);
   c2=mk(480,120);const y=c2.getContext('2d');y.fillStyle=`rgb(${r},${g},${b})`;y.fillRect(0,0,480,120);y.globalCompositeOperation='destination-in';y.filter='url(#pencilA)';y.drawImage(h,0,0);y.filter='none';y.globalCompositeOperation='source-over'}
+ else if(pw&&B.kabura){const h=mk(480,120),hx=h.getContext('2d'),bl=kabBlur()*Math.max(.5,scale),k=kabK();hx.fillStyle='#000';hx.fillRect(0,0,480,120);hx.globalCompositeOperation='lighter';hx.globalAlpha=1-k;hx.filter=`blur(${bl.toFixed(2)}px)`;hx.drawImage(c,0,0);hx.filter='none';hx.globalAlpha=k;hx.drawImage(kabNoise(),0,0);
+  c2=mk(480,120);const y=c2.getContext('2d');y.fillStyle=`rgb(${r},${g},${b})`;y.fillRect(0,0,480,120);y.globalCompositeOperation='destination-in';y.filter='url(#kabA)';y.drawImage(h,0,0);y.filter='none';y.globalCompositeOperation='source-over'}
  else if(pw){c2=mk(480,120);const y=c2.getContext('2d');y.fillStyle=`rgb(${r},${g},${b})`;y.fillRect(0,0,480,120);y.globalCompositeOperation='destination-in';y.filter='url(#l2a)';y.drawImage(c,0,0);y.filter='none';y.globalCompositeOperation='source-over'}
  if(B.grain&&!(pw&&B.pencil)){const y=c2.getContext('2d');y.globalAlpha=1;y.globalCompositeOperation='destination-in';y.drawImage(grain,0,0);y.globalCompositeOperation='source-over'}
  bpx.clearRect(0,0,480,120);
@@ -2178,6 +2203,7 @@ function setTool(t){
  const isB=!!BR[t],isF=t==='fill',isM=t==='marker',isW=t==='water';
  $('rowWater').style.display=isW?'':'none';$('rowSel').style.display=t==='select'?'':'none';$('optbar').classList.toggle('show',t==='select'||t==='xform'||t==='mesh'||t==='liquify'||t==='grad'||t==='shape'||t==='text');$('obTx').style.display=t==='text'?'flex':'none';$('obSh').style.display=t==='shape'?'flex':'none';$('obGr').style.display=t==='grad'?'flex':'none';$('obMesh').style.display=t==='mesh'?'flex':'none';$('obLq').style.display=t==='liquify'?'flex':'none';$('obSel').style.display=t==='select'?'flex':'none';$('obXf').style.display=t==='xform'?'flex':'none';if(isW)updWaterUI();
  ['rowDry','rowBleed'].forEach(id=>$(id).style.display=isM?'':'none');
+ $('rowKab').style.display=(t==='kabura'&&WASH_OK)?'':'none';if(t==='kabura'){$('kbl').value=SET.kabura.bl;$('kblV').textContent=SET.kabura.bl}
  $('rowFuchi').style.display=t==='fuchi'?'':'none';if(t==='fuchi'){$('fw').value=SET.fuchi.fw;$('fwV').textContent=SET.fuchi.fw;$('fHollow').checked=!!SET.fuchi.hollow}
  const S0=SET[t]||{};$('rowTaper').style.display=(isB&&S0.tin!==undefined)?'':'none';$('advBtn').style.display=(isB&&S0.tin!==undefined)?'':'none';if(!(isB&&S0.tin!==undefined))$('adv').classList.remove('show');$('advT').textContent=(isB?BR[t].name:'')+'のくわしい設定';$('rowMinS').style.display=(isB&&S0.minS!=null&&BR[t].sizeP)?'':'none';
  if(isB){if(S0.tin!==undefined){$('tin').value=S0.tin;$('tout').value=S0.tout;$('tinV').textContent=S0.tin?S0.tin+'px':'なし';$('toutV').textContent=S0.tout?S0.tout+'px':'なし'}
@@ -2189,7 +2215,7 @@ function setTool(t){
  $('brushTitle').textContent=isB?BR[t].name+'の設定':isF?'塗りつぶしの設定':t==='picker'?'スポイト':t==='move'?'移動':t==='select'?'選択範囲':t==='xform'?'自由変形':t==='text'?'文字':t==='shape'?'図形':t==='grad'?'グラデーション':t==='mesh'?'メッシュ変形':t==='liquify'?'ゆがみ':'手のひら';
  ['rowPrev','rowSize','rowChips','rowOp','rowStab','rowMouse'].forEach(id=>$(id).style.display=isB?'':'none');if(isW){$('rowOp').style.display='none';$('rowPrev').style.display='none'}
  ['rowTol','rowGrow','rowRef'].forEach(id=>$(id).style.display=isF?'':'none');
- $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='text'?'キャンバスをクリックすると、文字を入れる箱が出るよ（色は今の色）。打っている間に文字をドラッグすると動かせる。Ctrl+Enterか「確定」で決定、Escでやめる。ほかの場所をクリックすると決定して、そこに新しい文字。':t==='shape'?'ドラッグで図形を描くよ（線の色は今の色）。Shift：直線は15°ずつ／四角・丸は正方形・正円。Alt：真ん中から広げる。選択範囲があればその中だけ。':t==='grad'?'ドラッグした向きに、今の色から「透明」か「2色目」へだんだん変わる塗りをするよ。Shiftで15°ずつ。選択範囲があればその中だけ、マスクに描いているときはマスクに（だんだん隠れる）。':t==='mesh'?'網の目の点をドラッグして、絵をぐにゃっと曲げるよ。点のないところをドラッグすると全体を動かす。上のバーで分割の細かさを変えられる。Enterで確定、Escでやめる。':t==='liquify'?'なぞったところの絵を、指でこするみたいにゆがませるよ。押す＝なぞった向きに押し流す、ふくらます／ちぢめる／うずまき＝押している間ずっと効く。選択範囲があればその中だけ。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':t==='fuchi'?'メインの色がふち、サブの色が中になるよ（色の丸の右下がサブ。Xで入れ替え）。ひと筆の中で交差しても中身はつながって、別の線と重なるとふちが出る。対称定規と組み合わせると模様も描けるよ。':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
+ $('brushNote').textContent=isW?'紙をぬらして、絵の具がにじんで広がるよ。ぬれてるうちに色を置くとまざり合って、乾くとふちが濃くなる。乾いてから重ねると色が重なって深くなるよ。ヘッダーの💧を押すと、いますぐ乾かせる':isM?'乾く前に重ねるとなじんで、乾いてから重ねると濃くなってムラが出るよ。違う色を重ねると混ざる。下に線画がある時は、マーカーのレイヤーを「乗算」にすると線が透けるよ。':t==='blender'?'塗った色を押し流して、薄く・やわらかくするよ。押し出された色は、ふちに少したまる。':t==='select'?'ドラッグで範囲を選ぶよ。Shiftで追加、Altで除外。選んでいる間は、ペンも塗りつぶしも水彩も選んだ中にだけ描けるよ。Ctrl+Aで全部、Ctrl+Dで解除、Delで中を消す。':t==='text'?'キャンバスをクリックすると、文字を入れる箱が出るよ（色は今の色）。打っている間に文字をドラッグすると動かせる。Ctrl+Enterか「確定」で決定、Escでやめる。ほかの場所をクリックすると決定して、そこに新しい文字。':t==='shape'?'ドラッグで図形を描くよ（線の色は今の色）。Shift：直線は15°ずつ／四角・丸は正方形・正円。Alt：真ん中から広げる。選択範囲があればその中だけ。':t==='grad'?'ドラッグした向きに、今の色から「透明」か「2色目」へだんだん変わる塗りをするよ。Shiftで15°ずつ。選択範囲があればその中だけ、マスクに描いているときはマスクに（だんだん隠れる）。':t==='mesh'?'網の目の点をドラッグして、絵をぐにゃっと曲げるよ。点のないところをドラッグすると全体を動かす。上のバーで分割の細かさを変えられる。Enterで確定、Escでやめる。':t==='liquify'?'なぞったところの絵を、指でこするみたいにゆがませるよ。押す＝なぞった向きに押し流す、ふくらます／ちぢめる／うずまき＝押している間ずっと効く。選択範囲があればその中だけ。':t==='xform'?'中をドラッグで移動、四すみ・辺の□で拡大縮小（Shiftで縦横比そのまま）、外側をドラッグで回転（Shiftで15°ずつ）。Enterで確定、Escでやめる。':t==='move'?'ドラッグで、選んでるレイヤーを動かすよ（Ctrl+クリックで複数選択）。矢印キーで1px、Shift+矢印で10pxずつ。キャンバスの外に出た部分は消えちゃうから注意！':t==='kabura'?'漫画のつけペンの「かぶらペン」みたいに、硬めで太さが安定した線。ふちがインクのにじんだようにザラッとするよ。ザラつきは「にじみ」で調整、0にするとふつうのペンに近くなる。':t==='fuchi'?'メインの色がふち、サブの色が中になるよ（色の丸の右下がサブ。Xで入れ替え）。ひと筆の中で交差しても中身はつながって、別の線と重なるとふちが出る。対称定規と組み合わせると模様も描けるよ。':isB?'ペンタブの筆圧に対応してるよ。Shiftを押しながらドラッグで直線。':isF?'「はみ出し」は塗った色を少し広げて、線とのすき間を埋めるよ。':t==='picker'?'キャンバスをクリックして色をひろうよ。':'ドラッグで画面を動かせるよ。';
  if(isM){$('dry').value=SET.marker.dry;$('dryV').textContent=SET.marker.dry+'秒';$('bleed').value=SET.marker.bleed;$('bleedV').textContent=SET.marker.bleed}
  if(isB){const s=SET[t];setSize(s.size);$('opacity').value=s.op;$('opV').textContent=s.op;$('stab').value=s.stab;$('stabV').textContent=s.stab}
  updStageCursor();if(lastCur)showCursor(lastCur);updWetChip();
@@ -2197,6 +2223,7 @@ function setTool(t){
 document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('size').oninput=e=>setSize(e.target.value);$('sizeN').onchange=e=>setSize(e.target.value);$('sizeN').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()};
 $('opacity').oninput=e=>{SET[tool].op=+e.target.value;$('opV').textContent=e.target.value;drawPreview();saveSettings()};
+$('kbl').oninput=e=>{SET.kabura.bl=+e.target.value;$('kblV').textContent=e.target.value;drawPreview();saveSettings()};
 $('fw').oninput=e=>{SET.fuchi.fw=+e.target.value;$('fwV').textContent=e.target.value;drawPreview();saveSettings()};
 $('fHollow').onchange=e=>{SET.fuchi.hollow=e.target.checked;drawPreview();saveSettings()};
 $('stab').oninput=e=>{SET[tool].stab=+e.target.value;$('stabV').textContent=e.target.value;saveSettings()};
