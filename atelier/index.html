@@ -336,6 +336,7 @@ body.nopanel #panel{display:none}
 <symbol id="i-grad" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 5v14M11 5v14M15 5v14" opacity=".75"/><path d="M18 5v14" opacity=".35"/></symbol>
 <symbol id="i-shape" viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+<symbol id="i-sym" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7c-3 1-5 3-5 5s2 4 5 5M15 7c3 1 5 3 5 5s-2 4-5 5"/></symbol>
 <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
 <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7l-3.3-5a1.5 1.5 0 0 1 2.5-1.7L8 14"/></symbol>
 <symbol id="i-marker" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="1.2"/><path d="M9 6h6"/><path d="M9.6 15l-.6 4h6l-.6-4"/><path d="M10 19l2 3 2-3"/></symbol>
@@ -387,6 +388,20 @@ body.nopanel #panel{display:none}
    <div class="msep"></div>
    <button class="mi" data-f="blur">ぼかし…</button>
    <button class="mi" data-f="inv">色反転…</button>
+  </div></div>
+ <div class="mwrap"><button class="hb" id="symBtn" title="対称定規（左右・上下・放射に同時に描く）"><svg class="ico"><use href="#i-sym"/></svg><span class="wide" id="symLbl"> 対称 ▾</span></button>
+  <div class="dmenu" id="symMenu">
+   <div class="mh">対称定規（ブラシ・消しゴム・水彩に効くよ）</div>
+   <label class="mi"><input type="radio" name="symm" value="off">なし<span class="kb" data-kb="symToggle"></span></label>
+   <label class="mi"><input type="radio" name="symm" value="v">左右対称</label>
+   <label class="mi"><input type="radio" name="symm" value="h">上下対称</label>
+   <label class="mi"><input type="radio" name="symm" value="vh">上下左右</label>
+   <label class="mi"><input type="radio" name="symm" value="rad">放射（くるっと回る）</label>
+   <div class="mi" id="symRadRow" style="gap:6px">分割<select id="symN"></select><label style="display:flex;align-items:center;gap:3px;margin-left:auto"><input type="checkbox" id="symMir">鏡写しも</label></div>
+   <div class="msep"></div>
+   <button class="mi" id="symPick">◎ 中心をクリックで決める</button>
+   <button class="mi" id="symCenter">⊕ 中心をキャンバスの真ん中に</button>
+   <label class="mi"><input type="checkbox" id="symShow">定規の線を表示</label>
   </div></div>
  <span class="sp"></span>
  <button id="wetChip" title="クリックで、濡れてるところを色で表示／非表示"><span id="wetIc">☀</span><span class="wcol"><span id="wetTx">かわいてる</span><span class="bar"><i id="wetBar"></i></span></span></button>
@@ -1036,7 +1051,9 @@ let WASH_OK=false;
 (()=>{try{const c=mk(2,1),x=c.getContext('2d',{willReadFrequently:true});x.filter='url(#l2a)';if(x.filter==='none')return;x.fillStyle='rgb(128,0,0)';x.fillRect(0,0,2,1);const a=x.getImageData(0,0,1,1).data[3];WASH_OK=a>100&&a<156}catch(e){}})();
 const washOn=()=>{const B=BR[tool];return!!(B&&WASH_OK&&(B.pencil||B.marker||(B.washable&&SET[tool].wash)))};
 const washA=p=>{const mn=(SET[tool]&&SET[tool].minA!=null?SET[tool].minA:4)/100;return Math.max(.02,Math.min(1,mn+(1-mn)*Math.pow(Math.max(0,p),.85)))};
-function stamp(x,y,p,pa=p,m=1){   // p＝太さ用の筆圧、pa＝濃さ用の筆圧、m＝入り抜きでかける太さの倍率
+// 対称定規：ひとつの筆あとを、鏡写し・回転した場所にも置く（水彩は wcPush の中で同じことをする）
+function stamp(x,y,p,pa=p,m=1){stamp0(x,y,p,pa,m);if(SYM.mode!=='off'&&!stroke.brush.water)for(const t of symXf())stamp0(t[0]*x+t[2]*y+t[4],t[1]*x+t[3]*y+t[5],p,pa,m)}
+function stamp0(x,y,p,pa=p,m=1){   // p＝太さ用の筆圧、pa＝濃さ用の筆圧、m＝入り抜きでかける太さの倍率
  const s=stroke,B=s.brush,r=Math.max(.3,radius(B,p)*m);
  if(B.water){wcDab(x,y,r,pa);const b=s.bb;b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r);return}
  if(s.mk){const bw=markerBlur()*2,R2=r+bw;MK.q.push([x,y,r,bw]);
@@ -1175,6 +1192,7 @@ stage.addEventListener('pointerdown',e=>{
  if(e.button===1||spaceDown||tool==='hand'||(rB&&RCLK==='pan')){pan={x:e.clientX,y:e.clientY,ox:vs.x,oy:vs.y,pid:e.pointerId};stage.style.cursor='grabbing';return}
  if(e.button!==0)return;
  const p=toDoc(e);showCursor(e);
+ if(SYM.pick){const q=toDoc(e);SYM.cx=Math.max(0,Math.min(W,q.x));SYM.cy=Math.max(0,Math.min(H,q.y));SYM.pick=false;symSave();drawOvl();updStageCursor&&updStageCursor();toast('対称の中心を決めたよ');return}
  if(XF){xfDown(e);return}
  if(MESH){meshDown(e);return}
  if(tool==='liquify'){lqDown(e,p);return}
@@ -1450,7 +1468,7 @@ function drawOvl(){
   for(const[hx,hy]of XH){const p=xfWorld(hx*hw,hy*hh),[s,t]=d2s(p.x,p.y);x.fillStyle='#fff';x.strokeStyle='#2a7fb8';x.lineWidth=1.2;x.fillRect(s-4.5,t-4.5,9,9);x.strokeRect(s-4.5,t-4.5,9,9)}
   const c=xfWorld(0,0),[s,t]=d2s(c.x,c.y);x.beginPath();x.arc(s,t,3,0,Math.PI*2);x.fillStyle='#2a7fb8';x.fill()}
 }
-function drawOvlExtra(x){if(TX.cur)txOvl(x);if(MESH)meshOvl(x);if(GR.st)grOvl(x)}
+function drawOvlExtra(x){symOvl(x);if(TX.cur)txOvl(x);if(MESH)meshOvl(x);if(GR.st)grOvl(x)}
 setInterval(()=>{if(SM.on&&!XF&&!MESH&&!document.hidden){SM.ant=(SM.ant+1)%8;drawOvl()}},220);
 window.addEventListener('resize',()=>drawOvl());
 {const f=applyView;applyView=function(){f();drawOvl()}}
@@ -1743,6 +1761,35 @@ $('txLh').oninput=e=>{TX.lh=+e.target.value;txCh()};$('txOw').oninput=e=>{TX.ow=
 $('txNewL').onchange=e=>{TX.newL=e.target.checked;saveTx()};
 if(document.fonts)document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{if(TX.cur)txDraw()});
 updTxUI();window.__txReady=true;
+
+/* ---------- 対称定規 ---------- */
+const SYM={mode:'off',n:6,mir:false,cx:null,cy:null,show:true,pick:false,last:'v'};
+try{Object.assign(SYM,JSON.parse(localStorage.getItem('nagisa-sym')||'{}'),{pick:false})}catch(e){}
+function symSave(){try{const{pick,...o}=SYM;localStorage.setItem('nagisa-sym',JSON.stringify(o))}catch(e){}}
+const symC=()=>[SYM.cx==null||SYM.cx>W?W/2:SYM.cx,SYM.cy==null||SYM.cy>H?H/2:SYM.cy];
+// コピー先の変換（a,b,c,d,e,f：x'=a x + c y + e, y'=b x + d y + f）。元の位置そのものは含めない
+function symXf(){const[cx,cy]=symC(),out=[],m=(a,b,c,d)=>out.push([a,b,c,d,cx-a*cx-c*cy,cy-b*cx-d*cy]);
+ if(SYM.mode==='v')m(-1,0,0,1);else if(SYM.mode==='h')m(1,0,0,-1);else if(SYM.mode==='vh'){m(-1,0,0,1);m(1,0,0,-1);m(-1,0,0,-1)}
+ else if(SYM.mode==='rad'){const n=Math.max(2,SYM.n);for(let k=0;k<n;k++){const a=k*2*Math.PI/n,c=Math.cos(a),s2=Math.sin(a);if(k)m(c,s2,-s2,c);if(SYM.mir){const c2=Math.cos(2*a),s3=Math.sin(2*a);m(-c2,-s3,-s3,c2)}}}
+ return out}
+function symOvl(x){if(SYM.mode==='off'||(!SYM.show&&!SYM.pick))return;const[cx,cy]=symC(),L=Math.hypot(W,H),lines=[];
+ if(SYM.mode==='v'||SYM.mode==='vh')lines.push(Math.PI/2);if(SYM.mode==='h'||SYM.mode==='vh')lines.push(0);
+ if(SYM.mode==='rad'){const n=Math.max(2,SYM.n);for(let k=0;k<n;k++)lines.push(-Math.PI/2+k*2*Math.PI/n)}
+ x.save();x.lineWidth=1;
+ for(const a of lines){const full=SYM.mode!=='rad',x0=full?cx-Math.cos(a)*L:cx,y0=full?cy-Math.sin(a)*L:cy,[p,q]=d2s(x0,y0),[r,t]=d2s(cx+Math.cos(a)*L,cy+Math.sin(a)*L);
+  x.beginPath();x.moveTo(p,q);x.lineTo(r,t);x.strokeStyle='rgba(255,255,255,.7)';x.setLineDash([]);x.lineWidth=3;x.stroke();x.strokeStyle='rgba(214,70,120,.85)';x.lineWidth=1.2;x.setLineDash([6,5]);x.stroke()}
+ x.setLineDash([]);const[sx,sy]=d2s(cx,cy);x.beginPath();x.arc(sx,sy,6,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.strokeStyle='rgba(214,70,120,.95)';x.lineWidth=2;x.stroke();x.restore()}
+function updSymUI(){document.querySelectorAll('input[name=symm]').forEach(r=>r.checked=r.value===SYM.mode);$('symN').value=SYM.n;$('symMir').checked=SYM.mir;$('symShow').checked=SYM.show;
+ $('symRadRow').style.display=SYM.mode==='rad'?'flex':'none';const nm={off:'',v:'左右',h:'上下',vh:'上下左右',rad:SYM.n+'方向'}[SYM.mode];
+ $('symLbl').textContent=' 対称'+(nm?'：'+nm:'')+' ▾';$('symBtn').classList.toggle('on',SYM.mode!=='off')}
+{const sel=$('symN');for(let n=2;n<=16;n++){const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)}}
+document.querySelectorAll('input[name=symm]').forEach(r=>r.onchange=()=>{if(SYM.mode!=='off')SYM.last=SYM.mode;SYM.mode=r.value;if(r.value!=='off')SYM.last=r.value;symSave();updSymUI();drawOvl()});
+$('symN').onchange=e=>{SYM.n=+e.target.value;symSave();updSymUI();drawOvl()};$('symMir').onchange=e=>{SYM.mir=e.target.checked;symSave();drawOvl()};
+$('symShow').onchange=e=>{SYM.show=e.target.checked;symSave();drawOvl()};
+$('symCenter').onclick=()=>{SYM.cx=null;SYM.cy=null;symSave();drawOvl();$('symMenu').classList.remove('show')};
+$('symPick').onclick=()=>{if(SYM.mode==='off'){SYM.mode=SYM.last||'v';symSave();updSymUI()}SYM.pick=true;drawOvl();$('symMenu').classList.remove('show');toast('キャンバスをクリックして、対称の中心を決めてね')};
+$('symMenu').addEventListener('click',e=>e.stopPropagation());
+updSymUI();
 window.__selReady=true;selReset();
 
 /* ---------- レイヤーUI ---------- */
@@ -2175,6 +2222,7 @@ const ACTIONS=[
  {id:'grad',name:'グラデーション',def:[],run:()=>setTool('grad')},
  {id:'mesh',name:'メッシュ変形',def:[],run:()=>setTool('mesh')},
  {id:'liquify',name:'ゆがみ',def:['Shift+L'],run:()=>setTool('liquify')},
+ {id:'symToggle',name:'対称定規のオン／オフ',def:['Shift+M'],run:()=>{if(SYM.mode==='off')SYM.mode=SYM.last||'v';else{SYM.last=SYM.mode;SYM.mode='off'}symSave();updSymUI();drawOvl();toast(SYM.mode==='off'?'対称定規：オフ':'対称定規：オン')}},
  {id:'rotL',name:'キャンバスを左に回す',def:['4'],run:()=>rotView(-15)},
  {id:'rotR',name:'キャンバスを右に回す',def:['6'],run:()=>rotView(15)},
  {id:'rotReset',name:'回転をもとに戻す',def:['5'],run:()=>rotView(0,true)},
@@ -2216,7 +2264,8 @@ window.addEventListener('keydown',e=>{
  if(e.key===' '&&!e.ctrlKey&&!e.altKey){e.preventDefault();if(!spaceDown){spaceDown=true;updStageCursor();cursorEl.style.display='none'}return}
  if(XF&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();e.key==='Enter'?xfCommit():xfCancel();return}
  if(MESH&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();e.key==='Enter'?meshCommit():meshCancel();return}
- if(e.key==='Escape'){$('menu').classList.remove('show');return}
+ if(e.key==='Escape'&&document.querySelector('#menu.show,.dmenu.show')){document.querySelectorAll('#menu,.dmenu').forEach(m=>m.classList.remove('show'));return}
+ if(e.key==='Escape'&&SYM.pick){SYM.pick=false;drawOvl();return}
  if(tool==='move'&&!e.ctrlKey&&!e.altKey&&e.key.startsWith('Arrow')&&!stroke&&!moving){e.preventDefault();const n=e.shiftKey?10:1,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];shiftLayers(new Set(sel),d[0],d[1]);return}
  const c=comboOf(e);if(!c)return;
  const a=ACTIONS.find(a=>(KEYMAP[a.id]||[]).includes(c));
@@ -2243,10 +2292,11 @@ $('mAllPanel').onchange=e=>{PST.nopanel=!e.target.checked;applyPanels();savePane
 $('mFold').onclick=()=>{for(const[id]of SECS)PST.closed[id]=true;applyPanels();savePanels()};
 $('mUnfold').onclick=()=>{for(const[id]of SECS)PST.closed[id]=false;applyPanels();savePanels();drawPCurve()};
 $('menuBtn').onclick=e=>{e.stopPropagation();$('selMenu').classList.remove('show');$('filMenu').classList.remove('show');$('menu').classList.toggle('show')};
-$('selMenuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.remove('show');$('filMenu').classList.remove('show');$('selMenu').classList.toggle('show')};
+$('symBtn').onclick=e=>{e.stopPropagation();document.querySelectorAll('.dmenu,#menu').forEach(m=>{if(m.id!=='symMenu')m.classList.remove('show')});$('symMenu').classList.toggle('show')};
+$('selMenuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.remove('show');$('filMenu').classList.remove('show');$('symMenu').classList.remove('show');$('selMenu').classList.toggle('show')};
 $('filMenuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.remove('show');$('selMenu').classList.remove('show');$('filMenu').classList.toggle('show')};
 document.querySelectorAll('#filMenu .mi').forEach(b=>b.onclick=()=>{$('filMenu').classList.remove('show');adjDlg(b.dataset.f)});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mwrap')){$('menu').classList.remove('show');$('selMenu').classList.remove('show');$('filMenu').classList.remove('show')}if(!e.target.closest('.fly,.grp'))document.querySelectorAll('.fly').forEach(f=>f.classList.remove('show'))});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mwrap')){$('menu').classList.remove('show');$('selMenu').classList.remove('show');$('filMenu').classList.remove('show');$('symMenu').classList.remove('show')}if(!e.target.closest('.fly,.grp'))document.querySelectorAll('.fly').forEach(f=>f.classList.remove('show'))});
 {const A={selAll,selNone,selInv:selInvert,grow:()=>selGrowDlg(1),shrink:()=>selGrowDlg(-1),clear:selClear,fill:selFill,cut:()=>selCopy(true),copy:()=>selCopy(false),paste:selPaste,xform:()=>setTool('xform'),flipH:()=>selFlip(true),flipV:()=>selFlip(false)};
  document.querySelectorAll('#selMenu .mi').forEach(b=>b.onclick=()=>{$('selMenu').classList.remove('show');A[b.dataset.a]()})}
 for(const G of GRPS)$(G.g).onclick=e=>{e.stopPropagation();const f=$(G.f);document.querySelectorAll('.fly').forEach(x=>{if(x!==f)x.classList.remove('show')});if(!G.t.includes(tool)){setTool(G.last)}
@@ -3209,9 +3259,10 @@ function wcFinal(){
 // ほかの道具で同じレイヤーをさわる前などに、いまの状態ですぐ乾かして確定する
 function wcFinish(){if(!WC.active)return;wcFlush();wcFinal()}
 const wcGuard=()=>{if(TX.cur)txCommit();if(XF)xfCommit();if(MESH)meshCommit();if(WC.active)wcFinish()};
-function wcPush(x,y,r,p,res){
- const S=SET.water;let bx=WC.dir[0],by=WC.dir[1],k=1;
- if(S.kind==='flat'){const a=-Math.PI/4,ex=Math.cos(a),ey=Math.sin(a);bx=ex;by=ey;const dl=Math.hypot(WC.dir[0],WC.dir[1])||1,dx=WC.dir[0]/dl,dy=WC.dir[1]/dl,t=r*(.15+.13*p);
+function wcPush(x,y,r,p,res){wcPush0(x,y,r,p,res,WC.dir);if(SYM.mode!=='off')for(const t of symXf())wcPush0(t[0]*x+t[2]*y+t[4],t[1]*x+t[3]*y+t[5],r,p,res,[t[0]*WC.dir[0]+t[2]*WC.dir[1],t[1]*WC.dir[0]+t[3]*WC.dir[1]])}
+function wcPush0(x,y,r,p,res,dir){
+ const S=SET.water;let bx=dir[0],by=dir[1],k=1;
+ if(S.kind==='flat'){const a=-Math.PI/4,ex=Math.cos(a),ey=Math.sin(a);bx=ex;by=ey;const dl=Math.hypot(dir[0],dir[1])||1,dx=dir[0]/dl,dy=dir[1]/dl,t=r*(.15+.13*p);
   const ext=2*(r*Math.abs(dx*ex+dy*ey)+t*Math.abs(-dx*ey+dy*ex)),sp=Math.max(.6,r*.07);k=Math.max(.05,Math.min(3,9.4*sp/Math.max(ext,2*t)))}
  WC.q.push({x,y,r,p,bx,by,res,k});wcGrow(x-r*1.2-4,y-r*1.2-4,x+r*1.2+4,y+r*1.2+4);
 }
