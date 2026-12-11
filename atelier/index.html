@@ -1107,7 +1107,18 @@ function addPt(x,y,p,pa=p,m=1){
 // 入り抜きの形：line＝なめらかに細くなる／round＝ふっくら残ってから細くなる／sharp＝早めに細くなってスッと抜ける
 const taperEase=t=>{t=Math.max(0,Math.min(1,t));const sh=(SET[tool]&&SET[tool].tshape)||'line';return sh==='round'?Math.sqrt(1-(1-t)*(1-t)):sh==='sharp'?1-Math.pow(1-t,1.25):Math.pow(1-Math.pow(1-t,1.7),.6)};   // なめらか・ふっくらは先っぽが丸く、するどくは尖る   // 線の太いところから細くなり始める所に「角」が出ないよう、なめらかにつなぐ
 const TMIN=.04;
-function avgWin(w){let x=0,y=0,p=0;for(const q of w){x+=q.x;y+=q.y;p+=q.p}const n=w.length||1;return{x:x/n,y:y/n,p:p/n}}
+// 手ぶれ補正：入力を「1pxおき」の点に並べ直してから、直近の決まった長さぶんを平均する。
+// 点の数で平均すると、ペンの速さ（点の間隔）が変わったところで線がカクッと曲がるため。
+// 書き始めは最初の点を窓いっぱいに詰めておき、書き終わりは最後の点を詰めて押し出す（窓の長さが途中で変わらないので、端でも曲がらない）
+const STEP=1;
+function stabN(){return 1+Math.round(SET[tool].stab*6)}
+function stabPush(x,y,p){const s=stroke,q=s.sq,m=s.sm2;q.push({x,y,p});m.x+=x;m.y+=y;m.p+=p;
+ while(q.length>s.sn){const o=q.shift();m.x-=o.x;m.y-=o.y;m.p-=o.p}const n=q.length;feed(m.x/n,m.y/n,m.p/n)}
+function stabInit(x,y,p){const s=stroke,n=stabN();s.sn=n;s.sq=[];s.sm2={x:0,y:0,p:0};for(let i=0;i<n;i++){s.sq.push({x,y,p});s.sm2.x+=x;s.sm2.y+=y;s.sm2.p+=p}s.rl={x,y,p};s.rr=0;feed(x,y,p)}
+function stabAdd(x,y,p){const s=stroke,o=s.rl,dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);
+ let t=STEP-s.rr;while(t<=d){const u=t/d;stabPush(o.x+dx*u,o.y+dy*u,o.p+(p-o.p)*u);t+=STEP}
+ s.rr=d-(t-STEP);s.rl={x,y,p}}
+function stabEnd(){const s=stroke;if(!s.sq)return;const o=s.rl;if(s.rr>.01)stabPush(o.x,o.y,o.p);for(let i=0;i<s.sn;i++)stabPush(o.x,o.y,o.p)}
 function feed(x,y,p,pa=p){
  const s=stroke,S=SET[tool];
  if(s.path.length){const q=s.path[s.path.length-1];s.dist+=Math.hypot(x-q.x,y-q.y)}
@@ -1153,7 +1164,7 @@ function beginStroke(e,p){
  stroke.smp=pr;
  if(stroke.line){stroke.line.p=e.pointerType==='pen'?Math.max(.5,pr):1;feed(p.x,p.y,stroke.line.p)}
  else if(e.pointerType==='pen')stroke.waitFirst=true;   // ペンは押した瞬間の筆圧があてにならないことがあるので、最初の移動の筆圧から描き始める
- else{stroke.win=[{x:p.x,y:p.y,p:pr}];feed(p.x,p.y,pr)}
+ else stabInit(p.x,p.y,pr)
  if(!mono&&!(B.water&&SET.water.kind!=='round'&&SET.water.kind!=='flat'))addRecent(color);
 }
 function moveStroke(e){
@@ -1164,11 +1175,10 @@ function moveStroke(e){
   if(ev.pointerType==='pen'&&ev.buttons===0)continue;   // ペンが離れたあとの移動は描かない
   if(s.waitFirst&&ev.pointerType==='pen'&&ev.pressure===.5&&(s.skip=(s.skip||0)+1)<4)continue;   // 書き始めの「仮の0.5」は飛ばす
   const pr=pressureOf(ev);
-  if(s.waitFirst){s.waitFirst=false;s.win=[{x:s.down.x,y:s.down.y,p:pr}];feed(s.down.x,s.down.y,pr)}
+  if(s.waitFirst){s.waitFirst=false;stabInit(s.down.x,s.down.y,pr)}
   // 手ぶれ補正：直近の何点かの「位置と筆圧」をいっしょに平均する。
   // 位置だけ遅らせて筆圧は今の値…だと、離す瞬間の弱い筆圧が手前の線にまでかかってしまうので、セットで動かす
-  const n=1+Math.round(SET[tool].stab*2.5);s.win=s.win||[];s.win.push({x:p.x,y:p.y,p:pr});while(s.win.length>n)s.win.shift();
-  const a=avgWin(s.win);feed(a.x,a.y,a.p);s.raw=p;
+  if(!s.sq)stabInit(p.x,p.y,pr);else stabAdd(p.x,p.y,pr);s.raw=p;
  }
 }
 function endStroke(cancel){
@@ -1177,7 +1187,7 @@ function endStroke(cancel){
  if(s.waitFirst){s.waitFirst=false;feed(s.down.x,s.down.y,.5)}
  if(!s.line){
   // 手ぶれ補正で遅れていた残り：古い点から順に抜いていき、最後に触れていた位置・筆圧まで本物どおりにつなぐ
-  const w=s.win||[];while(w.length>1){w.shift();const a=avgWin(w);feed(a.x,a.y,a.p)}}
+  stabEnd()}
  replayTaper();
  if(s.brush.water){stroke=null;render();return}
  const L=s.layer,r=sRect();
