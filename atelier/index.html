@@ -1229,6 +1229,7 @@ function pick(p){
 let tapG=null;   // 2本指タップ＝元に戻す、3本指タップ＝やり直す
 stage.addEventListener('pointerdown',e=>{
  if(e.target.closest('#optbar,#txBox'))return;   // 上のバー（ボタン・スライダー）を押したときは、キャンバスの操作にしない
+ { const ae=document.activeElement;if(ae&&ae!==document.body&&/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(ae.tagName)&&!ae.closest('#txBox'))ae.blur() }   // 数字や色の入力欄にカーソルが残ったままだと、ショートカットキーが効かなくなるので外す
  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(!AIM.seen){AIM.seen=true;saveAim();updAimBtn();if(!AIM.on)toast('指で描くときは🎯ボタンで「ずらして描く」が使えるよ')}
   if(touches.size===1)tapG={t:e.timeStamp,max:1,moved:false,start:new Map([[e.pointerId,{x:e.clientX,y:e.clientY}]])};
@@ -2331,6 +2332,7 @@ function updKeyLabels(){
  document.querySelectorAll('[data-kb]').forEach(el=>el.textContent=keysOf(el.dataset.kb));
 }
 let keyCapture=null;
+document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='INPUT'&&(t.type==='color'||t.type==='number')&&!t.closest('#dlg'))setTimeout(()=>t.blur(),0)},true);   // 色や数字を決めたら入力欄から抜ける（ショートカットが効くように）
 window.addEventListener('keydown',e=>{
  if(keyCapture){e.preventDefault();e.stopPropagation();keyCapture(e);return}
  if($('dlg').classList.contains('show')){if(e.key==='Escape')closeDlg();return}
