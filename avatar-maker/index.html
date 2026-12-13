@@ -336,8 +336,9 @@
 </header>
 
 <details class="card" id="newsBox">
-  <summary class="newsHead">✦ 更新のお知らせ<span class="newsLatest">11/26 点を動かした時に、変形（瞬き・顔の向きなど）の位置もついてくるように直しました。</span><span class="newsMore"></span></summary>
+  <summary class="newsHead">✦ 更新のお知らせ<span class="newsLatest">12/14 手足の肌と服を、描く時に手足ごとにまとめて重ねるようにしました（手が服の奥に潜る・脚を組むとバラバラになるのを防ぎます）。</span><span class="newsMore"></span></summary>
   <div class="newsBody">
+    <div class="newsItem"><span>12/14 00:00</span>肌のパーツと服のパーツを別々の層に分けていると、関節で動かした時に「手だけズボンの奥に潜る」「脚を組むと靴がもう片方のズボンの奥に回る」とバラバラになっていたのを直しました。描く時だけ、手足ごと（右脚・左脚、右と左の前腕と手）に肌と服をひとかたまりにして重ねます（データの重なり順は変わらず、止まっている時の見た目もほぼ同じです）。関節の「腕と脚の重なり」で、オン・オフと「脚の重なり」（脚を組む時に右脚・左脚のどちらを手前にするか）を選べます。</div>
     <div class="newsItem"><span>11/26 01:20</span>点をドラッグ（ずらしてつかむ・数字の入力・まとめて動かすも）した時に、その点の変形（瞬き・顔の向きなど）の位置が一緒に動かず、変形を動かすと点が元の場所へ引っ張られていたのを直しました。また「🌐 顔の向きを自動で下書き」で、「後ろ髪」のフォルダだけを選んでも作り直せるようにしました（ボールの大きさは頭まわり全体から決めるので、前と同じ動きになります。選んでいないフォルダの変形はそのままです）。</div>
     <div class="newsItem"><span>11/26 01:00</span>ペンタブ・液タブのペンで画面を触ると、PCでも「🎯 ずらしてつかむ」「✥ パーツごとつかむ」が出るようになっていたのを直しました。ペンは細かい所まで正確に押せるので、指で触った時だけ出します（一度出てしまった記録もリセットしました）。</div>
     <div class="newsItem"><span>11/26 00:50</span>カラーパレットの色にマウスを乗せると、その色を使っているパーツの名前と使い方（塗り・グラデの先・輪郭線・線）が、パレットの上に出るようにしました（6か所まで。それ以上は「ほか○か所」）。似た色が並んでいても、どれがどの色か見分けやすくなります。</div>
@@ -513,6 +514,7 @@
       ・関節の点のまわりの点線の円は「付け根の理想の丸み」です。腕や脚の付け根をこの円に沿った丸い形にしておくと、曲げても継ぎ目が崩れにくくなります。<br>
       ・「関節」表示をオンにすると、関節の点をドラッグで動かして位置を直せます。クリックで名前・座標の編集、追加・削除もできます。<br>
       ・試し曲げ：関節ごとのスライダーで腕や脚を曲げられます。肩を回すと肘から先もついてきます。頭のフォルダの中と髪のパーツは、首と一緒に動きます。データは変わらず、「まっすぐに戻す」で元通りです。<br>
+      ・手足ごとにまとめて重ねる：肌と服を別々の層（フォルダ）に分けていても、描く時は手足ごとに肌と服をひとかたまりにして重ねます。手を体の前に持ってきても手だけ服の奥に潜ったりしません（「腕と脚の重なり」でオン・オフ）。脚を組む時は「脚の重なり」で、どちらの脚を手前にするか選べます。<br>
       ・腕の重なり：腕を上げると顔や髪との前後が変わることがあります。「腕の重なり」で、右腕・左腕ごとに「手前（頭・体の前）」「後ろ（頭・体の奥）」を選べます。上腕と「前腕と手」は別々に選べるので、上腕は体の横のまま前腕だけ体の前に出す（腕組み）もできます。<br>
       ・手足を丸ごとずらす：腕や脚の位置を少し外側へ、などの時に。右腕・左腕・右脚・左脚を選んで「外へ・内へ・上へ・下へ」を押すと、その手足のパーツ（袖など一緒に動くものも）と関節がまとめて動きます。<br>
       ・ポーズの保存：曲げ方と腕の重なりに名前を付けて「＋ 今のポーズを保存」。ボタン一つで呼び出せて、今の形からなめらかに動きます。アバターのデータに入るので、書き出しにも入ります。
@@ -1787,7 +1789,7 @@ let pose = {};
 let poseSym = true;
 /* 試し曲げ用：腕の重なりの切り替え（見た目だけ。データの重なり順は変えない）
    ""＝データの順番のまま／"front"＝頭や体より手前／"back"＝体と頭の後ろ（後ろ髪よりは手前） */
-let poseLayer = { R: "", L: "", Rlow: "", Llow: "" };   /* R・L＝上腕、Rlow・Llow＝前腕と手（"same"なら上腕と同じ） */
+let poseLayer = { R: "", L: "", Rlow: "", Llow: "", leg: "" };   /* R・L＝上腕、Rlow・Llow＝前腕と手（"same"なら上腕と同じ） */
 /* ============ 手足を丸ごとずらす ============
    腕（または脚）のパーツ・その手足と一緒に動く服のパーツ・その手足の関節を、まとめて同じだけ動かす。
    試し曲げ中でも使える（曲げたまま見比べながら、外へ・内へ寄せられる） */
@@ -2793,7 +2795,7 @@ function applyPoseSmooth(target, layer) {
   cancelAnimationFrame(poseAnim);
   const from = Object.assign({}, pose), keys = {};
   Object.keys(from).concat(Object.keys(target)).forEach(function (k) { keys[k] = true; });
-  poseLayer = Object.assign({ R: "", L: "", Rlow: "", Llow: "" }, layer || {});
+  poseLayer = Object.assign({ R: "", L: "", Rlow: "", Llow: "", leg: "" }, layer || {});
   const t0 = performance.now(), dur = 350;
   const step = function (now) {
     const u = Math.min(1, (now - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
@@ -2808,8 +2810,41 @@ function applyPoseSmooth(target, layer) {
   poseAnim = requestAnimationFrame(step);
 }
 function isArmPart(p) { const k = rigSeg(p); return k === "upperArm" || k === "foreArm" || k === "hand"; }
+/* ============ 手足ごとにまとめて重ねる ============
+   肌のパーツと服のパーツを別々の層にしていると（肌の層の上に服の層）、関節で動かした時に
+   「手だけズボンの奥に潜る」「脚を組むと靴がもう片方のズボンの奥に回る」のようにバラバラになる。
+   そこで描く時だけ、手足ごとのパーツ（肌も服も）をひとかたまりにして、そのかたまりの中で一番手前のパーツの位置に並べる。
+   ・かたまり：右脚・左脚（太もも・すね・足）、右と左の「前腕と手」（上腕は袖なしのことが多いので、いつもの位置のまま）
+   ・かたまりの中の順番（肌→服）はそのまま。データの重なり順は変えない
+   ・止まっている時の見た目はほぼ変わらない（肌が、自分の服のすぐ下まで上がるだけ）
+   ・脚を組む時は「脚の重なり」で、どちらの脚を手前にするか選べる */
+function limbGroupOn() { return !!docData && docData.limbGroup !== false; }
+function limbBlockOf(p) {
+  const sg = rigSeg(p), sd = rigSide(p);
+  if (!sd) return null;
+  if (sg === "thigh" || sg === "shin" || sg === "foot") return "leg" + sd;
+  if (sg === "foreArm" || sg === "hand") return "arm" + sd;
+  return null;
+}
+function limbBlockKeys(list) {
+  const anchor = {}, rank = {}, cnt = {};
+  list.forEach(function (p) { const b = limbBlockOf(p); if (!b) return; const z = effZ(p); if (!(b in anchor) || z > anchor[b]) anchor[b] = z; cnt[b] = (cnt[b] || 0) + 1; });
+  /* 脚を組む時：選んだ脚を、もう片方より手前に */
+  if (poseLayer.leg && ("legR" in anchor) && ("legL" in anchor)) {
+    const f = "leg" + poseLayer.leg, o = poseLayer.leg === "R" ? "legL" : "legR";
+    if (anchor[f] <= anchor[o]) anchor[f] = anchor[o] + 0.5;
+  }
+  const out = new Map();
+  list.forEach(function (p) {
+    const b = limbBlockOf(p); if (!b) return;
+    rank[b] = (rank[b] || 0) + 1;
+    out.set(p, anchor[b] - (cnt[b] - rank[b] + 1) * 1e-4);
+  });
+  return out;
+}
 function drawOrder(list) {
-  if (!poseLayer.R && !poseLayer.L && !poseLayer.Rlow && !poseLayer.Llow) return list;
+  const grouped = limbGroupOn() ? limbBlockKeys(list) : null;
+  if (!poseLayer.R && !poseLayer.L && !poseLayer.Rlow && !poseLayer.Llow && !grouped) return list;
   const torso = docData.parts.filter(function (q) { return q.category !== "background" && !rigSeg(q); });
   const backZ = torso.length ? Math.min.apply(null, torso.map(function (q) { return q.z; })) - 0.5 : -0.5;
   const key = function (p) {
@@ -2820,6 +2855,7 @@ function drawOrder(list) {
       if (lay === "front") return 1e6 + p.z;
       if (lay === "back") return backZ + p.z * 1e-6;
     }
+    if (grouped && grouped.has(p)) return grouped.get(p);
     return effZ(p);
   };
   return list.map(function (p, i) { return { p: p, k: key(p), i: i }; })
@@ -2970,7 +3006,13 @@ function renderPose() {
       '<option value="front"' + (v === "front" ? " selected" : "") + '>手前（頭・体の前）</option>' +
       '<option value="back"' + (v === "back" ? " selected" : "") + '>後ろ（頭・体の奥）</option></select>';
   };
-  h += subAcc("pLayer", "腕の重なり", '<div class="poseLayerBox">' +
+  h += subAcc("pLayer", "腕と脚の重なり", '<div class="poseLayerBox">' +
+    '<label class="mini" style="display:flex;gap:6px;align-items:center;margin:0 0 6px;"><input type="checkbox" id="limbGroup"' + (limbGroupOn() ? " checked" : "") + '> 手足ごとにまとめて重ねる（服も一緒に）</label>' +
+    '<div class="poseRow"><span class="poseName">脚の重なり</span><select id="legLayer">' +
+      '<option value=""' + (!poseLayer.leg ? " selected" : "") + '>いつもの順番</option>' +
+      '<option value="R"' + (poseLayer.leg === "R" ? " selected" : "") + '>右脚を手前</option>' +
+      '<option value="L"' + (poseLayer.leg === "L" ? " selected" : "") + '>左脚を手前</option></select></div>' +
+    '<p class="note">「手足ごとにまとめて重ねる」：肌と服を別々の層に分けていても、描く時は手足ごとに肌と服をひとかたまりにして重ねます（データの重なり順は変わりません）。手を体の前に持ってきても手だけズボンの奥に潜ったりせず、脚を組んでも靴やズボンがバラバラになりません。「脚の重なり」で、脚を組む時にどちらの脚を手前にするか選べます。</p>' +
     '<div class="poseRow"><span class="poseName">右・上腕</span>' + layOpt("R") + '</div>' +
     '<div class="poseRow"><span class="poseName">右・前腕と手</span>' + layOpt("R", true) + '</div>' +
     '<div class="poseRow"><span class="poseName">左・上腕</span>' + layOpt("L") + '</div>' +
@@ -3043,6 +3085,10 @@ function renderPose() {
       moveLimb(tg[0], tg[1], a === "out" ? d : a === "in" ? -d : 0, a === "down" ? d : a === "up" ? -d : 0);
     });
   });
+  const lg = box.querySelector("#limbGroup");
+  if (lg) lg.addEventListener("change", function () { pushUndo(); docData.limbGroup = lg.checked; save(); renderStage(); });
+  const ll = box.querySelector("#legLayer");
+  if (ll) ll.addEventListener("change", function () { poseLayer.leg = ll.value; renderStage(); });
   box.querySelectorAll("[data-poselayer]").forEach(function (sl) {
     sl.addEventListener("change", function () { poseLayer[sl.dataset.poselayer] = sl.value; renderStage(); });
   });
@@ -3082,7 +3128,7 @@ function renderPose() {
     if (!confirm("ポーズ「" + q.name + "」を消しますか？（元に戻すで戻せます）")) return;
     pushUndo(); docData.poses = posesOf().filter(function (x) { return x.id !== q.id; }); poseSelId = null; save(); renderPose();
   });
-  box.querySelector("#poseReset").addEventListener("click", function () { cancelAnimationFrame(poseAnim); poseSelId = null; pose = {}; gripVals = {}; poseLayer = { R: "", L: "", Rlow: "", Llow: "" }; renderPose(); renderStage(); });
+  box.querySelector("#poseReset").addEventListener("click", function () { cancelAnimationFrame(poseAnim); poseSelId = null; pose = {}; gripVals = {}; poseLayer = { R: "", L: "", Rlow: "", Llow: "", leg: "" }; renderPose(); renderStage(); });
 }
 function buildPartsSVG() {
   buildDefCache();
