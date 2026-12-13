@@ -88,6 +88,7 @@ header h1 small{font-weight:400;color:var(--sub);font-size:11px}
 #xhair::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#fff;border-radius:50%}
 #cursor{position:absolute;pointer-events:none;border:1px solid rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(255,255,255,.7);border-radius:50%;display:none;transform:translate(-50%,-50%)}
 #panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:10px 12px 30px;position:relative}
+#panel,#tools{scrollbar-width:auto;scrollbar-color:var(--line) transparent;touch-action:pan-y}
 #pgrip{position:fixed;top:46px;bottom:0;width:8px;margin-left:-4px;cursor:ew-resize;z-index:4;touch-action:none}
 #pgrip:hover,#pgrip.on{background:linear-gradient(90deg,transparent 3px,var(--accent) 3px,var(--accent) 5px,transparent 5px)}
 body.nopanel #pgrip{display:none}
@@ -2333,6 +2334,27 @@ function updKeyLabels(){
 }
 let keyCapture=null;
 document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='INPUT'&&(t.type==='color'||t.type==='number')&&!t.closest('#dlg'))setTimeout(()=>t.blur(),0)},true);   // 色や数字を決めたら入力欄から抜ける（ショートカットが効くように）
+/* ペンでパネルをスクロール：右のパネルや左の道具の列を、ペンで上下にドラッグすると動かせる。
+   （マウスホイールのないペンだと、下のほうの設定が見られないため。少し動かしてから動き出すので、ボタンはふつうに押せる） */
+(function(){
+ const AREAS='#panel,#tools,.dbox';
+ let st=null;
+ document.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='pen'||e.button!==0)return;
+  const box=e.target.closest(AREAS);if(!box)return;
+  if(e.target.closest('input[type=range],input[type=number],input[type=text],textarea,select,canvas,[draggable=true]'))return;
+  st={box,y:e.clientY,x:e.clientX,top:box.scrollTop,on:false,id:e.pointerId};
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(!st||e.pointerId!==st.id)return;
+  const dy=e.clientY-st.y;
+  if(!st.on){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(e.clientX-st.x))return;st.on=true;st.box.style.userSelect='none';try{st.box.setPointerCapture(e.pointerId)}catch(_){}}
+  st.box.scrollTop=st.top-dy;e.preventDefault();
+ },true);
+ const end=e=>{if(!st||e.pointerId!==st.id)return;const was=st.on,box=st.box;st=null;box.style.userSelect='';
+  if(was){const kill=ev=>{ev.stopPropagation();ev.preventDefault()};window.addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',kill,true),50)}};
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+})();
 window.addEventListener('keydown',e=>{
  if(keyCapture){e.preventDefault();e.stopPropagation();keyCapture(e);return}
  if($('dlg').classList.contains('show')){if(e.key==='Escape')closeDlg();return}
