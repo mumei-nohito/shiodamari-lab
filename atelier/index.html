@@ -321,6 +321,15 @@ body.nopanel #panel{display:none}
  header h1,#grayBtn{display:none}
  #wetTx{font-size:10px}
 }
+/* スマホなど、とても狭い画面：上のバーに全部のボタンが収まるように詰める。
+   水彩の「かわいてる」表示はバーから出して、キャンバスの右上に浮かべる（バーのボタンを押し出さないように） */
+@media (max-width:520px){
+ header{gap:2px;padding:0 4px}
+ header .hb{padding:4px 5px}
+ header .ico{width:18px;height:18px}
+ #wetChip{position:fixed;top:52px;right:8px;z-index:6;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.95}
+ .dmenu,#menu{position:fixed;left:6px;right:6px;top:50px;min-width:0;max-height:calc(100vh - 80px);overflow-y:auto}   /* メニューは画面の幅いっぱいに出す（はみ出さないように） */
+}
 </style>
 </head>
 <body>
