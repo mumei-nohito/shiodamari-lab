@@ -274,6 +274,13 @@
   .palUse { font-size:12px; color:var(--mut); line-height:1.5; min-height:3em; margin:6px 0 0; padding:5px 8px; border:1px dashed var(--line); border-radius:8px; }
   .palUse b { color:var(--fg); }
   .palRole { color:var(--mut); font-size:11px; }
+  .texNudge { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:6px; }
+  .texNudge .pill { min-width:30px; padding-left:6px; padding-right:6px; }
+  .texRow { display:flex; gap:8px; align-items:flex-start; }
+  .texThumb { flex:0 0 56px; height:56px; border:1px solid var(--line); border-radius:8px; background-size:cover; background-position:center; background-color:var(--card); }
+  .texCtl { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+  .texCtl label { display:flex; gap:6px; align-items:center; }
+  .texCtl select, .texCtl input[type=range] { min-width:0; flex:1; }
   .pickSw { display:inline-flex; align-items:center; gap:5px; margin:2px 10px 4px 0; }
   .pickSw .mini { line-height:1.25; }
   .vtx.msel, .spH.msel { fill:#e5484d; stroke:#ffd84d; stroke-width:3; }
@@ -336,8 +343,9 @@
 </header>
 
 <details class="card" id="newsBox">
-  <summary class="newsHead">✦ 更新のお知らせ<span class="newsLatest">12/14 手足の肌と服を、描く時に手足ごとにまとめて重ねるようにしました（手が服の奥に潜る・脚を組むとバラバラになるのを防ぎます）。</span><span class="newsMore"></span></summary>
+  <summary class="newsHead">✦ 更新のお知らせ<span class="newsLatest">12/15 パーツに「🖼 テクスチャ（下絵を貼る）」を追加。パーツの下にある下絵の模様を、そのままパーツに貼れます。</span><span class="newsMore"></span></summary>
   <div class="newsBody">
+    <div class="newsItem"><span>12/15 19:00</span>パーツのプロパティに「🖼 テクスチャ（下絵を貼る）」を追加しました（多角形のパーツ）。「下絵をこのパーツに貼る」を押すと、パーツの真下にある下絵の部分を切り取って、パーツの中に表示します。服の模様などを下絵からそのまま使えます。重ね方（そのまま・乗算・オーバーレイ・ソフトライト・スクリーン・明るさだけ）と濃さを選べます。切り取った画像はアバターのデータに入るので、下絵を消しても残ります。関節や体の傾きでは模様も一緒に動き、パーツの移動・鏡コピーにもついてきます（点の変形では模様は伸び縮みしません。拡大や回転をした時は「今の下絵で貼り直す」）。下絵が左右対称でない時のために「⇄ 反対側の模様を鏡写しで使う」（鏡コピーで作った反対側のパーツの模様を左右反転して使う）、フォルダ全部にまとめて貼る・鏡写しする・外すボタン、模様の位置と大きさを少しずつ動かすボタンもあります。</div>
     <div class="newsItem"><span>12/14 00:00</span>肌のパーツと服のパーツを別々の層に分けていると、関節で動かした時に「手だけズボンの奥に潜る」「脚を組むと靴がもう片方のズボンの奥に回る」とバラバラになっていたのを直しました。描く時だけ、手足ごと（右脚・左脚、右と左の前腕と手）に肌と服をひとかたまりにして重ねます（データの重なり順は変わらず、止まっている時の見た目もほぼ同じです）。関節の「腕と脚の重なり」で、オン・オフと「脚の重なり」（脚を組む時に右脚・左脚のどちらを手前にするか）を選べます。</div>
     <div class="newsItem"><span>11/26 01:20</span>点をドラッグ（ずらしてつかむ・数字の入力・まとめて動かすも）した時に、その点の変形（瞬き・顔の向きなど）の位置が一緒に動かず、変形を動かすと点が元の場所へ引っ張られていたのを直しました。また「🌐 顔の向きを自動で下書き」で、「後ろ髪」のフォルダだけを選んでも作り直せるようにしました（ボールの大きさは頭まわり全体から決めるので、前と同じ動きになります。選んでいないフォルダの変形はそのままです）。</div>
     <div class="newsItem"><span>11/26 01:00</span>ペンタブ・液タブのペンで画面を触ると、PCでも「🎯 ずらしてつかむ」「✥ パーツごとつかむ」が出るようになっていたのを直しました。ペンは細かい所まで正確に押せるので、指で触った時だけ出します（一度出てしまった記録もリセットしました）。</div>
@@ -465,6 +473,7 @@
       ・輪郭の太さは0にすると輪郭なしになります。塗りと輪郭はそれぞれ「透明」も選べて、輪郭だけの装飾パーツも作れます。不透明度を下げると半透明のパーツになります（入れ墨の上に薄く影を置く等）。<br>
       ・グラデーション：塗りを2色のグラデーションにできます（直線／円形、終わりの色・角度・範囲・透明へのフェードを指定）。ぼかしは輪郭を柔らかくする表現に。
 ・合成（ブレンド）：乗算＝影、加算・発光やスクリーン＝光、など、下に重なる色との混ぜ方を変えられます。<br>
+・🖼 テクスチャ（下絵を貼る）：多角形のパーツの「下絵をこのパーツに貼る」で、パーツの真下にある下絵の部分を、そのままパーツの中に貼れます（服の模様などに）。黒っぽい服は「そのまま」、明るい色の服は「乗算」で影や色を残しながら模様を重ねるのがおすすめです。切り取った画像はアバターのデータに入るので、下絵を消しても残ります。パーツを拡大・回転した時は「今の下絵で貼り直す」。点の変形（瞬きなど）では模様は伸び縮みしません。下絵が左右対称でない時は、合っている側にだけ下絵を貼って、反対側は「⇄ 反対側の模様を鏡写しで使う」に（鏡コピーしたパーツにぴったり合います）。「フォルダ全部」でまとめて貼る・鏡写しもできます。少しずれている時は「模様の位置」の矢印と＋－で合わせます。<br>
       ・切り抜き（マスク）：別のパーツやフォルダ全体の形で切り抜けます。瞳を白目で切り抜く他に、影を肌の形で切り抜く使い方もできます。マスクは2つまで指定でき、その場合は重なった部分だけが残ります。マスク元を非表示にすると切り抜かれず全体が見えます。切り抜かれているパーツは、選択中なら隠れている範囲も掴んで動かせます（一覧から選べば、マスクの外に出てしまったパーツも掴んで戻せます）。<br>
       ・くり抜き（逆マスク）：切り抜きの反対で、指定した形と重なっている部分だけ、そのパーツを消します。例：耳の後ろに回したい髪に「耳」のフォルダを指定すると、重なり順はそのままで耳が手前に見えます。
     </p>
@@ -1527,6 +1536,108 @@ function setFolderFade(name, v) {
   if (!edState.fade) edState.fade = {};
   if (v >= 0.995) delete edState.fade[name]; else edState.fade[name] = Math.round(v * 100) / 100;
 }
+/* ============ テクスチャ（下絵をそのまま貼る） ============
+   パーツの真下にある下絵の部分を切り取って、パーツの中に表示する。
+   ・切り取った画像はアバターのデータ（docData.textures）に入る。下絵を消したり差し替えても、貼った模様はそのまま
+   ・p.tex = { id, x, y, w, h（キャンバス上の位置と大きさ）, mode（重ね方）, opacity, flip（左右反転） }
+   ・関節や体の傾きでは模様も一緒に動く。点の変形（瞬きなど）では模様は伸び縮みせず、形だけ変わる
+   ・パーツの移動・鏡写しには模様もついてくる。拡大や回転をした時は「今の下絵で貼り直す」 */
+const TEX_MAX = 700;   /* 切り取る画像の長い辺の上限（データが重くなりすぎないように） */
+function texBBox(p) {
+  const pts = p.shape.points || [];
+  if (!pts.length) return null;
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  pts.forEach(function (q) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); });
+  const pad = 2;
+  return { x: Math.floor(a - pad), y: Math.floor(b - pad), w: Math.ceil(c - a + pad * 2), h: Math.ceil(d - b + pad * 2) };
+}
+/* 下絵のうち、パーツの下の部分を画像にする（下絵の元の細かさで。回転・拡大した下絵でもOK） */
+function texCaptureFromUnder(p) {
+  if (!under || !underImg || !underImg.naturalWidth) return null;
+  const bb = texBBox(p); if (!bb) return null;
+  let k = 1 / (under.scale || 1);
+  k = Math.min(k, TEX_MAX / Math.max(bb.w, bb.h), 4);
+  const cw = Math.max(1, Math.round(bb.w * k)), ch = Math.max(1, Math.round(bb.h * k));
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.scale(cw / bb.w, ch / bb.h);
+  ctx.translate(-bb.x, -bb.y);
+  ctx.translate(under.cx, under.cy); ctx.rotate((under.rot || 0) * Math.PI / 180); ctx.scale(under.scale, under.scale); ctx.translate(-under.w / 2, -under.h / 2);
+  ctx.drawImage(underImg, 0, 0, under.w, under.h);
+  /* 透けている所が無ければJPEG（軽い）、あればPNG */
+  let opaque = true;
+  try { const px = ctx.getImageData(0, 0, cw, ch).data; for (let i = 3; i < px.length; i += 4 * 7) { if (px[i] < 250) { opaque = false; break; } } } catch (e) { opaque = false; }
+  const url = opaque ? cv.toDataURL("image/jpeg", 0.9) : cv.toDataURL("image/png");
+  return { url: url, bb: bb };
+}
+function texApplyUnder(p) {
+  const cap = texCaptureFromUnder(p);
+  if (!cap) { alert("下絵が読み込まれていません。先に「下絵トレース」で下絵を読み込んでください。"); return false; }
+  if (!docData.textures) docData.textures = {};
+  const id = "tx" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  docData.textures[id] = cap.url;
+  const old = p.tex || {};
+  p.tex = { id: id, x: cap.bb.x, y: cap.bb.y, w: cap.bb.w, h: cap.bb.h, mode: old.mode || "normal", opacity: old.opacity != null ? old.opacity : 1, flip: false };
+  texGC();
+  return true;
+}
+/* どのパーツも使っていない画像は消す */
+function texGC() {
+  if (!docData || !docData.textures) return;
+  const used = {}; docData.parts.forEach(function (q) { if (q.tex && q.tex.id) used[q.tex.id] = true; });
+  Object.keys(docData.textures).forEach(function (k) { if (!used[k]) delete docData.textures[k]; });
+  if (!Object.keys(docData.textures).length) delete docData.textures;
+}
+/* 反対側のパーツ（鏡写しで作った相手）を探す。
+   ①名前・フォルダの左右を入れ替えたもの、②名前の「（反対側）」の有り無し、③形：鏡に写すと点がほぼ重なるもの */
+function texCounterpart(p) {
+  const C = centerX(), g = p.group || "";
+  const others = docData.parts.filter(function (q) { return q.id !== p.id && q.shape.type === "polygon"; });
+  const strip = function (n) { return n.replace(/（反対側）$/, ""); };
+  const byName = others.filter(function (q) {
+    const qg = q.group || "";
+    if (swapLR(p.name) !== p.name || swapLR(g) !== g) { if (q.name === swapLR(p.name) && qg === swapLR(g)) return true; }
+    return strip(q.name) === strip(p.name) && q.name !== p.name && (qg === swapLR(g) || qg === g);
+  });
+  const fit = function (q) {
+    const a = p.shape.points, b = q.shape.points;
+    if (a.length !== b.length) return 1e9;
+    let d = 0; for (let i = 0; i < a.length; i++) d += Math.hypot(a[i][0] - (2 * C - b[i][0]), a[i][1] - b[i][1]);
+    return d / a.length;
+  };
+  if (byName.length) return byName.sort(function (x, y) { return fit(x) - fit(y); })[0];
+  let best = null, bd = 3;
+  others.forEach(function (q) { const d = fit(q); if (d < bd) { bd = d; best = q; } });
+  return best;
+}
+/* 反対側のパーツの模様を、左右反転して自分に使う（下絵が左右対称でない時に） */
+function texMirrorFrom(p) {
+  const q = texCounterpart(p);
+  if (!q) return "反対側のパーツが見つかりませんでした（鏡コピーで作った相手のパーツが要ります）。";
+  if (!q.tex) return "反対側のパーツ「" + q.name + "」に、まだ模様が貼られていません。先にそちらに下絵を貼ってください。";
+  const C = centerX();
+  p.tex = Object.assign({}, q.tex, { x: Math.round((2 * C - (q.tex.x + q.tex.w)) * 10) / 10, flip: !q.tex.flip });
+  return "";
+}
+function texSVG(p, clip) {
+  const t = p.tex, sh = p.shape;
+  if (!t || sh.type !== "polygon" || !docData.textures || !docData.textures[t.id]) return "";
+  const pid = "txp_" + String(p.id).replace(/[^\w-]/g, "_");
+  /* 模様の1枚の大きさ＝切り取った範囲（大きすぎる模様の枠は、ブラウザが粗く描いてしまうので） */
+  const img = '<image href="' + docData.textures[t.id] + '" x="0" y="0" width="' + t.w + '" height="' + t.h + '" preserveAspectRatio="none"' +
+    (t.flip ? ' transform="translate(' + t.w + ' 0) scale(-1 1)"' : "") + "/>";
+  const st = ["pointer-events:none"];
+  if (t.mode && t.mode !== "normal") st.push("mix-blend-mode:" + t.mode);
+  let o = '<defs><pattern id="' + pid + '" patternUnits="userSpaceOnUse" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '">' + img + "</pattern></defs>" +
+    '<path' + clip + ' d="' + polyPathD(sh.points) + '" fill="url(#' + pid + ')"' + (t.opacity != null && t.opacity < 1 ? ' fill-opacity="' + t.opacity + '"' : "") + ' style="' + st.join(";") + '"/>';
+  /* 輪郭線は模様の上に描き直す（模様で線の内側半分が隠れないように） */
+  if (sh.stroke && sh.strokeWidth > 0 && !partialLineOn(sh)) {
+    o += '<path' + clip + ' d="' + polyPathD(sh.points) + '" fill="none" stroke="' + sh.stroke + '" stroke-width="' + sh.strokeWidth + '" stroke-linejoin="' + (sh.lineJoin === "sharp" ? "miter" : "round") + '"' +
+      (sh.lineJoin === "sharp" ? ' stroke-miterlimit="20"' : "") + (sh.strokeOpacity != null && sh.strokeOpacity < 1 ? ' stroke-opacity="' + sh.strokeOpacity + '"' : "") + ' style="pointer-events:none"/>';
+  }
+  return o;
+}
 function partSVG(p, forExport) {
   const sh = p.shape;
   const fade = forExport ? 1 : fadeOf(p);
@@ -1558,6 +1669,11 @@ function partSVG(p, forExport) {
   }
   else if (sh.type === "stroke") el = '<path' + gid + clip + filt + ' d="' + strokePathD(sh) + '" fill="' + fillPaint(p) + '"' + (sh.opacity != null && sh.opacity < 1 ? ' fill-opacity="' + sh.opacity + '"' : "") + "/>";
   else if (sh.type === "rect") el = '<rect' + gid + clip + filt + ' x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" fill="' + fillPaint(p) + '"' + (sh.fillOpacity != null && sh.fillOpacity < 1 ? ' fill-opacity="' + sh.fillOpacity + '"' : "") + "/>";
+  if (p.tex) {
+    const tx = texSVG(p, clip);
+    /* 合成（乗算など）や包みがある時もまとめて扱えるように、パーツ本体と模様を1つの g に入れる */
+    if (tx) el = (p.blend && p.blend !== "normal" && !multiClip) ? "<g" + gid + ">" + el.replace(gid, "") + tx + "</g>" : el + tx;
+  }
   if (partialLineOn(sh)) el += edgeLinesSVG(p, gid, clip, filt);
   if (multiClip) {
     const wraps = (fade < 1 ? [' opacity="' + fade + '"'] : []).concat(activeKeys.map(function (k) { return ' clip-path="url(#' + clipKeyId(k) + ')"'; }))
@@ -3465,6 +3581,7 @@ function swapLR(s) { return s.replace(/左/g, "\u0001").replace(/右/g, "左").r
 function mirrorPartX(p) {
   const sh = p.shape;
   const mx = function (x) { return Math.round((2 * centerX() - x) * 10) / 10; };
+  if (p.tex) { p.tex = Object.assign({}, p.tex, { x: mx(p.tex.x + p.tex.w), flip: !p.tex.flip }); }
   if (sh.type === "polygon") sh.points.forEach(function (pt) { pt[0] = mx(pt[0]); });
   else if (sh.type === "stroke" && sh.points) sh.points.forEach(function (pt) { pt[0] = mx(pt[0]); });
   if (sh.morphs) Object.keys(sh.morphs).forEach(function (k) { (sh.morphs[k] || []).forEach(function (pt) { pt[0] = mx(pt[0]); }); });
@@ -4334,6 +4451,20 @@ function renderProps() {
       BLEND_MODES.map(function (m) { return '<option value="' + m[0] + '"' + ((sel.blend || "normal") === m[0] ? " selected" : "") + ">" + m[1] + "</option>"; }).join("") + "</select>" +
       '<p class="note">下に重なっているパーツとの色の混ぜ方です。乗算＝影、加算・発光＝光の表現などに。</p></div>';
   }
+  if (sh.type === "polygon") {
+    const t = sel.tex;
+    h += '<div class="fld texBox"><label>🖼 テクスチャ（下絵を貼る）</label>' +
+      (t ? '<div class="texRow"><span class="texThumb" style="background-image:url(' + (docData.textures && docData.textures[t.id] || "") + ')"></span>' +
+          '<div class="texCtl"><label class="mini">重ね方 <select id="pf_texMode">' +
+            [["normal", "そのまま"], ["multiply", "乗算（影の色を残す）"], ["overlay", "オーバーレイ"], ["soft-light", "ソフトライト"], ["screen", "スクリーン"], ["luminosity", "明るさだけ（色はパーツの色）"]].map(function (m) { return '<option value="' + m[0] + '"' + ((t.mode || "normal") === m[0] ? " selected" : "") + ">" + m[1] + "</option>"; }).join("") +
+          '</select></label><label class="mini">濃さ <input type="range" id="pf_texOp" min="5" max="100" step="5" value="' + Math.round((t.opacity != null ? t.opacity : 1) * 100) + '"> <span id="pf_texOpV">' + Math.round((t.opacity != null ? t.opacity : 1) * 100) + "%</span></label></div></div>" +
+          '<div class="texNudge"><span class="mini">模様の位置</span><button class="pill sm" data-texn="l" title="模様を左へ">←</button><button class="pill sm" data-texn="r" title="模様を右へ">→</button><button class="pill sm" data-texn="u" title="模様を上へ">↑</button><button class="pill sm" data-texn="d" title="模様を下へ">↓</button><button class="pill sm" data-texn="s-" title="模様を小さく">－</button><button class="pill sm" data-texn="s+" title="模様を大きく">＋</button><select id="pf_texStep"><option value="0.5">0.5ずつ</option><option value="1" selected>1ずつ</option><option value="3">3ずつ</option></select></div>' +
+          '<div class="toolbar" style="margin-top:4px;"><button class="pill sm" id="pf_texRe" title="今の下絵の位置で、このパーツの下を切り取り直します（パーツを拡大・回転した時や、下絵を直した時に）">今の下絵で貼り直す</button><button class="pill sm" id="pf_texOff">外す</button></div>'
+        : '<div class="toolbar"><button class="pill sm" id="pf_texOn"' + (under && underImg ? "" : " disabled") + '>🖼 下絵をこのパーツに貼る</button></div>' + (under && underImg ? "" : '<p class="mini" style="margin:2px 0 0;">先に「下絵トレース」で下絵を読み込んでください。</p>')) +
+      '<div class="toolbar" style="margin-top:4px;"><button class="pill sm" id="pf_texMir" title="鏡コピーで作った反対側のパーツの模様を、左右反転してこのパーツに使います（下絵が左右対称でない時に）">⇄ 反対側の模様を鏡写しで使う</button></div>' +
+      (sel.group ? '<div class="toolbar" style="margin-top:2px;"><span class="mini">フォルダ「' + esc(leafName(sel.group)) + '」全部：</span><button class="pill sm" id="pf_texFolder" title="同じフォルダ（中のフォルダも）の多角形パーツ全部に、下絵を貼ります">下絵を貼る</button><button class="pill sm" id="pf_texFolderMir" title="同じフォルダ（中のフォルダも）のパーツ全部に、それぞれ反対側のパーツの模様を鏡写しで使います">反対側の模様を鏡写し</button><button class="pill sm" id="pf_texFolderOff">外す</button></div>' : "") +
+      '<p class="note">このパーツの真下にある下絵の部分を切り取って、パーツの中に貼ります（服の模様などを下絵からそのまま使えます）。切り取った画像はアバターのデータに入るので、下絵を消しても残ります。関節や体の傾きでは模様も一緒に動きますが、点の変形（瞬きなど）では模様は伸び縮みしません。パーツを動かす・鏡コピーすると模様もついてきます。拡大や回転をした時は「今の下絵で貼り直す」を押してください。「乗算」にするとパーツの色や影を残したまま模様を重ねられます。<br>下絵が左右対称でない時は、下絵とよく合っている側にだけ下絵を貼って、反対側は「⇄ 反対側の模様を鏡写しで使う」にすると、鏡コピーしたパーツにぴったり合います（フォルダ全部をまとめてもできます）。少しずれている時は「模様の位置」で動かせます。</p></div>';
+  }
   {
     const folderNames = groupList().map(function (g) { return g.name; }).filter(function (nm) { return nm !== "その他"; });
     const cks = clipKeysOf(sel);
@@ -4592,6 +4723,45 @@ function renderProps() {
     if (sh.points[selPt][2] === "smooth") sh.points[selPt].length = 2; else sh.points[selPt][2] = "smooth";
     afterEdit();
   });
+  on("pf_texOn", "click", function () { pushUndo(); if (texApplyUnder(sel)) afterEdit(); else undoStack.pop(); });
+  on("pf_texRe", "click", function () { pushUndo(); if (texApplyUnder(sel)) afterEdit(); else undoStack.pop(); });
+  on("pf_texOff", "click", function () { pushUndo(); delete sel.tex; texGC(); afterEdit(); });
+  on("pf_texMir", "click", function () { pushUndo(); const msg = texMirrorFrom(sel); if (msg) { undoStack.pop(); alert(msg); return; } afterEdit(); });
+  const folderPolys = function () { return partsInGroup(sel.group).filter(function (q) { return q.shape.type === "polygon" && q.category !== "background"; }); };
+  on("pf_texFolder", "click", function () {
+    const ps = folderPolys();
+    if (!under || !underImg) { alert("先に「下絵トレース」で下絵を読み込んでください。"); return; }
+    if (!confirm("フォルダ「" + sel.group + "」の多角形パーツ " + ps.length + " 個に、下絵を貼ります（もう貼ってあるパーツは貼り直します）。")) return;
+    pushUndo(); ps.forEach(function (q) { texApplyUnder(q); }); afterEdit();
+  });
+  on("pf_texFolderMir", "click", function () {
+    const ps = folderPolys();
+    pushUndo();
+    let ok = 0; const ng = [];
+    ps.forEach(function (q) { const m = texMirrorFrom(q); if (m) ng.push(q.name); else ok++; });
+    if (!ok) { undoStack.pop(); alert("鏡写しできるパーツがありませんでした。反対側のフォルダに先に下絵を貼ってください。"); return; }
+    afterEdit();
+    aimTip("⇄ " + ok + " 個のパーツに反対側の模様を鏡写ししました" + (ng.length ? "（できなかった：" + ng.slice(0, 4).join("、") + (ng.length > 4 ? " ほか" : "") + "）" : ""), 3500);
+  });
+  on("pf_texFolderOff", "click", function () { pushUndo(); folderPolys().forEach(function (q) { delete q.tex; }); texGC(); afterEdit(); });
+  document.querySelectorAll("[data-texn]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!sel.tex) return;
+      pushUndo();
+      const st = parseFloat((document.getElementById("pf_texStep") || {}).value) || 1, t = sel.tex, k = b.dataset.texn;
+      if (k === "l") t.x -= st; else if (k === "r") t.x += st; else if (k === "u") t.y -= st; else if (k === "d") t.y += st;
+      else {
+        /* 大きさは真ん中を中心に、1ずつ＝2%ずつ */
+        const f = 1 + (k === "s+" ? 1 : -1) * 0.02 * st, cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+        t.w = t.w * f; t.h = t.h * f; t.x = cx - t.w / 2; t.y = cy - t.h / 2;
+      }
+      ["x", "y", "w", "h"].forEach(function (z) { t[z] = Math.round(t[z] * 100) / 100; });
+      save(); renderStage();
+    });
+  });
+  on("pf_texMode", "change", function (e) { pushUndo(); sel.tex.mode = e.target.value; afterEdit(); });
+  on("pf_texOp", "input", function (e) { sel.tex.opacity = (+e.target.value) / 100; const l = document.getElementById("pf_texOpV"); if (l) l.textContent = e.target.value + "%"; renderStage(); });
+  on("pf_texOp", "change", function () { pushUndo(); save(); });
   on("pf_blend", "change", function (e) {
     pushUndo();
     if (e.target.value === "normal") delete sel.blend; else sel.blend = e.target.value;
@@ -4762,6 +4932,7 @@ function restore(snap) {
 }
 function save() {
   fixZ(docData);
+  texGC();
   try { LS.setItem(LS_KEY, JSON.stringify({ d: docData, b: bandSel, e: edState })); } catch (e) { /* 保存できない環境では何もしない */ }
   if (vaultReady) syncVaultEntry();
 }
@@ -4770,6 +4941,7 @@ function selectPart(id) { selId = id; selPt = -1; selJoint = null; render(); }
 function translatePart(p, dx, dy) {
   const sh = p.shape;
   morphShift(sh, dx, dy);
+  if (p.tex) { p.tex.x = Math.round((p.tex.x + dx) * 10) / 10; p.tex.y = Math.round((p.tex.y + dy) * 10) / 10; }
   if (sh.type === "polygon") sh.points.forEach(function (pt) { pt[0] += dx; pt[1] += dy; });
   else if (sh.type === "stroke") {
     if (sh.points) sh.points.forEach(function (pt) { pt[0] += dx; pt[1] += dy; });
