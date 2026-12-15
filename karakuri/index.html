@@ -126,6 +126,14 @@ body.vertical #crankSlot{display:block;position:absolute;right:12px;bottom:12px;
 body.vertical #crankBtn{width:92px;height:92px}
 body.vertical .crankHint{display:none}
 [hidden]{display:none!important}
+.prep{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:7px 14px;border-radius:999px;background:rgba(20,12,4,.82);border:1px solid rgba(217,179,106,.55);color:#f3e9d2;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.prep .gear{display:inline-block;color:#d9b36a;animation:prepSpin 2.4s linear infinite}
+.prep .bar{width:64px;height:4px;border-radius:2px;background:rgba(243,233,210,.2);overflow:hidden;flex:0 0 auto}
+.prep .bar i{display:block;height:100%;width:0;background:#d9b36a;transition:width .3s}
+.prep.done .gear{animation:none}
+.prep.fade{opacity:0}
+@keyframes prepSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.prep .gear{animation:none}}
 header .back{display:inline-block;margin-bottom:8px;font-size:13px;color:var(--muted)}
 header .back:hover{color:var(--brass)}
 .tkIn{width:100%;margin:4px 0 8px;font-size:16px}
@@ -167,6 +175,7 @@ body.vertical .crankZone{display:none}
       <div class="posLabel" id="posLabel">0 小節</div>
     </div>
     <canvas id="strip"></canvas>
+    <div id="prepBadge" class="prep" role="status" aria-live="polite" hidden><span class="gear" aria-hidden="true">⚙</span><span id="prepMsg">準備しています…</span><span class="bar"><i id="prepBar"></i></span></div>
     <div id="crankSlot"></div>
   </section>
 
@@ -226,6 +235,7 @@ body.vertical .crankZone{display:none}
     <summary>使い方と、AIへの作曲の頼み方</summary>
     <div>
       <b>演奏：</b>「手回し」はボタンを押し続ける間だけ曲が進みます。「自動」はボタンで演奏／停止。楽器は6つ（オルゴール／オルガニート／オルガン／ピコピコ／チェレスタ／ハープ）から選べます。筒の上の丸いピンが音の始まり、ピンから上に伸びる薄い線が音の伸びを表します。同じ音が前の音の余韻と重なる時は、実物のオルゴールと同じく弾き直さずに響かせます（ピンが少し薄く表示されます）。<br>
+      <b>準備中の表示：</b>曲や楽器を替えると、歯の音を先に録っておく準備が始まり、上に「シリンダーを入れ替えています…」などと出ます。表示が消えてから再生すると、スマホでも一番軽く鳴ります。<br>
       <b>櫛：</b>「144弁（2枚櫛）」にすると、同じ高さの歯が2本ずつになり、続けて鳴る同じ音を交互の歯ではじきます。速い曲や同じ音の連打が得意になります。<br>
       <b>見た目：</b>「シリンダー」は真鍮の筒からピンが降りてきて、下の櫛の歯先をはじく形。「紙テープ」は穴の開いた紙が流れてきて、ローラーを通るときに鳴る形です。どちらも左が低い音、右が高い音です。<br>
       <b>音源の保存：</b>曲リストの「音源」ボタンで、その曲をWAVファイルとして保存できます（速さは曲に記録された速さ、音色は今選んでいる楽器です）。他のプレイヤーや動画のBGMにも使えます。<br>
@@ -548,7 +558,7 @@ function ensureAudio(){
   const chain = buildChain(AC);
   master = chain.master; wet = chain.wet; bright = chain.bright; liveFx = chain.setFx;
   liveFx(!CACHEABLE[state.timbre]);
-  prepareTones(state.song, state.timbre);
+  prepareTones(state.song, state.timbre, "start");
 }
 /* 音の通り道を作る（生演奏用と、音源書き出し用で共用） */
 function buildChain(ctx){
@@ -855,17 +865,42 @@ async function renderBatch(timbre, pitches){
   });
 }
 /* 曲で使う音を先に録っておく（同じ音色の録音は1つずつ順番に） */
-let prepToken = 0;
-async function prepareTones(song, timbre){
+let prepToken = 0, prepStarted = false;
+/* 準備中の表示：何をしているかと、どこまで進んだか */
+let prepHideTimer = null;
+function prepShow(msg, frac, done){
+  const b = document.getElementById("prepBadge"); if (!b) return;
+  clearTimeout(prepHideTimer);
+  b.hidden = false; b.classList.remove("fade"); b.classList.toggle("done", !!done);
+  document.getElementById("prepMsg").textContent = msg;
+  document.getElementById("prepBar").style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+  if (done){
+    prepHideTimer = setTimeout(() => { b.classList.add("fade"); prepHideTimer = setTimeout(() => { b.hidden = true; }, 450); }, 1400);
+  }
+}
+function prepMessage(reason){
+  if (reason === "timbre") return "櫛を調律しています…";
+  if (reason === "song") return state.look === "paper" ? "紙テープを差し替えています…" : "シリンダーを入れ替えています…";
+  return "歯の音を読み込んでいます…";
+}
+async function prepareTones(song, timbre, reason){
   if (!song || !CACHEABLE[timbre]) return;
   const my = ++prepToken;
   while (batchBusy[timbre]) await batchBusy[timbre];
   if (my !== prepToken) return;
   const need = [...new Set(song.notes.map(n => n.p))].filter(p => !toneCache.has(timbre + ":" + p)).sort((a, b) => a - b);
   if (!need.length) return;
-  const job = (async () => { for (let i = 0; i < need.length; i += 24) await renderBatch(timbre, need.slice(i, i + 24)); })();
+  const msg = prepMessage(reason);
+  prepShow(msg, 0, false);
+  const job = (async () => {
+    for (let i = 0; i < need.length; i += 12){
+      await renderBatch(timbre, need.slice(i, i + 12));
+      if (my === prepToken) prepShow(msg, Math.min(need.length, i + 12) / need.length, false);
+    }
+  })();
   batchBusy[timbre] = job.catch(() => {}).then(() => { batchBusy[timbre] = null; });
   await batchBusy[timbre];
+  if (my === prepToken) prepShow("準備ができました♪", 1, true);
 }
 /* 同時に鳴らす数の上限：古い音から静かに止める */
 const MAX_VOICES = 56;
@@ -1690,7 +1725,7 @@ function selectSong(id){
   if (e.song.comb === 144 && !state.comb2){ state.comb2 = true; LS.set("paperMusicBoxComb", "144"); for (const b of document.querySelectorAll("#segComb button")) b.classList.toggle("on", b.dataset.v === "144"); }
   state.tieMap = buildTieMap(e.song);
   setView(e.song);
-  prepareTones(e.song, state.timbre);
+  prepareTones(e.song, state.timbre, prepStarted ? "song" : "start"); prepStarted = true;
   state.pos = 0; state.speed = 0; state.autoPlaying = false;
   if (state.mode === "auto") $("crankCap").textContent = "再生";
   state.bpm = e.song.bpm || 92;
@@ -1708,7 +1743,7 @@ function segWire(id, fn){
     fn(b.dataset.v);
   });
 }
-segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); if (liveFx) liveFx(!CACHEABLE[v]); prepareTones(state.song, v); });
+segWire("segTimbre", v => { state.timbre = v; if (v !== "organ") releaseOrgan(); if (liveFx) liveFx(!CACHEABLE[v]); prepareTones(state.song, v, "timbre"); });
 segWire("segMode", v => {
   state.mode = v; state.autoPlaying = false; state.holding = false;
   $("crankCap").innerHTML = (v === "auto") ? (state.autoPlaying ? "停止" : "再生") : "長押し";
@@ -1853,7 +1888,7 @@ async function renderSongWav(song){
   const sps = bpm / 60 * grid;
   const durSec = songEnd(song) / sps + 3.2; /* 余韻のぶんを足す */
   const rate = 44100;
-  if (CACHEABLE[state.timbre]) await prepareTones(song, state.timbre);
+  if (CACHEABLE[state.timbre]) await prepareTones(song, state.timbre, "start");
   const oc = new OC(2, Math.ceil(durSec * rate), rate);
   const saved = { AC: AC, master: master, wet: wet, bright: bright, noiseBuf: noiseBuf };
   AC = oc; noiseBuf = null;
