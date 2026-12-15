@@ -343,8 +343,9 @@
 </header>
 
 <details class="card" id="newsBox">
-  <summary class="newsHead">✦ 更新のお知らせ<span class="newsLatest">12/15 パーツに「🖼 テクスチャ（下絵を貼る）」を追加。パーツの下にある下絵の模様を、そのままパーツに貼れます。</span><span class="newsMore"></span></summary>
+  <summary class="newsHead">✦ 更新のお知らせ<span class="newsLatest">12/15 Firefoxで「PNG書き出し」をすると、絵が横に潰れてしまうのを直しました。</span><span class="newsMore"></span></summary>
   <div class="newsBody">
+    <div class="newsItem"><span>12/15 19:20</span>Firefoxで「PNG書き出し」をすると、絵が横に潰れて細長くなってしまうのを直しました（書き出す絵に幅と高さを書くようにしました）。</div>
     <div class="newsItem"><span>12/15 19:00</span>パーツのプロパティに「🖼 テクスチャ（下絵を貼る）」を追加しました（多角形のパーツ）。「下絵をこのパーツに貼る」を押すと、パーツの真下にある下絵の部分を切り取って、パーツの中に表示します。服の模様などを下絵からそのまま使えます。重ね方（そのまま・乗算・オーバーレイ・ソフトライト・スクリーン・明るさだけ）と濃さを選べます。切り取った画像はアバターのデータに入るので、下絵を消しても残ります。関節や体の傾きでは模様も一緒に動き、パーツの移動・鏡コピーにもついてきます（点の変形では模様は伸び縮みしません。拡大や回転をした時は「今の下絵で貼り直す」）。下絵が左右対称でない時のために「⇄ 反対側の模様を鏡写しで使う」（鏡コピーで作った反対側のパーツの模様を左右反転して使う）、フォルダ全部にまとめて貼る・鏡写しする・外すボタン、模様の位置と大きさを少しずつ動かすボタンもあります。</div>
     <div class="newsItem"><span>12/14 00:00</span>肌のパーツと服のパーツを別々の層に分けていると、関節で動かした時に「手だけズボンの奥に潜る」「脚を組むと靴がもう片方のズボンの奥に回る」とバラバラになっていたのを直しました。描く時だけ、手足ごと（右脚・左脚、右と左の前腕と手）に肌と服をひとかたまりにして重ねます（データの重なり順は変わらず、止まっている時の見た目もほぼ同じです）。関節の「腕と脚の重なり」で、オン・オフと「脚の重なり」（脚を組む時に右脚・左脚のどちらを手前にするか）を選べます。</div>
     <div class="newsItem"><span>11/26 01:20</span>点をドラッグ（ずらしてつかむ・数字の入力・まとめて動かすも）した時に、その点の変形（瞬き・顔の向きなど）の位置が一緒に動かず、変形を動かすと点が元の場所へ引っ張られていたのを直しました。また「🌐 顔の向きを自動で下書き」で、「後ろ髪」のフォルダだけを選んでも作り直せるようにしました（ボールの大きさは頭まわり全体から決めるので、前と同じ動きになります。選んでいないフォルダの変形はそのままです）。</div>
@@ -6293,10 +6294,11 @@ document.getElementById("exportPngBtn").addEventListener("click", function () {
   const vx = bb.minX - pad, vy = bb.minY - pad, vw = (bb.maxX - bb.minX) + pad * 2, vh = (bb.maxY - bb.minY) + pad * 2;
   const visP = sortedParts().filter(function (p) { return !ed(p.id).hidden; });
   const inner = gradDefs(visP) + blurDefs(visP) + clipDefs(visP) + visP.map(function (p) { return partSVG(p, true); }).join("");
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vx + " " + vy + " " + vw + " " + vh + '">' + inner + "</svg>";
+  /* 幅と高さを書いておく（Firefoxは幅・高さの無いSVG画像を 300×150 として扱うので、横に潰れてしまう） */
+  const W = 900, H = Math.round(900 * vh / vw);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="' + vx + " " + vy + " " + vw + " " + vh + '">' + inner + "</svg>";
   const img = new Image();
   img.onload = function () {
-    const W = 900, H = Math.round(900 * vh / vw);
     const cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     cv.getContext("2d").drawImage(img, 0, 0, W, H);
