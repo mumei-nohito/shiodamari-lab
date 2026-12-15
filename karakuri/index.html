@@ -528,6 +528,7 @@ const state = {
 function volGain(){ return 0.9 * state.vol / 100; }
 function liveSps(){ return Math.max(0.5, state.speed || (state.bpm / 60 * (state.song ? (state.song.grid || 4) : 4))); }
 const ORDER_KEY = "paperMusicBoxOrder";
+const LAST_KEY = "paperMusicBoxLastSong";
 function loadOrder(){ try { const v = JSON.parse(LS.get(ORDER_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch(e){ return []; } }
 function allSongs(){
   const out = [];
@@ -1727,6 +1728,7 @@ function selectSong(id){
   state.songId = id;
   const e = currentEntry();
   state.song = e.song;
+  LS.set(LAST_KEY, e.key);   /* 最後に選んだ曲を覚えておく（曲名・保存IDで記録するので、曲が増えてもずれない） */
   if (e.song.comb === 144 && !state.comb2){ state.comb2 = true; LS.set("paperMusicBoxComb", "144"); for (const b of document.querySelectorAll("#segComb button")) b.classList.toggle("on", b.dataset.v === "144"); }
   state.tieMap = buildTieMap(e.song);
   setView(e.song);
@@ -2050,7 +2052,11 @@ $("volRange").value = state.vol;
 $("volVal").textContent = state.vol + "%";
 for (const b of document.querySelectorAll("#segOrient button")) b.classList.toggle("on", b.dataset.v === state.orientMode);
 applyOrient();
-selectSong("preset:0");
+{ /* 前回最後に選んでいた曲から始める（見つからなければ最初の曲） */
+  const last = LS.get(LAST_KEY);
+  const hit = last && allSongs().find(e => e.key === last);
+  selectSong(hit ? hit.id : "preset:0");
+}
 requestAnimationFrame(tick);
 
 /* テスト用に公開 */
