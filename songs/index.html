@@ -83,6 +83,9 @@ footer{position:relative;z-index:1;text-align:center;font-size:.82rem;color:var(
 footer a{color:var(--ac)}
 .song{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 36px;align-items:start}
 .st{grid-column:1/-1;margin:20px 0 22px}.st h2{margin:0;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.4}.st p{margin:.2em 0 0;color:var(--mut)}
+.sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.song+.song{margin-top:36px;padding-top:28px;border-top:2px dotted var(--line)}.song+.back{margin-top:20px}
+.ver{margin:18px 0 8px;font-size:1rem}.ver:first-child{margin-top:0}
 .pl{position:sticky;top:16px;z-index:3}
 .pl iframe{display:block;width:100%;height:170px;border:0;border-radius:18px;background:#1c2550;box-shadow:0 12px 30px var(--glow)}
 .pl .note{margin:.6em 0 0}.pl .note a{color:var(--ac);font-weight:700}
@@ -122,6 +125,7 @@ footer a{color:var(--ac)}
 </div>
 </header>
 <main>
+<nav class="sl" aria-label="曲の一覧"><a class="lk" href="#hoshiumi"><b>星海創世記</b></a><a class="lk" href="#yoru"><b>夜を歩く者</b></a></nav>
 <!-- 曲を増やすときは、この article をまるごと写して、曲のIDと歌詞を入れかえる -->
 <article class="song" id="hoshiumi">
 <header class="st"><h2>星海創世記</h2><p>星々に捧ぐ永遠の祈り</p></header>
@@ -178,6 +182,23 @@ footer a{color:var(--ac)}
 <p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Veria…</i><small class="ja">夜明けよ…</small></span></p>
 </section>
 <p class="note">作詞：チャッピー（ChatGPT）／作曲・歌：Suno／企画：無銘</p>
+</div>
+</article>
+<article class="song" id="yoru">
+<header class="st"><h2>夜を歩く者</h2><p>ことばのない歌声の曲と、オルゴール版</p></header>
+<div class="pl">
+<h3 class="ver">原曲</h3>
+<iframe src="https://suno.com/embed/7cec8637-5b0b-44b6-8c70-dca2651d14a3" title="「夜を歩く者」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
+<p class="note">うまく鳴らないときは <a href="https://suno.com/song/7cec8637-5b0b-44b6-8c70-dca2651d14a3" target="_blank" rel="noopener">Sunoで聴く</a></p>
+<h3 class="ver">オルゴール版</h3>
+<iframe src="https://suno.com/embed/aad19d0e-1239-49c5-914c-55ac53d38d92" title="「夜を歩く者 オルゴール版」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
+<p class="note">うまく鳴らないときは <a href="https://suno.com/song/aad19d0e-1239-49c5-914c-55ac53d38d92" target="_blank" rel="noopener">Sunoで聴く</a></p>
+</div>
+<div class="ly">
+<section class="vs"><h3>ことばのない歌声</h3><p><span class="ln"><i class="cl" translate="no">Ah— eya—</i></span><span class="ln"><i class="cl" translate="no">Eya, ah—</i></span><span class="ln"><i class="cl" translate="no">Ooh— eya— ah—</i></span></p></section>
+<section class="vs"><h3>遠くから聞こえる詠唱</h3><p><span class="ln"><i class="cl" translate="no">Eya— eya—</i></span><span class="ln"><i class="cl" translate="no">Ah— yaa—</i></span><span class="ln"><i class="cl" translate="no">Eya, ooh— ah—</i></span></p></section>
+<section class="vs"><h3>ことばのない歌声</h3><p><span class="ln"><i class="cl" translate="no">Ah—</i></span><span class="ln"><i class="cl" translate="no">Eya— ah—</i></span><span class="ln"><i class="cl" translate="no">Ooh—</i></span></p></section>
+<p class="note">作曲・歌：Suno／企画：無銘</p>
 </div>
 </article>
 <a class="back" href="../">← ツール一覧にもどる</a>
