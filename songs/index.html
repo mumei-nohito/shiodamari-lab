@@ -86,6 +86,8 @@ footer a{color:var(--ac)}
 .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .song+.song{margin-top:36px;padding-top:28px;border-top:2px dotted var(--line)}.song+.back{margin-top:20px}
 .ver{margin:18px 0 8px;font-size:1rem}.ver:first-child{margin-top:0}
+.st .pj{margin:0 0 6px;color:var(--ac);line-height:1.5}.pj b{display:block;font-size:.95rem;letter-spacing:.06em}.pj span{margin-left:.6em;padding-left:.8em;border-left:1px solid var(--line)}.pj small{font-size:.82rem;color:var(--mut)}
+.st .tg{margin-top:10px}
 .pl{position:sticky;top:16px;z-index:3}
 .pl iframe{display:block;width:100%;height:170px;border:0;border-radius:18px;background:#1c2550;box-shadow:0 12px 30px var(--glow)}
 .pl .note{margin:.6em 0 0}.pl .note a{color:var(--ac);font-weight:700}
@@ -127,9 +129,10 @@ footer a{color:var(--ac)}
 </header>
 <main>
 <nav class="sl" aria-label="曲の一覧"><a class="lk" href="#hoshiumi"><b>星海創世記</b></a><a class="lk" href="#yoru"><b>夜を歩く者</b></a></nav>
-<!-- 曲を増やすときは、この article をまるごと写して、曲のIDと歌詞を入れかえる -->
+<!-- 曲を増やすときは、この article をまるごと写して、曲のIDと歌詞を入れかえる。
+     ELNASHE PROJECT の番号（.pj）は、エルナシュ語の歌だけにつける -->
 <article class="song" id="hoshiumi">
-<header class="st"><h2>星海創世記</h2><p>星々に捧ぐ永遠の祈り</p></header>
+<header class="st"><p class="pj"><b translate="no">ELNASHE PROJECT <span>No.001</span></b><small>エルナシュ語の歌</small></p><h2>星海創世記</h2><p>星々に捧ぐ永遠の祈り</p><ul class="tg" aria-label="タグ"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul></header>
 <div class="pl">
 <iframe src="https://suno.com/embed/fe3cc78b-a5bb-4b82-a096-198d20d81022" title="「星海創世記」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
 <p class="note">うまく鳴らないときは <a href="https://suno.com/song/fe3cc78b-a5bb-4b82-a096-198d20d81022" target="_blank" rel="noopener">Sunoで聴く</a></p>
@@ -186,7 +189,7 @@ footer a{color:var(--ac)}
 </div>
 </article>
 <article class="song" id="yoru">
-<header class="st"><h2>夜を歩く者</h2><p>ことばのない歌声の曲と、オルゴール版</p></header>
+<header class="st"><h2>夜を歩く者</h2><p>ことばのない歌声の曲と、オルゴール版</p><ul class="tg" aria-label="タグ"><li>幻想曲</li><li>ケルト風</li><li>オルゴール版あり</li></ul></header>
 <div class="pl">
 <h3 class="ver">原曲</h3>
 <iframe src="https://suno.com/embed/7cec8637-5b0b-44b6-8c70-dca2651d14a3" title="「夜を歩く者」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
