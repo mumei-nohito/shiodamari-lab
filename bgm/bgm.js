@@ -6,6 +6,7 @@
 "use strict";
 const TRACKS=[
 {id:"hoshiumi",t:"星海創世記",f:"hoshiumi.mp3",s:302},
+{id:"hoshikaeri",t:"星還りの海",f:"hoshikaeri.mp3",s:238},
 {id:"yoru",t:"夜を歩く者",f:"yoru.mp3",s:190},
 {id:"yoru-orgel",t:"夜を歩く者（オルゴール版）",f:"yoru-orgel.mp3",s:195}
 ];

@@ -84,7 +84,7 @@ footer a{color:var(--ac)}
 .song{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 36px;align-items:start}
 .st{grid-column:1/-1;margin:20px 0 22px}.st h2{margin:0;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.4}.st p{margin:.2em 0 0;color:var(--mut)}
 .ses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 56px}
-.se{margin:28px 0 48px}.se>header{margin-bottom:20px;padding-bottom:12px;border-bottom:2px dotted var(--line)}.se h2{margin:0;font-size:1.5rem;line-height:1.5}.se header p{margin:.2em 0 0;color:var(--mut)}
+.se{margin:28px 0 48px}.se>header{margin-bottom:20px;padding-bottom:12px;border-bottom:2px dotted var(--line)}.se h2{margin:0;font-size:1.5rem;line-height:1.5}.se header a{color:var(--ac);font-weight:700}.se.w{grid-column:1/-1}.se header p{margin:.2em 0 0;color:var(--mut)}
 .rk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:36px 40px}
 .rc{display:block;max-width:340px;color:inherit;text-decoration:none}
 .sv{position:relative;margin-right:36px}.sv img{position:relative;display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 12px 30px var(--glow);transition:transform .45s}
@@ -120,10 +120,12 @@ footer a{color:var(--ac)}
 <div class="ses">
 <!-- 曲を増やすとき：曲のフォルダ（hoshiumi/ や yoru/）を写して中身を入れかえ、img/ にジャケットを置いて、下にカードを足す。
      ELNASHE PROJECT の番号は、エルナシュ語の歌だけにつける -->
-<section class="se"><header><h2 translate="no">ELNASHE PROJECT</h2><p>架空の古代語で歌う、幻想音楽のシリーズです。</p></header>
+<section class="se w"><header><h2 translate="no">ELNASHE PROJECT</h2><p>架空の古代語で歌う、幻想音楽のシリーズです。<a href="elnashe/">エルナシュ語の辞書</a></p></header>
 <div class="rk"><a class="rc rv" id="hoshiumi" href="hoshiumi/" style="--lb:#d9b566"><div class="sv"><img src="img/hoshiumi.jpg" width="760" height="760" alt=""></div>
-<span class="no">No.001</span><h3>星海創世記</h3><p>星々に捧ぐ永遠の祈り</p><ul class="tg"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul><span class="go">聴きにいく</span></a></div></section>
-<section class="se"><header><h2>そのほかの歌</h2><p>シリーズの外で生まれた、それぞれの物語です。</p></header>
+<span class="no">No.001</span><h3>星海創世記</h3><p>星々に捧ぐ永遠の祈り</p><ul class="tg"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul><span class="go">聴きにいく</span></a>
+<a class="rc rv" id="hoshikaeri" href="hoshikaeri/" style="--lb:#e6c274"><div class="sv"><img src="img/hoshikaeri.jpg" width="760" height="760" alt=""></div>
+<span class="no">No.002</span><h3>星還りの海</h3><p translate="no">Sera Oruana Vale</p><ul class="tg"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul><span class="go">聴きにいく</span></a></div></section>
+<section class="se w"><header><h2>そのほかの歌</h2><p>シリーズの外で生まれた、それぞれの物語です。</p></header>
 <div class="rk"><a class="rc rv" id="yoru" href="yoru/" style="--lb:#b9bfd6"><div class="sv"><img src="img/yoru.jpg" width="760" height="760" alt=""></div>
 <h3>夜を歩く者</h3><p>ことばのない歌声の曲と、オルゴール版</p><ul class="tg"><li>幻想曲</li><li>ケルト風</li><li>オルゴール版あり</li></ul><span class="go">聴きにいく</span></a></div></section>
 </div>
