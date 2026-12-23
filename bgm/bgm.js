@@ -87,7 +87,7 @@ setInterval(()=>{
  suno=now;
 },300);
 /* ボタンの置き場所。ページごとに <script> の属性で決める
-   data-side="left"：左下に置く／data-stack：縦に並べる／data-lift="28"：その分だけ上げる
+   data-side="left"：左下に置く／data-stack：縦に並べる／data-top：広い画面では左上に縦で置く／data-lift="28"：その分だけ上げる
    data-above=".nav"：下に固定された部品があれば、その上によける */
 let pos={},lifted=-1;
 function place(){
@@ -98,7 +98,7 @@ function place(){
 }
 setInterval(()=>{if(pos.above&&!document.hidden)place()},400);
 function arrive(p,ps){
- pos=ps||{};W.classList.toggle("lf",pos.side=="left");W.classList.toggle("vt","stack" in pos);place();
+ pos=ps||{};W.classList.toggle("lf",pos.side=="left");W.classList.toggle("vt","stack" in pos);W.classList.toggle("tp","top" in pos);place();
  if(p!=here){here=p;const h=/\/karakuri\/$/.test(p)?"からくり音楽堂にいるあいだは、お休み中です。":"";if(h!=hush){hush=h;if(want)return apply()}}
  draw();
 }
@@ -118,6 +118,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .bar:hover,.bar:focus-within,.on .bar,.op .bar{opacity:1}
 .bar button{width:42px;height:42px;display:grid;place-items:center;border-radius:999px}
 .bar button+button{width:34px;border-radius:0 999px 999px 0;margin-left:-6px}
+@media (min-width:700px){.w.tp{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;right:auto;left:calc(6px + env(safe-area-inset-left,0px));align-items:flex-start;flex-direction:column-reverse}.tp .bar{flex-direction:column}.tp .bar button+button{width:42px;height:34px;margin:-6px 0 0;border-radius:0 0 999px 999px}}
 .vt .bar{flex-direction:column}.vt .bar button+button{width:42px;height:34px;margin:-6px 0 0;border-radius:0 0 999px 999px}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .sp path:first-child{fill:currentColor}.on .sp{color:#7fe3ea}
