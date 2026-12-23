@@ -83,24 +83,15 @@ footer{position:relative;z-index:1;text-align:center;font-size:.82rem;color:var(
 footer a{color:var(--ac)}
 .song{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 36px;align-items:start}
 .st{grid-column:1/-1;margin:20px 0 22px}.st h2{margin:0;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.4}.st p{margin:.2em 0 0;color:var(--mut)}
-.sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.song+.song{margin-top:36px;padding-top:28px;border-top:2px dotted var(--line)}.song+.back{margin-top:20px}
-.ver{margin:18px 0 8px;font-size:1rem}.ver:first-child{margin-top:0}
-.pl{position:sticky;top:16px;z-index:3}
-.pl iframe{display:block;width:100%;height:170px;border:0;border-radius:18px;background:#1c2550;box-shadow:0 12px 30px var(--glow)}
-.pl .note{margin:.6em 0 0}.pl .note a{color:var(--ac);font-weight:700}
-.gl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
-.gl dt{font-style:italic;font-family:Georgia,"Times New Roman",serif;font-size:1.1rem;color:var(--ac);line-height:1.4}.gl dd{margin:0;font-size:.88rem}
-.gl small{display:block;color:var(--mut);line-height:1.4}
-.gb{margin-top:20px}
-.lyh{display:flex;justify-content:flex-end;margin-bottom:6px}
-.sw3{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}.sw3 input{width:18px;height:18px;accent-color:var(--ac);margin:0}
-.vs{margin:0 0 38px}.vs h3{margin:0 0 10px;font-size:.85rem;color:var(--ac);font-weight:700}
-.vs p{margin:0 0 1.3em}.ln{display:block;font-size:1.06rem;line-height:2}
-.cl{font-family:Georgia,"Times New Roman",serif;font-size:1.22rem;color:var(--ac);line-height:1.5}
-.ja{display:block;font-size:.84rem;color:var(--mut);line-height:1.5;margin-bottom:.5em}
-.noja .ja{display:none}
-@media (max-width:760px){.song{grid-template-columns:minmax(0,1fr)}.pl{position:static}.gb{margin-bottom:26px}}
+.ses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 56px}
+.se{margin:28px 0 48px}.se>header{margin-bottom:20px;padding-bottom:12px;border-bottom:2px dotted var(--line)}.se h2{margin:0;font-size:1.5rem;line-height:1.5}.se header p{margin:.2em 0 0;color:var(--mut)}
+.rk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:36px 40px}
+.rc{display:block;max-width:340px;color:inherit;text-decoration:none}
+.sv{position:relative;margin-right:36px}.sv img{position:relative;display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 12px 30px var(--glow);transition:transform .45s}
+.sv::before{content:"";position:absolute;inset:4%;border-radius:50%;transform:translateX(13%);transition:transform .6s;background:radial-gradient(circle,var(--lb) 0 17%,#0c0e16 17.5% 19%,#343a4c 20% 40%,#262b3a 41% 66%,#3a4054 67% 94%,#5a627a 95%);box-shadow:0 6px 16px rgba(0,20,40,.35)}
+.rc:hover .sv::before,.rc:focus-visible .sv::before{transform:translateX(19%) rotate(40deg)}.rc:hover img,.rc:focus-visible img{transform:translateX(-4px)}
+.no{display:block;margin-top:16px;font-size:.88rem;font-weight:700;color:var(--ac);line-height:1.4}
+.rc h3{margin:14px 0 0;font-size:1.4rem;line-height:1.4}.no+h3{margin-top:2px}.rc p{margin:.2em 0 0;font-size:.95rem;color:var(--mut)}.rc .go{display:block}
 </style></head>
 <body>
 <div id="bub" aria-hidden="true"></div>
@@ -117,7 +108,7 @@ footer a{color:var(--ac)}
 <div class="bar"><a class="home" href="../">← 潮だまり工房</a><select id="th" aria-label="表示モード"></select></div>
 <div class="in"><p class="eyebrow">SONGS</p>
 <h1>うたの潮だまり</h1>
-<p class="lead">AIと一緒に作った歌を、歌詞といっしょに置いておく場所です。流しながら、ゆっくり眺めていってください。</p></div>
+<p class="lead">AIと一緒に作った歌を置いておく場所です。気になるジャケットから、それぞれの世界へどうぞ。</p></div>
 <svg class="sw s1" viewBox="0 0 100 100" aria-hidden="true"><use href="#fish"/></svg>
 <svg class="jl" viewBox="0 0 100 100" aria-hidden="true"><use href="#jelly"/></svg>
 <div class="wave" aria-hidden="true">
@@ -126,82 +117,16 @@ footer a{color:var(--ac)}
 </div>
 </header>
 <main>
-<nav class="sl" aria-label="曲の一覧"><a class="lk" href="#hoshiumi"><b>星海創世記</b></a><a class="lk" href="#yoru"><b>夜を歩く者</b></a></nav>
-<!-- 曲を増やすときは、この article をまるごと写して、曲のIDと歌詞を入れかえる -->
-<article class="song" id="hoshiumi">
-<header class="st"><h2>星海創世記</h2><p>星々に捧ぐ永遠の祈り</p></header>
-<div class="pl">
-<iframe src="https://suno.com/embed/fe3cc78b-a5bb-4b82-a096-198d20d81022" title="「星海創世記」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
-<p class="note">うまく鳴らないときは <a href="https://suno.com/song/fe3cc78b-a5bb-4b82-a096-198d20d81022" target="_blank" rel="noopener">Sunoで聴く</a></p>
-<section class="box gb"><h2>エルナシュ語の小さな辞書</h2><dl class="gl"><div><dt translate="no">Al</dt><dd><small>アル</small>原初</dd></div><div><dt translate="no">Vaina</dt><dd><small>ヴァイナ</small>光</dd></div><div><dt translate="no">Orua</dt><dd><small>オルア</small>天穹</dd></div><div><dt translate="no">Sera</dt><dd><small>セラ</small>星</dd></div><div><dt translate="no">Milea</dt><dd><small>ミレア</small>生命</dd></div><div><dt translate="no">Arei</dt><dd><small>アレイ</small>世界</dd></div><div><dt translate="no">Serna</dt><dd><small>セルナ</small>祝福</dd></div><div><dt translate="no">Taren</dt><dd><small>タレン</small>時</dd></div><div><dt translate="no">Nashe</dt><dd><small>ナシェ</small>記憶</dd></div><div><dt translate="no">Shel</dt><dd><small>シェル</small>魂</dd></div><div><dt translate="no">Eshera</dt><dd><small>エシェラ</small>祈り</dd></div><div><dt translate="no">Elui</dt><dd><small>エルイ</small>歌</dd></div><div><dt translate="no">Raune</dt><dd><small>ラウネ</small>永遠</dd></div><div><dt translate="no">Veria</dt><dd><small>ヴェリア</small>夜明け</dd></div></dl><p class="note">星々や世界のはじまりを記録し、祈りとして歌い継がれてきた古代の言葉――という設定の、架空の言語です。</p></section>
+<div class="ses">
+<!-- 曲を増やすとき：曲のフォルダ（hoshiumi/ や yoru/）を写して中身を入れかえ、img/ にジャケットを置いて、下にカードを足す。
+     ELNASHE PROJECT の番号は、エルナシュ語の歌だけにつける -->
+<section class="se"><header><h2 translate="no">ELNASHE PROJECT</h2><p>架空の古代語で歌う、幻想音楽のシリーズです。</p></header>
+<div class="rk"><a class="rc rv" id="hoshiumi" href="hoshiumi/" style="--lb:#d9b566"><div class="sv"><img src="img/hoshiumi.jpg" width="760" height="760" alt=""></div>
+<span class="no">No.001</span><h3>星海創世記</h3><p>星々に捧ぐ永遠の祈り</p><ul class="tg"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul><span class="go">聴きにいく</span></a></div></section>
+<section class="se"><header><h2>そのほかの歌</h2><p>シリーズの外で生まれた、それぞれの物語です。</p></header>
+<div class="rk"><a class="rc rv" id="yoru" href="yoru/" style="--lb:#b9bfd6"><div class="sv"><img src="img/yoru.jpg" width="760" height="760" alt=""></div>
+<h3>夜を歩く者</h3><p>ことばのない歌声の曲と、オルゴール版</p><ul class="tg"><li>幻想曲</li><li>ケルト風</li><li>オルゴール版あり</li></ul><span class="go">聴きにいく</span></a></div></section>
 </div>
-<div class="ly" id="ly">
-<div class="lyh"><label class="sw3"><input type="checkbox" id="ja" checked>ことばの意味を表示</label></div>
-<section class="vs"><h3>はじまり</h3>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al…</i><small class="ja">原初よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Orua…</i><small class="ja">天穹よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera… Elui…</i><small class="ja">祈りよ…歌よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune…</i><small class="ja">永遠よ…</small></span></p>
-</section>
-<section class="vs"><h3>1番</h3>
-<p><span class="ln">何もない世界の果て</span><span class="ln">音もなく　時もなく</span><span class="ln">深い闇のその向こう</span><span class="ln">まだ名もない夢が眠る</span></p>
-<p><span class="ln">ひとしずくの願いさえ</span><span class="ln">届く場所のない静寂に</span><span class="ln">遠い彼方　かすかな声</span><span class="ln">新しい朝を呼んだ</span></p>
-</section>
-<section class="vs"><h3>サビ前</h3>
-<p><span class="ln">原初の光よ</span><span class="ln">閉ざされた夜を越えて</span><span class="ln">その輝きを今</span><span class="ln">世界のすべてに</span></p>
-</section>
-<section class="vs"><h3>サビ</h3>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina… Vaina…</i><small class="ja">光よ…光よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al e Vaina…</i><small class="ja">原初の光よ…</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i><small class="ja">星々よ、天穹に輝け</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i></span></p>
-<p><span class="ln">星よ　星よ　空に満ちて</span><span class="ln">永遠の光を紡いで</span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Milea… Milea…</i><small class="ja">生命よ…生命よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Arei e Serna…</i><small class="ja">世界に祝福を…</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i><small class="ja">永遠に響き続ける祈りの歌</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i></span></p>
-</section>
-<section class="vs"><h3>2番</h3>
-<p><span class="ln">光は海に降り注ぎ</span><span class="ln">青き命を呼び覚ます</span><span class="ln">風は羽根を広げながら</span><span class="ln">まだ見ぬ空へと旅立つ</span></p>
-<p><span class="ln">幾千もの時を越え</span><span class="ln">小さな命が歌い出す</span><span class="ln">その声は星へと届き</span><span class="ln">祈りとなって空を巡る</span></p>
-</section>
-<section class="vs"><h3>サビ前</h3>
-<p><span class="ln">忘れないで</span><span class="ln">最初に生まれたあの光</span><span class="ln">幾つ夜を越えても</span><span class="ln">胸の奥にある</span></p>
-</section>
-<section class="vs"><h3>サビ</h3>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina… Vaina…</i><small class="ja">光よ…光よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al e Vaina…</i><small class="ja">原初の光よ…</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i><small class="ja">星々よ、天穹に輝け</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i></span></p>
-<p><span class="ln">星よ　星よ　空に満ちて</span><span class="ln">この世界を照らし続けて</span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Milea… Milea…</i><small class="ja">生命よ…生命よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Arei e Serna…</i><small class="ja">世界に祝福を…</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i><small class="ja">永遠に響き続ける祈りの歌</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i></span></p>
-</section>
-<section class="vs"><h3>間奏のうた</h3>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Taren… Taren…</i><small class="ja">時よ…時よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Nashe e Shel…</i><small class="ja">魂に刻まれた記憶…</small></span></p>
-<p><span class="ln">時の流れに消えぬもの</span><span class="ln">名もなき祈りの記憶</span><span class="ln">遠く離れた星々も</span><span class="ln">同じ光を見つめている</span></p>
-</section>
-<section class="vs"><h3>最後のサビ</h3>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina! Vaina!</i><small class="ja">光よ！光よ！</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al e Vaina!</i><small class="ja">原初の光よ！</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i><small class="ja">星々よ、天穹に輝け</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i></span></p>
-<p><span class="ln">星よ　星よ　永遠に輝け</span><span class="ln">幾千の命を抱いて</span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Milea! Milea!</i><small class="ja">生命よ！生命よ！</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Arei e Serna!</i><small class="ja">世界に祝福を！</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i><small class="ja">永遠に響き続ける祈りの歌</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Veria… Veria…</i><small class="ja">夜明けよ…夜明けよ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune e Veria…</i><small class="ja">永遠なる夜明け…</small></span></p>
-<p><span class="ln">夜明けは巡り　世界は生まれる</span><span class="ln">終わりなき星の海へ</span></p>
-</section>
-<section class="vs"><h3>おわり</h3>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera…</i><small class="ja">祈りよ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Elui…</i><small class="ja">歌よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune…</i><small class="ja">永遠よ…</small></span></p>
-<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Veria…</i><small class="ja">夜明けよ…</small></span></p>
-</section>
-<p class="note">作詞：チャッピー（ChatGPT）／作曲・歌：Suno／企画：無銘</p>
-</div>
-</article>
-<article class="song" id="yoru">
-<header class="st"><h2>夜を歩く者</h2><p>ことばのない歌声の曲と、オルゴール版</p></header>
-<div class="pl">
-<h3 class="ver">原曲</h3>
-<iframe src="https://suno.com/embed/7cec8637-5b0b-44b6-8c70-dca2651d14a3" title="「夜を歩く者」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
-<p class="note">うまく鳴らないときは <a href="https://suno.com/song/7cec8637-5b0b-44b6-8c70-dca2651d14a3" target="_blank" rel="noopener">Sunoで聴く</a></p>
-<h3 class="ver">オルゴール版</h3>
-<iframe src="https://suno.com/embed/aad19d0e-1239-49c5-914c-55ac53d38d92" title="「夜を歩く者 オルゴール版」の再生プレイヤー（Suno）" loading="lazy" allow="autoplay; encrypted-media"></iframe>
-<p class="note">うまく鳴らないときは <a href="https://suno.com/song/aad19d0e-1239-49c5-914c-55ac53d38d92" target="_blank" rel="noopener">Sunoで聴く</a></p>
-</div>
-<div class="ly">
-<section class="vs"><h3>ことばのない歌声</h3><p><span class="ln"><i class="cl" translate="no">Ah— eya—</i></span><span class="ln"><i class="cl" translate="no">Eya, ah—</i></span><span class="ln"><i class="cl" translate="no">Ooh— eya— ah—</i></span></p></section>
-<section class="vs"><h3>遠くから聞こえる詠唱</h3><p><span class="ln"><i class="cl" translate="no">Eya— eya—</i></span><span class="ln"><i class="cl" translate="no">Ah— yaa—</i></span><span class="ln"><i class="cl" translate="no">Eya, ooh— ah—</i></span></p></section>
-<section class="vs"><h3>ことばのない歌声</h3><p><span class="ln"><i class="cl" translate="no">Ah—</i></span><span class="ln"><i class="cl" translate="no">Eya— ah—</i></span><span class="ln"><i class="cl" translate="no">Ooh—</i></span></p></section>
-<p class="note">作曲・歌：Suno／企画：無銘</p>
-</div>
-</article>
 <a class="back" href="../">← ツール一覧にもどる</a>
 </main>
 <footer>潮だまり工房　ひとつずつ、増やしています。</footer>
@@ -219,6 +144,5 @@ window.addEventListener("storage",e=>{if(e.key===TK||e.key===null)syncTheme()});
 window.addEventListener("focus",syncTheme);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncTheme()});
 TM.forEach(v=>{const o=document.createElement("option");o.value=v;$("#th").append(o)});$("#th").onchange=()=>{tm=$("#th").value;try{localStorage.setItem(TK,tm)}catch(e){}tmu()};tmu();
-$("#ja").onchange=e=>$("#ly").classList.toggle("noja",!e.target.checked);$("#ly").classList.toggle("noja",!$("#ja").checked);
 </script><script src="../bgm/bgm.js" defer></script>
 </body></html>

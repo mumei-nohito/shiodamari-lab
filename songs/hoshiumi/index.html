@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星海創世記｜うたの潮だまり</title>
+<meta name="description" content="エルナシュ語の歌 ELNASHE PROJECT No.001。何もない闇に光が生まれ、星と命が満ちて、夜明けへ向かう創世の歌。">
+<meta property="og:title" content="星海創世記｜うたの潮だまり"><meta property="og:description" content="エルナシュ語の歌 ELNASHE PROJECT No.001。何もない闇に光が生まれ、星と命が満ちて、夜明けへ向かう創世の歌。">
+<meta property="og:image" content="https://mumei-nohito.github.io/shiodamari-lab/songs/img/hoshiumi.jpg"><meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a1c;--bg2:#121c48;--fg:#f4f1ea;--mut:#b9c5e6;--ac:#f3d79a;--line:rgba(243,215,154,.4);--p:0}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--fg);font:500 1rem/1.9 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow-x:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+a{color:var(--ac)}:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:4px}
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.scene>*{position:absolute}
+.bar,.song,footer{width:min(1040px,100% - 40px);margin:0 auto}
+.bar{padding:18px 0}.bar a{color:var(--fg);text-decoration:none;opacity:.85}.bar a:hover{opacity:1;text-decoration:underline}
+.song{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0 72px;align-items:start}
+.pl{position:sticky;top:24px}
+.jk{display:block;width:min(100%,50vh);min-width:220px;aspect-ratio:1;height:auto;margin:0 auto 20px;border-radius:6px}
+iframe{display:block;width:100%;height:170px;border:0;border-radius:14px;background:var(--bg2)}
+.note{margin:.7em 0 0;font-size:.88rem;color:var(--mut)}
+h1{margin:0;font-weight:700;font-size:clamp(2.5rem,6.2vw,4.4rem);line-height:1.25}
+.sub{margin:.3em 0 0;font-size:1.15rem;color:var(--mut)}
+.tg{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.tg li{font-size:.85rem;line-height:1.9;color:var(--ac);border:1px solid var(--line);border-radius:999px;padding:0 .95em}
+.vs{margin:0 0 72px}.vs h2{margin:0 0 14px;font-size:.92rem;font-weight:500;color:var(--mut)}
+.vs p{margin:0 0 1.5em}.ln{display:block;font-size:1.18rem;line-height:2.1}
+.cl{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:500;font-size:1.65rem;line-height:1.4;color:var(--ac)}
+.ja{display:block;font-size:.92rem;line-height:1.6;color:var(--mut);margin-bottom:.5em}
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity 1.3s,transform 1.3s}.js .rv.on{opacity:1;transform:none}
+footer{padding:20px 0 96px;color:var(--mut);font-size:.92rem}.more{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:10px}
+@media (max-width:820px){.song{grid-template-columns:minmax(0,1fr)}.tt{order:-1}.pl{position:static;margin:28px 0 56px}.jk{width:min(100%,340px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+body{text-shadow:0 1px 10px rgba(4,9,28,.75)}
+.night{inset:0;background:linear-gradient(#081236,#142a6c 55%,#2d4f9e 78%,#0b1a49 78.1%,#071130);opacity:calc(.35 + var(--p)*.65)}
+.dawn{inset:0 0 22% 0;background:radial-gradient(46% 62% at 50% 100%,rgba(255,240,200,.95),rgba(255,205,140,.6) 30%,rgba(240,140,130,.25) 62%,transparent),linear-gradient(transparent 30%,rgba(150,90,170,.35) 62%,rgba(238,140,140,.6) 86%,rgba(255,205,150,.85));opacity:clamp(0,calc((var(--p) - .5)*2),1)}
+.glow{left:50%;top:78%;width:min(420px,70vw);height:22%;transform:translateX(-50%);background:radial-gradient(50% 100% at 50% 0,rgba(255,226,170,.9),rgba(255,180,140,.35) 50%,transparent);-webkit-mask:repeating-linear-gradient(#000 0 5px,transparent 8px 11px);mask:repeating-linear-gradient(#000 0 5px,transparent 8px 11px);opacity:clamp(0,calc((var(--p) - .5)*2),1)}
+.line{left:0;right:0;top:78%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,236,196,.9),transparent);opacity:calc(.12 + var(--p)*.88)}
+#sky{inset:0;width:100%;height:100%}
+.fe{width:34px;height:34px;top:-60px;opacity:.42;animation:fall 34s linear infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(60px,28vh) rotate(50deg)}50%{transform:translate(-20px,56vh) rotate(10deg)}75%{transform:translate(50px,84vh) rotate(70deg)}100%{transform:translate(0,115vh) rotate(30deg)}}
+.disc{position:relative}.orb{position:absolute;left:50%;top:0;width:min(130%,64vh);aspect-ratio:1;transform:translate(-50%,-11%);color:var(--ac);opacity:.55;pointer-events:none;z-index:-1}.orb g{transform-origin:200px 200px;animation:turn 120s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.jk{box-shadow:0 0 0 1px rgba(243,215,154,.5),0 20px 60px rgba(60,100,220,.45)}
+.tt{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
+.pj{margin:0 0 14px;line-height:1.5}.pj b{display:block;font:600 1.35rem/1.4 "Cormorant Garamond",Georgia,serif;letter-spacing:.08em;color:var(--ac)}.pj span{margin-left:.7em;padding-left:.8em;border-left:1px solid var(--line)}.pj small{font-size:.92rem;color:var(--mut)}
+.sw{position:sticky;top:14px;z-index:2;display:flex;width:max-content;max-width:100%;margin:0 0 34px auto;align-items:center;gap:8px;font-size:.92rem;line-height:1.5;padding:8px 16px;border-radius:999px;background:rgba(8,16,48,.82);border:1px solid var(--line);cursor:pointer}.sw input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.noja .ja{display:none}
+.dic{padding:28px;border:1px solid var(--line);border-radius:6px;background:rgba(7,14,42,.8);text-shadow:none}.dic h2{margin:0 0 18px;font-size:1.35rem;line-height:1.5}
+.gl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 14px}.gl dt{font:italic 500 1.5rem/1.3 "Cormorant Garamond",Georgia,serif;color:var(--ac)}.gl dd{margin:0;line-height:1.6}.gl small{display:block;font-size:.82rem;color:var(--mut);line-height:1.4}
+footer{padding-top:62vh}
+@media (max-width:820px){.pj b{font-size:1.12rem;white-space:nowrap}footer{padding-bottom:60px}.ly{display:contents}.tt{order:-1;min-height:0;padding:4vh 0 0}.sw{margin-left:0}.orb{display:none}}
+@media (prefers-reduced-motion:reduce){.fe{display:none}}
+</style></head>
+<body>
+<div class="scene" aria-hidden="true"><div class="night"></div><div class="dawn"></div><div class="glow"></div><div class="line"></div><canvas id="sky"></canvas>
+<svg class="fe" viewBox="0 0 62 62" style="left:8%;animation-delay:-4s;animation-duration:38s"><path d="M4 58C10 34 30 12 58 4 54 30 36 50 14 56L30 32 9 57Z" fill="#dfe8ff"/></svg><svg class="fe" viewBox="0 0 62 62" style="left:46%;animation-delay:-22s;animation-duration:44s"><path d="M4 58C10 34 30 12 58 4 54 30 36 50 14 56L30 32 9 57Z" fill="#dfe8ff"/></svg><svg class="fe" viewBox="0 0 62 62" style="left:78%;animation-delay:-13s;animation-duration:34s"><path d="M4 58C10 34 30 12 58 4 54 30 36 50 14 56L30 32 9 57Z" fill="#dfe8ff"/></svg><svg class="fe" viewBox="0 0 62 62" style="left:93%;animation-delay:-31s;animation-duration:48s"><path d="M4 58C10 34 30 12 58 4 54 30 36 50 14 56L30 32 9 57Z" fill="#dfe8ff"/></svg>
+</div>
+<nav class="bar"><a href="../">← うたの潮だまり</a></nav>
+<main class="song">
+<div class="pl"><div class="disc"><svg class="orb" viewBox="0 0 400 400"><g fill="none" stroke="currentColor"><circle cx="200" cy="200" r="196"/><ellipse cx="200" cy="200" rx="196" ry="150" transform="rotate(35 200 200)" opacity=".6"/><path d="M200 -8L203.500 .5 212 4 203.500 7.500 200 16 196.500 7.500 188 4 196.500 .5Z" fill="currentColor" stroke="none"/><path d="M200 384L203 393 212 396 203 399 200 408 197 399 188 396 197 393Z" fill="currentColor" stroke="none"/></g></svg>
+<img class="jk" src="../img/hoshiumi.jpg" width="760" height="760" alt="「星海創世記」のジャケット。星空の下、海に立つ白い遺跡と、水平線の夜明け"></div>
+<iframe src="https://suno.com/embed/fe3cc78b-a5bb-4b82-a096-198d20d81022" title="「星海創世記」の再生プレイヤー（Suno）" allow="autoplay; encrypted-media"></iframe>
+<p class="note">うまく鳴らないときは <a href="https://suno.com/song/fe3cc78b-a5bb-4b82-a096-198d20d81022" target="_blank" rel="noopener">Sunoで聴く</a></p></div>
+<div class="ly" id="ly">
+<header class="tt"><p class="pj"><b translate="no">ELNASHE PROJECT <span>No.001</span></b><small>エルナシュ語の歌</small></p>
+<h1>星海創世記</h1><p class="sub">星々に捧ぐ永遠の祈り</p>
+<ul class="tg" aria-label="タグ"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul></header>
+<label class="sw"><input type="checkbox" id="ja" checked>ことばの意味を表示</label>
+<section class="vs rv"><h2>はじまり</h2>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al…</i><small class="ja">原初よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Orua…</i><small class="ja">天穹よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera… Elui…</i><small class="ja">祈りよ…歌よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune…</i><small class="ja">永遠よ…</small></span></p>
+</section>
+<section class="vs rv"><h2>1番</h2>
+<p><span class="ln">何もない世界の果て</span><span class="ln">音もなく　時もなく</span><span class="ln">深い闇のその向こう</span><span class="ln">まだ名もない夢が眠る</span></p>
+<p><span class="ln">ひとしずくの願いさえ</span><span class="ln">届く場所のない静寂に</span><span class="ln">遠い彼方　かすかな声</span><span class="ln">新しい朝を呼んだ</span></p>
+</section>
+<section class="vs rv"><h2>サビ前</h2>
+<p><span class="ln">原初の光よ</span><span class="ln">閉ざされた夜を越えて</span><span class="ln">その輝きを今</span><span class="ln">世界のすべてに</span></p>
+</section>
+<section class="vs rv"><h2>サビ</h2>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina… Vaina…</i><small class="ja">光よ…光よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al e Vaina…</i><small class="ja">原初の光よ…</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i><small class="ja">星々よ、天穹に輝け</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i></span></p>
+<p><span class="ln">星よ　星よ　空に満ちて</span><span class="ln">永遠の光を紡いで</span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Milea… Milea…</i><small class="ja">生命よ…生命よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Arei e Serna…</i><small class="ja">世界に祝福を…</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i><small class="ja">永遠に響き続ける祈りの歌</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i></span></p>
+</section>
+<section class="vs rv"><h2>2番</h2>
+<p><span class="ln">光は海に降り注ぎ</span><span class="ln">青き命を呼び覚ます</span><span class="ln">風は羽根を広げながら</span><span class="ln">まだ見ぬ空へと旅立つ</span></p>
+<p><span class="ln">幾千もの時を越え</span><span class="ln">小さな命が歌い出す</span><span class="ln">その声は星へと届き</span><span class="ln">祈りとなって空を巡る</span></p>
+</section>
+<section class="vs rv"><h2>サビ前</h2>
+<p><span class="ln">忘れないで</span><span class="ln">最初に生まれたあの光</span><span class="ln">幾つ夜を越えても</span><span class="ln">胸の奥にある</span></p>
+</section>
+<section class="vs rv"><h2>サビ</h2>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina… Vaina…</i><small class="ja">光よ…光よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al e Vaina…</i><small class="ja">原初の光よ…</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i><small class="ja">星々よ、天穹に輝け</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i></span></p>
+<p><span class="ln">星よ　星よ　空に満ちて</span><span class="ln">この世界を照らし続けて</span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Milea… Milea…</i><small class="ja">生命よ…生命よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Arei e Serna…</i><small class="ja">世界に祝福を…</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i><small class="ja">永遠に響き続ける祈りの歌</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i></span></p>
+</section>
+<section class="vs rv"><h2>間奏のうた</h2>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Taren… Taren…</i><small class="ja">時よ…時よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Nashe e Shel…</i><small class="ja">魂に刻まれた記憶…</small></span></p>
+<p><span class="ln">時の流れに消えぬもの</span><span class="ln">名もなき祈りの記憶</span><span class="ln">遠く離れた星々も</span><span class="ln">同じ光を見つめている</span></p>
+</section>
+<section class="vs rv"><h2>最後のサビ</h2>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina! Vaina!</i><small class="ja">光よ！光よ！</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al e Vaina!</i><small class="ja">原初の光よ！</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i><small class="ja">星々よ、天穹に輝け</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Serari Oruana Vale</i></span></p>
+<p><span class="ln">星よ　星よ　永遠に輝け</span><span class="ln">幾千の命を抱いて</span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Milea! Milea!</i><small class="ja">生命よ！生命よ！</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Arei e Serna!</i><small class="ja">世界に祝福を！</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i><small class="ja">永遠に響き続ける祈りの歌</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera Elui Raune</i></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Veria… Veria…</i><small class="ja">夜明けよ…夜明けよ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune e Veria…</i><small class="ja">永遠なる夜明け…</small></span></p>
+<p><span class="ln">夜明けは巡り　世界は生まれる</span><span class="ln">終わりなき星の海へ</span></p>
+</section>
+<section class="vs rv"><h2>おわり</h2>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera…</i><small class="ja">祈りよ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Elui…</i><small class="ja">歌よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune…</i><small class="ja">永遠よ…</small></span></p>
+<p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Veria…</i><small class="ja">夜明けよ…</small></span></p>
+</section>
+<section class="dic rv"><h2>エルナシュ語の小さな辞書</h2><dl class="gl"><div><dt translate="no">Al</dt><dd><small>アル</small>原初</dd></div><div><dt translate="no">Vaina</dt><dd><small>ヴァイナ</small>光</dd></div><div><dt translate="no">Orua</dt><dd><small>オルア</small>天穹</dd></div><div><dt translate="no">Sera</dt><dd><small>セラ</small>星</dd></div><div><dt translate="no">Milea</dt><dd><small>ミレア</small>生命</dd></div><div><dt translate="no">Arei</dt><dd><small>アレイ</small>世界</dd></div><div><dt translate="no">Serna</dt><dd><small>セルナ</small>祝福</dd></div><div><dt translate="no">Taren</dt><dd><small>タレン</small>時</dd></div><div><dt translate="no">Nashe</dt><dd><small>ナシェ</small>記憶</dd></div><div><dt translate="no">Shel</dt><dd><small>シェル</small>魂</dd></div><div><dt translate="no">Eshera</dt><dd><small>エシェラ</small>祈り</dd></div><div><dt translate="no">Elui</dt><dd><small>エルイ</small>歌</dd></div><div><dt translate="no">Raune</dt><dd><small>ラウネ</small>永遠</dd></div><div><dt translate="no">Veria</dt><dd><small>ヴェリア</small>夜明け</dd></div></dl><p class="note">星々や世界のはじまりを記録し、祈りとして歌い継がれてきた古代の言葉――という設定の、架空の言語です。</p></section>
+</div>
+</main>
+<footer><p>作詞：チャッピー（ChatGPT）／作曲・歌：Suno／企画：無銘</p><div class="more"><a href="../">← うたの潮だまりにもどる</a><a href="../yoru/">夜を歩く者 を聴く →</a></div></footer>
+<script>
+document.documentElement.classList.add("js");
+const $=s=>document.querySelector(s),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"}):null;
+document.querySelectorAll(".rv").forEach(e=>io?io.observe(e):e.classList.add("on"));
+/* p：ページをどこまで読んだか（0〜1）。背景はこの数字に合わせて変わる */
+let p=0;function prog(){const h=document.documentElement;p=Math.min(1,Math.max(0,scrollY/Math.max(1,h.scrollHeight-innerHeight)));h.style.setProperty("--p",p.toFixed(4))}
+addEventListener("scroll",prog,{passive:true});addEventListener("resize",prog);prog();
+$("#ja").onchange=e=>$("#ly").classList.toggle("noja",!e.target.checked);$("#ly").classList.toggle("noja",!$("#ja").checked);
+/* 星空：読み進めるほど星が増える。星どうしは近づけすぎず、まばらに置く */
+{const c=$("#sky"),x=c.getContext("2d");let W,H,S=[],sh=null,next=5000,last=0;
+function lay(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);S=[];const n=Math.min(80,Math.round(W*H/13000)),g=Math.sqrt(W*H/n)*.62;
+ for(let t=0;S.length<n&&t<n*40;t++){const a={x:Math.random()*W,y:Math.random()*H*.76,r:.6+Math.random()*1.1,k:Math.random()*6.3,v:.4+Math.random()*.9};if(S.every(b=>Math.hypot(a.x-b.x,a.y-b.y)>g))S.push(a)}
+ S.forEach((s,i)=>{s.big=i%11==5;s.f=i/S.length});draw(0)}
+function draw(t){x.clearRect(0,0,W,H);for(const s of S){const vis=Math.min(1,Math.max(0,(.3+p*.85-s.f)*7));if(!vis)continue;const a=vis*(.62+.38*Math.sin(t/1000*s.v+s.k));x.globalAlpha=a;
+ if(s.big){const r=6+s.r*5;x.fillStyle="#ffe9bd";x.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,m=i%2?r*.13:(i%4?r*.6:r);x.lineTo(s.x+Math.sin(q)*m,s.y-Math.cos(q)*m)}x.fill()}
+ else{x.fillStyle="#e6edff";x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}}
+ if(sh){const q=(t-sh.t)/1100;if(q>1)sh=null;else{const X=sh.x-q*W*.3,Y=sh.y+q*H*.22,g=x.createLinearGradient(X,Y,X+W*.09,Y-H*.066);g.addColorStop(0,"#fff");g.addColorStop(1,"rgba(255,255,255,0)");x.globalAlpha=Math.sin(q*Math.PI);x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y);x.lineTo(X+W*.09,Y-H*.066);x.stroke()}}
+ x.globalAlpha=1}
+function loop(t){if(t-last>40){last=t;if(!sh&&t>next){sh={t,x:W*(.45+Math.random()*.5),y:H*Math.random()*.3};next=t+9000+Math.random()*9000}draw(t)}requestAnimationFrame(loop)}
+let lw=0;addEventListener("resize",()=>{if(innerWidth!=lw||innerHeight>H){lw=innerWidth;lay()}});lay();lw=innerWidth;if(still)addEventListener("scroll",()=>draw(0),{passive:true});else requestAnimationFrame(loop)}
+</script>
+<script src="../../bgm/bgm.js" defer></script>
+</body></html>
