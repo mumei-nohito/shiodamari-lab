@@ -1753,4 +1753,5 @@ function ph(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,n=Math.floor((
 function tmu(){const r=document.documentElement,p=ph(),v=tm=="auto"?t0:tm=="time"?p:tm;v?r.setAttribute("data-theme",v):r.removeAttribute("data-theme");$("th").value=tm;for(const o of $("th").options)o.textContent=TL[o.value]+(o.value=="time"?"（今は"+PH[p]+"）":"")}
 const sy=()=>{const n=readTheme();if(n!==tm){tm=n;tmu()}};setInterval(tmu,60000);window.addEventListener("storage",e=>{if(e.key===TK||e.key===null)sy()});window.addEventListener("focus",sy);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sy()});
 TM.forEach(v=>{const o=document.createElement("option");o.value=v;$("th").append(o)});$("th").onchange=()=>{tm=$("th").value;try{localStorage.setItem(TK,tm)}catch(e){}tmu()};tmu()})();
-</script></body></html>
+</script><script src="../bgm/bgm.js" defer data-top data-above="#side"></script>
+</body></html>
