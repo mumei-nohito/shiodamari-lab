@@ -4,7 +4,7 @@
   "description": "やってみたい、作ってみたいの置き場",
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "lang": "ja",
   "background_color": "#011e37",
   "theme_color": "#15698c",
