@@ -1,14 +1,17 @@
 /* 潮だまり工房のBGM
    ・ふだんは右下にボタンを出すだけ。BGMを流しながら別のページへ行くときだけ、
      今のページを「家」にして、行き先を中の部屋（iframe）で開く。だから音が途切れない。
-   ・曲を増やすとき：このフォルダに mp3 を置いて、下の TRACKS に1行足す。 */
+   ・曲を増やすとき：このフォルダに mp3 を置いて、下の TRACKS に1行足す。
+   ・曲と曲のあいだの短い「間」は、mp3 の終わりに入れてある（余韻のあと、無音を3秒くらい）。
+     プログラムで待つと、スマホの画面を消しているときに次の曲へ進めないことがあるため。 */
 (()=>{
 "use strict";
 const TRACKS=[
-{id:"hoshiumi",t:"星海創世記",f:"hoshiumi.mp3",s:302},
-{id:"hoshikaeri",t:"星還りの海",f:"hoshikaeri.mp3",s:238},
-{id:"yoru",t:"夜を歩く者",f:"yoru.mp3",s:190},
-{id:"yoru-orgel",t:"夜を歩く者（オルゴール版）",f:"yoru-orgel.mp3",s:195}
+{id:"hoshiumi",t:"星海創世記",f:"hoshiumi.mp3",s:305},
+{id:"hoshikaeri",t:"星還りの海",f:"hoshikaeri.mp3",s:244},
+{id:"kurenai",t:"紅の魂翼",f:"kurenai.mp3",s:216},
+{id:"yoru",t:"夜を歩く者",f:"yoru.mp3",s:196},
+{id:"yoru-orgel",t:"夜を歩く者（オルゴール版）",f:"yoru-orgel.mp3",s:198}
 ];
 const ME=document.currentScript,BASE=new URL(".",ME.src).href,ROOT=new URL("..",ME.src).href;
 let up=null;try{up=window.parent!==window&&window.parent.__shioBgm||null}catch(e){}
