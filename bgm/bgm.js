@@ -10,6 +10,7 @@ const TRACKS=[
 {id:"hoshiumi",t:"星海創世記",f:"hoshiumi.mp3",s:305},
 {id:"hoshikaeri",t:"星還りの海",f:"hoshikaeri.mp3",s:244},
 {id:"kurenai",t:"紅の魂翼",f:"kurenai.mp3",s:216},
+{id:"nemuri",t:"眠れる祈り",f:"nemuri.mp3",s:190},
 {id:"yoru",t:"夜を歩く者",f:"yoru.mp3",s:196},
 {id:"yoru-orgel",t:"夜を歩く者（オルゴール版）",f:"yoru-orgel.mp3",s:198}
 ];
