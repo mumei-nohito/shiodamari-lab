@@ -306,6 +306,7 @@ footer{position:relative;z-index:1;text-align:center;font-size:.82rem;color:var(
 <symbol id="quill" viewBox="0 0 100 100"><path d="M84 12C52 18 30 42 24 76L32 70C40 56 52 44 66 36 56 46 46 58 40 72 62 64 78 42 84 12Z"/><path d="M14 88 30 72" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
 <symbol id="tarot" viewBox="0 0 100 100"><rect x="24" y="10" width="52" height="80" rx="7" fill="none" stroke="currentColor" stroke-width="6"/><path d="M57 30a14 14 0 1 0 8 22A11 11 0 0 1 57 30z"/><path d="M40 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></symbol>
 <symbol id="note" viewBox="0 0 100 100"><path d="M38 74V24L80 14V64" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M38 40 80 30" stroke="currentColor" stroke-width="7"/><ellipse cx="27" cy="75" rx="13" ry="10"/><ellipse cx="69" cy="65" rx="13" ry="10"/></symbol>
+<symbol id="gramo" viewBox="0 0 100 100"><path d="M48 50 14 32C12 22 20 14 28 17 32 8 42 6 48 12 54 6 64 8 68 17 76 14 84 22 82 32Z"/><path d="M12 58C12 78 28 90 48 90S84 78 84 58Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><ellipse cx="48" cy="58" rx="36" ry="9" fill="none" stroke="currentColor" stroke-width="5"/><path d="M83 70H92V58" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="musicbox" viewBox="0 0 100 100"><rect x="10" y="30" width="80" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="6"/><rect x="30" y="40" width="50" height="14" rx="7"/><path d="M34 60V68M42 60V70M50 60V68M58 60V70M66 60V68M74 60V70" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="47" r="6"/><path d="M20 30V18M20 18H32" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
 <mask id="crm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="M43 62Q50 67 57 62" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/></mask>
 <mask id="hcm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="M80 46C81 34 66 31 61 41C57 50 69 55 73 47" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/></mask>
@@ -383,7 +384,8 @@ const SITE=[{name:"画像生成",desc:"プロンプトと抽選で、一枚の�
 {n:"本棚ラボ",d:"文字・画像・図形を自由に並べて、電子書籍や設定資料集をつくるツール。本棚に並べて、バックアップもできます。",u:"bookshelf-lab/",t:["電子書籍","本棚","編集"],i:"book"},
 {n:"なぎさアトリエ",d:"にじんで広がる水彩、乾く前ならなじむアルコールマーカー、筆圧で太さも濃さも変わるペン、紙の目が出る鉛筆で描けるお絵かきツール。レイヤー・色の補正・お題パレット・タイムラプスつき。",u:"atelier/",t:["お絵かき","水彩","マーカー"],i:"brush"},
 {n:"AI創作メモ保管庫",d:"AIチャットのトークプロフィールやプロット、思いついたことを自由にしまっておける保管庫。タグ・参考画像・参考サイト・メモ同士のつながりも登録できます。",u:"creative-memo/",t:["トークプロフィール","プロット","タグ"],i:"memo"},
-{n:"キャラの種ガチャ",d:"名前・見た目・性格・口調・ユーザーとの関係までをまとめて抽選する、トークプロフィール用のキャラ設定ガチャ。気に入った項目だけ固定して引き直せます。",u:"seed-gacha/",t:["抽選","トークプロフィール","キャラ設定"],i:"seed"}]},{name:"読みもの",desc:"条件を選んで、AIに自分だけの物語を書いてもらう。",tools:[
+{n:"キャラの種ガチャ",d:"名前・見た目・性格・口調・ユーザーとの関係までをまとめて抽選する、トークプロフィール用のキャラ設定ガチャ。気に入った項目だけ固定して引き直せます。",u:"seed-gacha/",t:["抽選","トークプロフィール","キャラ設定"],i:"seed"},
+{n:"うたの種ガチャ",d:"貝の蓄音機をまわして、歌や物語のもとになる世界観・ストーリー・キャラを抽選。Suno用の文章や、AIへのお願い文まで作ります。",u:"uta-seed/",t:["抽選","作詞作曲","Suno"],i:"gramo"}]},{name:"読みもの",desc:"条件を選んで、AIに自分だけの物語を書いてもらう。",tools:[
 {n:"小説ライブラリ",d:"ジャンルや文体、主人公と相手役を選ぶと、Claude・ChatGPT・Geminiに貼れる小説の注文票を作ります。夢小説モード付き。",u:"novel-library/",t:["小説","プロンプト","夢小説"],i:"quill"},
 {n:"小説ライブラリの本棚",d:"AIに書いてもらった小説も、自分で書いた小説もしまっておける本棚。話ごとのタイトルや合計文字数、しおりや読書設定つき。小説ライブラリの注文票もそのまま受け取れます。",u:"novel-shelf/",t:["本棚","読書","自作小説"],i:"book"}]},{name:"おあそび",desc:"創作の合間の、ちょっとした息抜きに。",tools:[
 {n:"潮だまりタロット",d:"カードはブラウザの乱数で公平にシャッフル。出たカードをChatGPT・Claude・Geminiに渡して、読み解きをお願いできるタロット抽選機です。",u:"tarot/",t:["抽選","タロット","占い"],i:"tarot"},
@@ -421,7 +423,8 @@ if(!ON)document.querySelectorAll("a[href]").forEach(a=>{const h=a.getAttribute("
 
 const JL="icons/icon-192.png";
 const CC={"画像生成":"#ef7b86","ものづくり":"#38a882","読みもの":"#8b78d4","おあそび":"#ef9346"};
-const NEWS=[{d:"2026-12-28",t:"うたの潮だまりに、エルナシュ語の歌 No.004「眠れる祈り」が入りました。"},
+const NEWS=[{d:"2026-12-29",t:"ものづくりに「うたの種ガチャ」が入りました。貝の蓄音機をまわすと、歌や物語の種が出てきます。"},
+{d:"2026-12-28",t:"うたの潮だまりに、エルナシュ語の歌 No.004「眠れる祈り」が入りました。"},
 {d:"2026-12-26",t:"うたの潮だまりに、エルナシュ語の歌 No.003「紅の魂翼」が入りました。"},
 {d:"2026-12-24",t:"うたの潮だまりに、エルナシュ語の歌 No.002「星還りの海」と辞書が入りました。"},
 {d:"2026-12-23",t:"工房にBGMがつきました。右下のスピーカーを押すと、ページを移っても流れ続けます。"},

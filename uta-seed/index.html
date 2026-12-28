@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>うたの種ガチャ</title>
+<meta name="description" content="歌や物語のもとになる「種」を引くガチャ。世界観・ストーリー・キャラを組み合わせて、Suno用の文章やAIへのお願い文まで作ります。">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--s1:#1b7c9b;--s2:#0a4560;--bg:#eef7f7;--fg:#0f323d;--card:#fff;--mut:#4c6c76;--line:#c5dde1;--ac:#0d6a86;--on:#fff;--soft:#dff0f2;--mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+:root[data-theme="dusk"]{--s1:#b25a5e;--s2:#432b57;--bg:#fbeee6;--fg:#3a2230;--card:#fffaf6;--mut:#7a5966;--line:#ecccc0;--ac:#a63f3a;--on:#fff;--soft:#f8e1d7}
+:root[data-theme="dark"]{color-scheme:dark;--s1:#0e4a6e;--s2:#04202f;--bg:#061821;--fg:#dcecf0;--card:#0c2631;--mut:#93b4bf;--line:#234653;--ac:#6fd3dd;--on:#04222a;--soft:#143541}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--s1:#0e4a6e;--s2:#04202f;--bg:#061821;--fg:#dcecf0;--card:#0c2631;--mut:#93b4bf;--line:#234653;--ac:#6fd3dd;--on:#04222a;--soft:#143541}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;overflow-x:hidden}html{overflow-anchor:none}
+h1,h2,h3,p{margin:0}.w{width:min(1080px,100% - 36px);margin-inline:auto}
+button,select{font:inherit;color:inherit;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:.35em 1em;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}.mut{color:var(--mut);font-size:.92rem}[hidden]{display:none!important}
+.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+
+/* 海の舞台 */
+.sea{position:relative;color:#fff;background:linear-gradient(var(--s1),var(--s2));overflow:hidden;overflow:clip;padding-top:env(safe-area-inset-top,0px)}
+.sea :focus-visible{outline-color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;position:relative;z-index:3}.bar a{color:#fff;text-decoration:none}.bar a:hover{text-decoration:underline}
+.bar select{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);min-height:36px;font-size:.85rem}.bar option{color:#123}
+.st{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 44px;align-items:start;padding:2px 0 100px;position:relative;z-index:2}
+h1{font:700 clamp(1.8rem,3.6vw,2.4rem)/1.3 var(--mincho)}
+.ld{margin:.1em 0 .7em;font-size:.95rem;opacity:.94;max-width:32em}
+.toy{text-align:center;position:sticky;top:12px}
+.kai{position:relative;width:min(94%,350px);aspect-ratio:600/472;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+.kai>*{position:absolute}.kai svg{display:block;width:100%;height:100%;overflow:visible}
+.ue,.shita,.ue2{inset:0}.ue2{pointer-events:none}.ue{transform-origin:48.3% 60%;will-change:transform}.shita{will-change:transform}
+.aura{left:48.3%;top:50%;width:118%;aspect-ratio:1;margin:-59% 0 0 -59%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,228,.95),rgba(255,226,180,.5) 30%,rgba(150,226,236,.24) 56%,transparent);will-change:transform,opacity}
+.rec{left:17.3%;top:29.8%;width:62%;aspect-ratio:1;will-change:transform}.rec .mawaru{position:absolute;inset:0;will-change:transform}.rec .tsuya{position:absolute;inset:0}
+.awa{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.75),rgba(255,255,255,.1) 45%);opacity:0;will-change:transform,opacity}
+.go{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.go .main{flex:0 1 290px;min-height:62px;font-size:1.25rem;font-weight:700;border:0;border-radius:999px;color:#0a4054;background:linear-gradient(#fffdf4,#ffe9c6);box-shadow:0 5px 0 rgba(0,28,42,.35);touch-action:manipulation}
+.go .main:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,28,42,.35)}
+.go .un{flex:none;min-height:62px;border-radius:999px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+.pn{border-radius:18px;overflow:hidden;background:var(--card);color:var(--fg);box-shadow:0 10px 30px rgba(0,22,36,.28)}.pn :focus-visible{outline-color:var(--ac)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft)}.tabs button,.go button{white-space:nowrap}
+.tabs button{border:0;border-radius:0;background:none;color:var(--mut);min-height:50px;padding:.3em .2em}.tabs [aria-pressed=true]{background:var(--card);color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
+.kd{padding:16px 24px 20px}
+.ttl{font:700 clamp(1.5rem,2.8vw,1.95rem)/1.4 var(--mincho);overflow-wrap:anywhere}
+.pitch{font:600 1.08rem/1.85 var(--mincho);margin-top:2px}
+@media (min-width:861px){.pitch{min-height:5.55em}.pitch[data-m=story]{min-height:7.4em}.pitch[data-m=all]{min-height:9.25em}}
+.hh{font-size:1.08rem;margin:18px 0 4px}.nt{border-top:1px solid var(--line);padding-top:8px;font-size:.86rem}
+.nami{position:absolute;left:0;right:0;bottom:-1px;height:58px;width:100%;z-index:1;color:var(--bg)}
+/* 泳いでいる子たち */
+.sw{position:absolute;left:0;animation:swim 44s linear infinite}.s1{top:200px}.jl{position:absolute;left:1.5%;top:56px;animation:drift 9s ease-in-out infinite alternate}
+/* 海の生きもの（サイトのアイコンに合わせて、ツヤ・陰・目の光を足した絵） */.jl2{width:96px;height:106px;color:rgba(255,255,255,.55)}.jl2 .jb{transform-box:fill-box;transform-origin:50% 100%;animation:jpulse 3.2s ease-in-out infinite}.jl2 .jt{transform-box:fill-box;transform-origin:50% 0;animation:jsway 3.2s ease-in-out infinite}@keyframes jpulse{0%,100%{transform:scale(1,1)}40%{transform:scale(.93,1.07)}}@keyframes jsway{0%,100%{transform:skewX(0) scaleY(1)}45%{transform:skewX(4deg) scaleY(.92)}75%{transform:skewX(-3deg) scaleY(1.03)}}.fish2{width:88px;height:44px;color:#fff;opacity:.36}.s2.fish2{width:56px;height:28px}.fish2 .ft{transform-box:fill-box;transform-origin:0 50%;animation:fwag .6s ease-in-out infinite alternate} /* 魚はしっぽを左右に振る。横から見ると、しっぽの幅が広がったり縮んだりして見える */@keyframes fwag{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
+.jl2{width:60px;height:66px}
+@keyframes swim{from{transform:translateX(-120px) scaleX(-1)}to{transform:translateX(calc(100vw + 120px)) scaleX(-1)}}
+@keyframes drift{from{transform:translateY(-10px) rotate(-4deg)}to{transform:translateY(14px) rotate(4deg)}}
+
+section{margin-block:0 46px}h2{font:700 1.45rem/1.5 var(--mincho);margin-bottom:.3em}
+.how{list-style:none;margin:20px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.3);display:grid;gap:7px;text-align:left;font-size:.9rem;line-height:1.6}.how li{display:grid;grid-template-columns:4em minmax(0,1fr)}.how b{font:700 1rem/1.5 var(--mincho);color:#bff0f2}:root[data-theme="dusk"] .how b{color:#ffe0c4}
+.cond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:18px;text-align:left}.cond label{display:grid;gap:1px;font-size:.84rem}.cond select{width:100%;min-height:40px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}.cond option{color:#123;background:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px 48px;align-items:start}
+.row{display:grid;grid-template-columns:7.6em minmax(0,1fr) auto;gap:0 12px;align-items:center;border-top:1px solid var(--line);padding:5px 0;min-height:48px}
+.row>b{font-weight:400;font-size:.86rem;line-height:1.4;color:var(--mut)}.row small{display:block;font-size:.78rem}
+.row .bt{display:flex;gap:6px}.row button{min-height:36px;padding:.1em .8em;font-size:.84rem;white-space:nowrap}.row [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+.row.lk{background:var(--soft);margin-inline:-10px;padding-inline:10px;border-radius:8px}
+.val{font-size:1.06rem;font-weight:600;line-height:1.55;border-radius:6px;overflow-wrap:anywhere}.val[contenteditable]:hover{background:var(--soft)}.val[contenteditable]{cursor:text;min-height:1.55em}.en{font-size:.84rem;line-height:1.4;color:var(--mut)}
+.outs{background:var(--soft);padding:36px 0;margin:26px 0 46px}.outs .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box{margin:10px 0 12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;line-height:1.7;max-height:290px;overflow:auto}
+.use{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.use button{border-radius:999px;min-height:38px;font-size:.92rem}.use [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+.ex{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px 36px;align-items:center}.ex img{display:block;width:100%;height:auto;border-radius:8px}.ex dl{margin:10px 0 14px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 16px}.ex dt{color:var(--mut);font-size:.9rem}.ex dd{margin:0}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.li strong{display:block;font:700 1.08rem/1.5 var(--mincho);overflow-wrap:anywhere}.li .mut{display:block;line-height:1.5}
+.hd{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 150px);background:#0b3240;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 18px}#toast button{background:#fff;color:#0b3240;min-height:36px;flex:none}
+footer{padding:8px 0 90px}
+@media (max-width:860px){.st{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-bottom:76px}.toy{display:contents}h1,.ld{text-align:center}.ld{display:none}.kai{width:min(74%,300px);margin-top:4px}
+.go{position:sticky;top:8px;z-index:5;margin:8px 0 14px}.go .main,.go .un{min-height:54px}.go .un{padding:.35em .9em;font-size:.92rem;background:#164a63}.go .un:disabled{opacity:1;color:rgba(255,255,255,.5)}.pn{order:1;margin-inline:-8px}.cond{order:2}.kd{padding:14px 16px 16px}
+.row{grid-template-columns:minmax(0,1fr) auto;padding:7px 0}.row>b{grid-column:1}.row .val,.row .v2{grid-column:1}.row .bt{grid-column:2;grid-row:1/3}.tabs button{font-size:.9rem}
+.two,.outs .two{grid-template-columns:minmax(0,1fr)}.how{order:3}.ex{grid-template-columns:1fr}.ex img{max-width:240px}.jl{left:auto;right:2%;top:60px}.jl2{width:54px;height:60px}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header class="sea">
+<svg class="sw s1 fish2" viewBox="0 0 120 60" aria-hidden="true"><g class="ft"><path d="M86 30C94 22 104 12 116 8C110 20 108 26 110 30C108 34 110 40 116 52C104 48 94 38 86 30Z" fill="currentColor"/></g><path d="M44 16C52 6 64 6 70 13C64 14 56 15 50 18Z" fill="currentColor"/><path d="M6 31C16 16 40 11 62 14C78 17 86 24 90 30C86 36 78 43 62 46C40 49 16 45 6 31Z" fill="currentColor"/><path d="M6 31C16 16 40 11 62 14C78 17 86 24 90 30C70 26 40 24 6 31Z" fill="#000" opacity=".1"/><path d="M50 41C56 47 62 48 66 46C62 43 58 41 54 40Z" fill="#000" opacity=".12"/><path d="M28 20C27 26 27 34 29 41" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.5" stroke-linecap="round"/><path d="M86 25C88 28 88 32 86 35" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.3" stroke-linecap="round"/><circle cx="17" cy="28" r="2.8" fill="#000" opacity=".35"/><circle cx="16.2" cy="27.2" r=".9" fill="currentColor"/></svg>
+<svg class="jl jl2" viewBox="0 0 100 110" aria-hidden="true"><defs><radialGradient id="jg" cx="50%" cy="80%" r="72%"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".55" stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".25"/></radialGradient><linearGradient id="ja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".75"/><stop offset="1" stop-color="currentColor" stop-opacity=".15"/></linearGradient><filter id="jglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><g class="jt"><path d="M22 54C19 66 28 72 23 86M36 57C34 68 42 74 38 88M64 57C66 68 58 74 62 88M78 54C81 66 72 72 77 86" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/><path d="M44 56C40 66 49 71 43 82C49 78 49 72 53 66C56 61 51 58 53 56Z" fill="url(#ja)"/><path d="M56 56C60 66 51 71 57 82C51 78 51 72 47 66C44 61 49 58 47 56Z" fill="url(#ja)" opacity=".8"/></g><g class="jb"><ellipse cx="50" cy="42" rx="40" ry="20" fill="currentColor" opacity=".32" filter="url(#jglow)"/><path d="M8 52C8 18 92 18 92 52C88 57 83 53 78 57C73 53 68 57 63 55C58 58 54 58 50 56C46 58 42 58 37 55C32 57 27 53 22 57C17 53 12 57 8 52Z" fill="url(#jg)"/><g fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="2"><ellipse cx="37" cy="42" rx="6" ry="4"/><ellipse cx="50" cy="38" rx="6" ry="3.6"/><ellipse cx="63" cy="42" rx="6" ry="4"/><ellipse cx="50" cy="47" rx="6.5" ry="4.2"/></g><path d="M24 43C27 36 33 32 41 30" fill="none" stroke="currentColor" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/></g></svg>
+<div class="w"><div class="bar"><a href="../">← 潮だまり工房</a><select id="th" aria-label="表示モード"></select></div>
+<div class="st">
+<div class="toy"><h1>うたの種ガチャ</h1><p class="ld" style="margin-inline:auto">ハンドルをまわすたびに、歌や物語の種がひとつ。</p>
+<div class="kai" id="kai"><div class="aura" id="aura"></div>
+<div class="ue" id="ue"><svg viewBox="-10 18 600 472" aria-hidden="true"><defs>
+<radialGradient id="nk" gradientUnits="userSpaceOnUse" cx="280" cy="322" r="290"><stop offset=".3" stop-color="#ffe3d8"/><stop offset=".62" stop-color="#e2d2f0"/><stop offset=".84" stop-color="#bfe7ea"/><stop offset="1" stop-color="#fff4ea"/></radialGradient>
+<radialGradient id="nd" cx=".42" cy=".4" r=".75"><stop stop-color="#fff8ec"/><stop offset=".45" stop-color="#fbdfe0"/><stop offset=".75" stop-color="#d6d2ee"/><stop offset="1" stop-color="#b6e2e6"/></radialGradient>
+<linearGradient id="lw" x2="0" y2="1"><stop stop-color="#ffe9dc"/><stop offset=".5" stop-color="#eebfba"/><stop offset="1" stop-color="#9f82b4"/></linearGradient>
+<linearGradient id="gn" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#c3ced6"/><stop offset="1" stop-color="#748593"/></linearGradient>
+<clipPath id="mado"><path d="M254 322L92.8 218.3Q89.0 184.4 122.4 177.3Q126.6 143.4 160.7 144.4Q172.7 112.5 205.6 121.3Q224.8 93.2 254.7 109.5Q280.0 86.6 305.3 109.5Q335.2 93.2 354.4 121.3Q387.3 112.5 399.3 144.4Q433.4 143.4 437.6 177.3Q471.0 184.4 467.2 218.3L306 322Z"/></clipPath></defs>
+<path d="M254 322L40.7 215.4Q22.6 165.3 75.4 158.3Q70.7 105.3 123.5 111.8Q132.4 59.3 181.9 79.1Q203.7 30.5 246.6 62.1Q280.0 20.7 313.4 62.1Q356.3 30.5 378.1 79.1Q427.6 59.3 436.5 111.8Q489.3 105.3 484.6 158.3Q537.4 165.3 519.3 215.4L306 322Z" fill="url(#nk)" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/><path d="M262.8 308.0L78.5 160.8M266.9 308.0L125.9 115.0M271.8 308.0L183.3 82.7M277.2 308.0L247.1 66.0M282.8 308.0L312.9 66.0M288.2 308.0L376.7 82.7M293.1 308.0L434.1 115.0M297.2 308.0L481.5 160.8" stroke="#a58fbe" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round"/>
+<g clip-path="url(#mado)"><g transform="translate(74 34) scale(1.03)" id="art"></g><path d="M212.9 281.1L62.9 189.8M225.4 265.5L103.5 139.2M241.5 253.5L155.5 100.4M260.1 246.0L215.7 76.1M280.0 243.4L280.0 67.9M299.9 246.0L344.3 76.1M318.5 253.5L404.5 100.4M334.6 265.5L456.5 139.2M347.1 281.1L497.1 189.8" stroke="#fff" stroke-opacity=".1" stroke-width="10"/></g><path d="M254 322L92.8 218.3Q89.0 184.4 122.4 177.3Q126.6 143.4 160.7 144.4Q172.7 112.5 205.6 121.3Q224.8 93.2 254.7 109.5Q280.0 86.6 305.3 109.5Q335.2 93.2 354.4 121.3Q387.3 112.5 399.3 144.4Q433.4 143.4 437.6 177.3Q471.0 184.4 467.2 218.3L306 322Z" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div class="shita" id="shita"><svg viewBox="-10 18 600 472" aria-hidden="true"><ellipse cx="280" cy="474" rx="196" ry="12" fill="#001a28" opacity=".3"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M490 392H528" stroke="#8fa0ac" stroke-width="14"/><path d="M490 389H527" stroke="#eef3f6" stroke-width="4"/><path id="te1" stroke="#c9d4db" stroke-width="10"/><path id="te2" stroke="#fdf3ee" stroke-width="17"/><path id="te3" stroke="#fff" stroke-width="5" opacity=".8"/></g>
+<path d="M44 350C46 422 140 470 280 472C420 470 514 422 516 350Z" fill="url(#lw)" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/><path d="M505.7 374.7Q474.1 440.0 388.3 460.2M482.3 393.0Q454.0 440.0 377.1 460.8M445.2 408.7Q422.1 440.0 359.3 461.8M396.8 420.8Q380.5 440.0 336.1 463.0M340.5 428.4Q332.0 440.0 309.0 464.4M280.0 431.0Q280.0 440.0 280.0 466.0M219.5 428.4Q228.0 440.0 251.0 464.4M163.2 420.8Q179.5 440.0 223.9 463.0M114.8 408.7Q137.9 440.0 200.7 461.8M77.7 393.0Q106.0 440.0 182.9 460.8M54.3 374.7Q85.9 440.0 171.7 460.2" fill="none" stroke="#8d6b9d" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/><path d="M511.6 364.9Q479.2 440.0 391.2 460.1M495.9 384.1Q465.6 440.0 383.6 460.5M465.4 401.3Q439.4 440.0 369.0 461.2M422.2 415.3Q402.3 440.0 348.3 462.3M369.4 425.2Q356.9 440.0 322.9 463.7M310.5 430.3Q306.2 440.0 294.6 465.2M249.5 430.3Q253.8 440.0 265.4 465.2M190.6 425.2Q203.1 440.0 237.1 463.7M137.8 415.3Q157.7 440.0 211.7 462.3M94.6 401.3Q120.6 440.0 191.0 461.2M64.1 384.1Q94.4 440.0 176.4 460.5M48.4 364.9Q80.8 440.0 168.8 460.1" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/>
+<path d="M516.0 350.0Q527.2 359.7 509.1 368.2Q512.8 378.4 489.0 385.3Q484.9 395.5 456.6 400.4Q445.1 410.0 414.1 412.5Q395.7 421.0 363.7 421.1Q339.6 427.9 308.4 425.4Q280.0 430.2 251.6 425.4Q220.4 427.9 196.3 421.1Q164.3 421.0 145.9 412.5Q114.9 410.0 103.4 400.4Q75.1 395.5 71.0 385.3Q47.2 378.4 50.9 368.2Q32.8 359.7 44.0 350.0Q32.8 340.3 50.9 331.8Q47.2 321.6 71.0 314.7Q75.1 304.5 103.4 299.6Q114.9 290.0 145.9 287.5Q164.3 279.0 196.3 278.9Q220.4 272.1 251.6 274.6Q280.0 269.8 308.4 274.6Q339.6 272.1 363.7 278.9Q395.7 279.0 414.1 287.5Q445.1 290.0 456.6 299.6Q484.9 304.5 489.0 314.7Q512.8 321.6 509.1 331.8Q527.2 340.3 516.0 350.0Z" fill="url(#nd)" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/><ellipse cx="280" cy="357" rx="197" ry="61" fill="#6d5684" opacity=".32"/></svg></div>
+<div class="rec" id="rec"><div class="mawaru" id="mawaru"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="199" fill="#111c25"/><g fill="none" stroke="#40525f" stroke-width="2"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="162"/><circle cx="200" cy="200" r="140"/><circle cx="200" cy="200" r="118"/></g><g id="lab"></g></svg></div>
+<svg class="tsuya" viewBox="0 0 400 400" aria-hidden="true"><path d="M200 200 26 104A199 199 0 0 1 70 50ZM200 200 374 296A199 199 0 0 1 330 350Z" fill="#fff" opacity=".2"/></svg></div>
+<div class="ue2" id="ude"><svg viewBox="-10 18 600 472" aria-hidden="true"><circle cx="280" cy="342" r="8" fill="url(#gn)" stroke="#fff" stroke-width="1.5"/><g transform="translate(20 -1)"><ellipse cx="447" cy="318" rx="19" ry="8" fill="#6d7d8a"/><path d="M435 316V296H459V316Q447 323 435 316Z" fill="url(#gn)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M447 296C446 262 412 262 396 284L366 326" stroke="#7b8b98" stroke-width="15"/><path d="M447 296C446 262 412 262 396 284L366 326" stroke="#d9e2e8" stroke-width="10"/><path d="M443 288C440 268 414 268 400 287L374 323" stroke="#fff" stroke-width="3"/></g><path d="M362 338L352 356" stroke="#e9eef1" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(-35 364 332)"><ellipse cx="364" cy="332" rx="21" ry="17" fill="url(#gn)" stroke="#6d7d8a" stroke-width="2"/><ellipse cx="364" cy="332" rx="11" ry="8.5" fill="#eef3f5" stroke="#8b9aa6" stroke-width="2"/></g></g></svg></div>
+</div>
+<div class="go"><button class="main" id="draw">ガチャを引く</button><button class="un" id="undo">ひとつ戻す</button></div>
+<div class="cond"><label>テーマ<select id="t1"></select></label><label>掛け合わせるテーマ<select id="t2"></select></label><label id="startBox">物語の始点<select id="start"></select></label><label>曲の雰囲気<select id="mood"></select></label><label>歌のことば<select id="lang"></select></label></div>
+<ol class="how"><li><b>引く</b><span>気になる種が出るまで、連打もOK。</span></li><li><b>のこす</b><span>気に入った言葉は「固定」で残せます。</span></li><li><b>わたす</b><span>文をコピーして、SunoやAIに貼るだけ。</span></li></ol></div>
+<div class="pn"><div class="tabs" id="tabs" role="group" aria-label="ガチャの種類"></div>
+<div class="kd"><div id="saki"><p class="ttl" id="ttl"></p><p class="pitch" id="pitch" aria-live="polite"></p></div>
+<h2 id="kind" class="hh"></h2><div id="rows"></div><p class="mut nt">文字を押すと、好きな言葉に書きかえられます。</p>
+<h2 class="hh">音のイメージ</h2><div id="mrows"></div></div></div>
+</div></div>
+<svg class="nami" viewBox="0 0 1440 58" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 30C180 4 330 6 520 28S900 54 1090 30 1330 6 1440 22V58H0Z"/></svg>
+</header>
+<main>
+<div class="outs"><div class="w two"><div><h2>Sunoに貼る文</h2><p class="mut">「Style」の欄に入れる英語です。意味は「音のイメージ」の日本語と同じです。</p><div class="box" id="style" tabindex="0" lang="en"></div><button class="pri" data-copy="style">スタイル文をコピー</button></div>
+<div><h2>AIにお願いする文</h2><p class="mut">ChatGPT・Claude・Geminiなどに、そのまま貼れます。</p><div class="use" id="use" role="group" aria-label="使いみち"></div><div class="box" id="ask" tabindex="0"></div><button class="pri" data-copy="ask">お願い文をコピー</button></div></div></div>
+<section class="w"><h2>この種から生まれた歌</h2><p class="mut" style="margin-bottom:14px">このガチャで出た種から、本当に1曲できました。</p><div class="ex"><a href="../songs/nemuri/"><img src="../songs/img/nemuri.jpg" width="760" height="760" loading="lazy" alt="「眠れる祈り」のジャケット"></a><div><h3 style="font:700 1.3rem/1.5 var(--mincho)">眠れる祈り</h3><dl><dt>舞台</dt><dd>書きかけの物語の余白にある町</dd><dt>世界の空気</dt><dd>眠る人のほうが多くなった</dd><dt>世界の決まり</dt><dd>歌を忘れると心臓が止まる</dd><dt>起きた異変</dt><dd>海の底から知らない歌が聞こえはじめた</dd><dt>象徴</dt><dd>古いオルゴール</dd></dl><a href="../songs/nemuri/">歌を聴きにいく →</a></div></div></section>
+<section class="w two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div><div class="hd"><h2>さっき出た種</h2></div><p class="mut" style="margin-bottom:8px">連打で通りすぎた種も、最新12個まで戻れます。</p><div id="recent"></div></div><div><div class="hd"><h2>とっておいた種</h2><button id="keep">今の種をとっておく</button></div><p class="mut" style="margin-bottom:8px">この端末のブラウザの中にだけ保存されます。</p><div id="saves"></div></div></section>
+</main>
+<footer class="w mut">完全なランダムなので、少しちぐはぐな種も出ます。「どうしてそうなった？」を考えるところから、物語が始まるかもしれません。<br><a href="../">潮だまり工房へもどる</a></footer>
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+<script>
+{
+const L=s=>s.trim().split('\n').map(x=>x.trim());
+/* ───── くじの中身。1行が1つの候補。増やしたいときは行を足すだけ ───── */
+const D={
+'w.air':L(`朝が来なくなって久しい
+すべての音が水の中のようにくぐもる
+花の匂いだけが記憶を運ぶ
+空がひび割れたまま放っておかれている
+季節が一日ごとに入れ替わる
+いつも遠くで鐘が鳴っている
+人より機械のほうがよく祈る
+影だけが古い時代の形を保つ
+雪の代わりに灰が静かに積もる
+星がゆっくり落ちつづけている
+祭りの前夜がいつまでも続く
+神様が引っ越したあとの
+潮の満ち引きで地図が変わる
+文字がすべて消えてしまった
+眠る人のほうが多くなった
+風が誰かの声を真似る
+誰もが同じ夢を見る
+雨がいつも下から上へ降る
+夕焼けが三日も続く
+声が色になって漂う
+言葉より沈黙のほうが重い
+海と空の境目が溶けてしまった
+古い歌が子どもの遊びにだけ残る
+太陽を見た者がもう誰もいない
+オーロラが天井のように低く垂れる
+獣たちが人の暮らしをまねている
+喜びまでどこか寂しい
+遠い戦の煙がまだ消えない
+春の匂いだけが先に届く
+時計の針がそれぞれ違う時を指す
+誰も空を見上げなくなった
+灯りをともすと誰かが帰ってくる
+潮の香りがどこまでも追ってくる
+神話と噂話の区別がつかない`),
+'w.place':L(`海に沈んだ図書館の街
+巨大な獣の背中に建つ王国
+雲の上に浮かぶ灯台の列島
+終着駅だけが残った砂漠
+月の裏側にある薬草園
+夜だけ現れる市場
+鏡の向こうに裏返った都
+凍った滝の中の神殿
+錆びた歯車でできた森
+彼岸花の咲く川に囲まれた宿場町
+天界と魔界のあいだの郵便局
+眠る竜の夢の中にある村
+廃線になった海底鉄道
+書きかけの物語の余白にある町
+水晶の根が張りめぐらされた地下都市
+世界の端で波が折り返す岬
+空へ向かって落ちていく塔
+人魚と人が港を分け合う島
+忘れられた神々の下宿屋
+雨粒ひとつの中にある小さな国
+雪原にぽつんと残された劇場
+幽霊船が集まる静かな湾`),
+'w.rule':L(`歌った言葉がひとつだけ現実になる
+名前を呼ばれなくなった者は透明になる
+嘘をつくたび髪が銀色に変わる
+死者は一年に一度、海から帰ってくる
+誰もが生まれたときに星をひとつ預かる
+涙は通貨として使われる
+獣の姿が本当の姿とされている
+約束は赤い糸になって目に見える
+夜のあいだだけ過去へ手紙が届く
+歌を忘れると心臓が止まる
+思い出を売って寿命を買える
+影は主人より長く生きる
+夢で会った相手とは目覚めて会えない
+誰かを救うと、別の誰かがその人を忘れる
+月が満ちるたび、王が入れ替わる
+音楽は許された者にしか聞こえない
+願いは叶うが、順番は選べない
+人は最後に、いちばん好きだったものへ姿を変える
+一度閉じた扉は、同じ場所には開かない
+怒りは雷に、悲しみは霧になる
+同じ歌を歌える者だけが家族と呼ばれる
+眠りは、起きている誰かから分けてもらう
+死んだ者の名は新しい島につけられる
+獣と契約した者は、声を半分渡す
+真実を話すと花が咲く
+国境は歌声の届く範囲で決まる
+一生に一度だけ、時間を止められる
+鏡に映るのは十年後の自分である
+血ではなく、名前が受け継がれる
+神は忘れられると、人になる
+剣を抜いた者は季節をひとつ失う
+空を飛べるのは悲しみの軽い者だけ
+本に書かれたことは必ずいつか起きる
+星が落ちた場所には街が生まれる
+恋をした者は水の中で息ができる
+誰もが前世の相棒を探している`),
+'w.crack':L(`最後の灯がひとつ、理由もなく消えた
+ないはずの扉が街の真ん中に現れた
+海の底から知らない歌が聞こえはじめた
+誰も星の名前を思い出せなくなった
+眠っていた神がひとりだけ目を覚ました
+空から古い手紙が降ってきた
+影たちが主人のもとを離れはじめた
+止まっていた時計がいっせいに動きだした
+世界のはしが少しずつ白紙に戻っている
+滅びたはずの国から招待状が届いた
+毎晩ひとつずつ、街から色が抜けていく
+生まれるはずのない子が生まれた
+守り神が人の言葉を話さなくなった
+月がふたつに増えた
+枯れたはずの大樹がひと晩で芽吹いた
+王の影だけが玉座に座っていた
+海が一日だけ、まったく動かなくなった
+予言書の最後のページが見つかった
+誰も鳴らしていない鐘が十三回鳴った
+空に知らない星座が浮かんだ
+国じゅうの鏡が同じ人物を映した
+封じられていた歌が市場で売られていた
+獣たちがそろって北へ歩きだした
+死者の船が一隻だけ帰ってこなかった
+雨が銀色に変わった
+地図にない島が岸に流れ着いた
+守りの結界に、内側から穴があいた
+昨日が二度くり返された
+すべての赤い花が白くなった
+世界でいちばん古い約束が破られた`),
+'w.icon':L(`銀の鍵
+割れた王冠
+消えないランタン
+真紅の彼岸花
+片方だけの翼
+歌う貝殻
+青い炎
+糸の切れた操り人形
+結晶になった涙
+白い狼
+折れた剣と一輪の花
+どこにも着かない切符
+金色の瞳の烏
+古いオルゴール
+砂の止まった砂時計
+月の光で編んだ布`),
+'s.hero':L(`名前を失くした旅人
+役目を終えた守り神
+主を待ちつづける従者
+人になりたかった人魚
+国を捨てた王子
+最後の一人になった語り部
+死ねなくなった剣士
+記憶を運ぶ郵便配達人
+罪を背負った天使
+人に恋した死神
+影をなくした道化師
+星を拾う見習い魔術師
+悪役を押しつけられた貴公子
+群れを失った狼
+壊れかけの自動人形
+夜しか起きられない二人組
+かつて敵同士だった相棒
+歌を禁じられた歌い手`),
+'s.wish':L(`もう一度だけ、あの声を聞きたい
+誰かの記憶に残りたい
+本当の名前で呼ばれたい
+約束の場所へ帰りたい
+この夜を終わらせたい
+たった一人だけでも救いたい
+犯した罪を許されたい
+あの星を元の空へ返したい
+自由になりたい
+ふつうの朝を迎えたい
+さよならをきちんと伝えたい
+奪われた歌を取り戻したい
+この手で終わりを選びたい
+隣に並んで歩きたい
+見たことのない海を見たい
+すべてを忘れて眠りたい
+この手を離さずにいたい
+自分が生まれた理由を知りたい
+空の向こう側へ行きたい
+最後まで嘘をつき通したい
+あの人の笑った顔を見たい
+誰も傷つかない場所を作りたい
+自分だけの歌を見つけたい
+止まった時間を動かしたい
+遠くの灯りの正体を確かめたい
+一度でいいから必要とされたい
+眠る人を起こしたい
+敵のままでいいから、そばにいたい
+奪われた空を取り戻したい
+誰かの帰る場所になりたい`),
+'s.wall':L(`叶えるほど、自分のことを忘れていく
+相手はもう、別の時間を生きている
+その願いは世界の決まりに背いている
+残された時間は夜明けまでしかない
+いちばん信じた相手が行く手をふさぐ
+道を知る者は、もう誰もいない
+呪いが声を奪っている
+望んだ場所は、とうに海の底だった
+助けるには誰かの犠牲がいる
+真実を知るのが怖くて、足がすくむ
+過去の自分が何度も追いかけてくる
+世界の誰もが、それを諦めている
+手を伸ばすほど、相手は遠ざかる
+運命の書には別の結末が書かれている
+近づくたびに、昔の傷が開いていく
+同じ願いを持つ者は、もう一人いる
+力を使えば、人の姿には戻れない
+答えを知る者は眠りつづけている
+守ってきた掟が、自分を縛っている
+仲間の誰かが嘘をついている
+言葉が一つも通じない
+道の先には、かつての自分が立っている
+叶えられる者は世界に一人しかいない
+振り返れば、すべてが消えてしまう
+強くなるほど、心が冷えていく
+海はその名を呼ぶ者を帰さない
+勝っても負けても、何かが失われる
+待つ相手が、待っていることを忘れている`),
+'s.turn':L(`敵だと思っていた者の涙を見る
+古い歌の続きを、偶然思い出す
+自分こそが探されていた側だと知る
+閉ざされた扉が内側から開く
+失くした名前を、知らない子が呼ぶ
+守られていたのは自分のほうだったと気づく
+月が隠れ、本当の姿があらわになる
+たった一つの宝物を手放すと決める
+すべてが誰かの夢だったと知る
+昔の自分から届いた手紙を読む
+倒れた仲間の願いが光になって集まる
+初めて「助けて」と口にする
+嘘だと思っていた約束が果たされる
+憎んでいた相手と背中を合わせる
+壊したものの中から、本当の宝物が見つかる
+追いかけていた影が立ち止まる
+怒りの下に隠した寂しさに気づく
+閉じていた翼が、初めて風を受ける
+最後の切り札を、敵のために使う
+遠い昔の自分と、すれ違う
+嵐の目の中で、不思議な静けさに出会う
+笑い声が、凍った時間を溶かす
+主従が、初めて対等に名前を呼び合う
+違う歌だと思っていた二つの旋律が重なる
+夜空に、失った仲間の印を見つける
+運命の書を、自分の手で破る
+怪物のほうが、先に涙をこぼす
+行き止まりの壁に、小さな扉を見つける`),
+'s.end':L(`願いは叶わなかったけれど、朝は来た
+二人は違う名前で、もう一度出会う
+歌だけが残り、誰かがそれを口ずさむ
+すべてを失った手に、小さな灯がともる
+世界は滅び、二人だけの静けさが残る
+星になって、帰り道を照らしつづける
+振り出しに戻り、今度は違う道を選ぶ
+敵の手を取り、知らない地平へ歩きだす
+誰にも知られないまま、世界は救われる
+笑ってさよならを言い、背を向ける
+長い旅の果てに「おかえり」と迎えられる
+役目を終えて、ようやく深く眠る
+空っぽの玉座に、花が一輪だけ咲く
+答えは出ないまま、波の音だけが続く
+次の誰かへ、鍵を手渡す
+鎖がほどけ、名もない鳥が飛び立つ
+互いの武器を海へ沈め、二人で舟を出す
+壊れた街に、最初の種がまかれる
+姿は変わっても、その歌声で見つけ出される
+誰もいない駅に、やっと列車が着く
+千年後、誰かが同じ旋律を口ずさむ
+真実は胸にしまい、いつもの朝に戻る
+夜空に新しい星座がひとつ増える
+怪物と呼ばれた者が、英雄として語られる
+答えの代わりに、次の旅が始まる
+すべてを赦し、静かに灯りを消す
+隣にいた影が、ようやく人の形になる
+涙の海から、小さな島が生まれる
+最後の一音が鳴り、世界が息を吹き返す
+願いを叶えた手が、砂になって風に溶ける`),
+'c.who':L(`銀髪のエルフの記録係
+片翼を失くした堕天使
+深海に住む歌う人魚
+黒い狼の姿をした領主
+金の眼をもつ怪異の案内人
+滅びた国の最後の騎士
+褐色の肌をした砂漠の星読み
+人を愛してしまった死神
+千年眠っていた竜
+鳥籠の中の予言者
+主を亡くした護衛
+月に嫁いだと噂される青年
+捨てられた人形の王
+嘘しか言えない吟遊詩人
+花に蝕まれていく薬師
+自分の墓を守る幽霊
+悪役を演じつづける令息
+雷を飼いならす旅芸人
+名もない神に仕える獣耳の巫覡
+終わらない夜の灯台守`),
+'c.way':L(`穏やかに笑うのに、目だけが遠くを見ている
+口は悪いが、必ず最後まで残ってくれる
+誰にでも優しく、誰にも踏み込ませない
+気まぐれに見えて、約束だけは破らない
+無口で、代わりに小さな贈り物を置いていく
+芝居がかった話し方で本音を隠す
+怖いものほど楽しそうに語る
+人の名前を決して間違えない
+眠ることをひどく嫌がる
+頼られると断れず、一人で抱えこむ
+冷たく突き放してから、必ず振り返る
+幼いものと獣にだけ素の顔を見せる
+すべてを諦めたふりをしている
+褒められると、とたんに黙りこむ
+勝ったときほど寂しそうにする
+どんな場所でも、すぐに出口を確かめる
+話す前に、ほんの少しだけ息を止める
+月を見ると、急に口数が減る
+贈られた物を、一つ残らず取ってある
+皮肉ばかり言うのに、手つきは優しい
+礼儀正しすぎて、かえって距離がある
+面倒くさそうにしながら、誰より早く駆けつける
+子どものように笑い、老人のように黙る
+命令には従うが、目では必ず逆らう
+歌うときだけ、別人のように堂々としている
+知らないことを知らないと言えない
+誰かの食べる姿を、嬉しそうに眺めている
+怒ると静かになる`),
+'c.item':L(`銀の指輪
+閉じたままの手紙
+紅い蝶
+刃の欠けた短剣
+錆びた懐中時計
+白い彼岸花
+誰かの名が彫られた首飾り
+音の出ない笛
+小さな星のかけら
+古い鍵束
+黒い手袋
+青い羽根
+読みかけの本
+ひびの入った仮面`),
+'c.wound':L(`守ると誓った相手を守れなかった
+自分だけが生き残ってしまった
+信じた相手に置いていかれた
+本当の姿を見せて拒まれた
+誰かの代わりとして育てられた
+愛した人の顔だけが思い出せない
+救ったはずの国に追われている
+大切な歌を、自分の手で終わらせた
+最後の言葉を聞き逃した
+望まない力で、すべてを壊した
+待つと言った場所に戻れなかった
+願いの代償を、別の人に払わせた
+勝利と引きかえに、故郷を失った
+別れの日に、笑うことしかできなかった
+期待に応えつづけて、自分を見失った
+差し出された手を、怖くて取れなかった
+自分の歌が、誰かを眠りから覚まさなくした
+仲間の嘘を、最後まで見抜けなかった
+帰る場所を、自分の手で閉ざした
+英雄と呼ばれるために、友を置いてきた
+ただ一度の命令を、断れなかった
+愛された記憶だけを、差し出してしまった`),
+'c.secret':L(`もうとっくに人ではない
+今も毎晩、同じ相手に手紙を書いている
+敵の正体を最初から知っている
+自分がいつ消えるかを知っている
+本当は、終わらせてほしいと思っている
+憎むふりをして守っている
+二人分の記憶を持っている
+名乗っている名前は、亡くした友のもの
+何度も同じ時間をやり直している
+ずっと昔、世界を一度滅ぼしている
+歌うたびに寿命を削っている
+その微笑みは、誰かの真似でしかない
+影のほうが本物である
+探している相手を、もう見つけている
+言葉をしゃべるたび、記憶が一つ消える
+主の命を、ずっと自分の命で支えている
+本来の姿を、誰にも見せたことがない
+世界の終わりの日付を知っている
+敵の国の王の血を引いている
+昔の約束を、一人だけまだ守っている
+夜になると、別の誰かが目を覚ます
+目の前の相手に、一度救われている
+この物語の結末を、すでに読んでいる
+強さはすべて、借りものである`),
+'c.to':L(`二度と会えない人
+まだ見ぬ誰か
+かつて敵だった相棒
+幼い日の自分
+仕えつづけた主
+自分を忘れた恋人
+眠りつづける神
+今夜かぎりの観客
+傍らを離れない小さな蝶
+次に生まれてくる自分
+裏切った友
+名前も知らない恩人
+海の底で眠る仲間たち
+夜明けそのもの
+最初に名前を呼んでくれた人
+もう一人の自分
+約束を忘れた旅の相棒
+いつか自分を倒しに来る者
+生まれ変わった大切な人
+遠い空の下の家族
+憎みきれなかった仇
+一度も振り向かなかった星
+声を失った歌い手
+自分を造った人
+帰り道を失くした子どもたち
+まだ目覚めない世界`),
+'t.a':L(`銀の 星葬の 夜明けの 深海の 紅い 忘れられた 硝子の 最後の 名もなき 月下の 遠雷の 白夜の 沈黙の 逆さまの 永遠の 眠れる 潮騒の 欠けた 千年の 影踏みの 最果ての 星降る 夢見る 暁の 黄昏の 琥珀の 朽ちない まよなかの 波間の 藍色の 灰の 仮面の 春待つ 透明な 十三番目の 言えない 凍てつく 燃える 双子の 空白の 帰らない ほどける`.replace(/ /g,'\n')),
+'t.b':L(`子守唄 灯台 手紙 王冠 航路 翼 庭 約束 残響 楽園 羅針盤 獣 祈り 終着駅 円舞曲 花嫁 鎮魂歌 海図 標本 物語 心臓 糸 夜想曲 回廊 砂時計 方舟 灯火 輪廻 境界線 箱庭 蜃気楼 天球儀 旅路 花冠 誓い 幻燈 揺り籠 渡り鳥 迷宮 黙示録 波紋 星図`.replace(/ /g,'\n'))
+};
+/* ───── 前半と後半を組み合わせて作る言葉 ───── */
+const C={
+place:[L(`海に沈んだ
+雲の上にある
+霧に閉ざされた
+歌でできた
+誰も覚えていない
+砂に埋もれた
+月明かりでしか見えない
+千年前に滅びた
+眠る竜の背にある
+さかさまに建つ
+彼岸花に囲まれた
+獣たちが治める
+死者と生者が行き交う
+時間の止まった
+毎晩場所を変える
+硝子でできた
+世界樹の根元にある
+影だけが暮らす
+流れ星の落ちた
+潮が引いた夜だけ現れる
+地図の折り目に隠れた
+雪が降りやまない
+天使に見捨てられた
+魔物と人が共に暮らす
+二つの月に照らされた
+巨大な繭に包まれた
+忘れ物が流れ着く
+嵐の中心にある
+古い神が眠る
+誰かの夢から生まれた`),L(`図書館
+港町
+王宮
+劇場
+庭園
+鉄道の駅
+灯台
+礼拝堂
+市場
+温室
+闘技場
+塔
+旅籠
+天文台
+橋の街
+廃墟の遊園地
+薬草園
+学院
+地下水路
+村
+時計工房
+船の墓場
+渓谷
+珊瑚の都
+美術館
+国境の砦
+孤島
+迷路の街`)],
+icon:[L(`銀の
+ひび割れた
+持ち主のいない
+月光を宿した
+血のように紅い
+凍りついた
+歌いつづける
+半分だけの
+海の匂いがする
+名前の刻まれた
+燃え尽きない
+光を失った
+影を持たない
+祈りを吸った
+古びた
+夜にだけ見える`),L(`指輪
+羅針盤
+王冠
+仮面
+花束
+短剣
+鈴
+楽譜
+首飾り
+羽根
+ランタン
+鏡
+鎖
+手紙
+盃
+竪琴
+糸車
+絵本
+外套
+卵`)],
+hero:[L(`声を失くした
+未来を知る
+故郷を追われた
+人を憎みきれない
+千年を生きる
+嘘が下手な
+影に育てられた
+心を持たないはずの
+銀の髪をもつ
+金の眼の
+愛を知らない
+呪われた
+一度死んだ
+獣に姿を変える
+主を探しつづける
+神に選ばれなかった
+半分だけ人間の
+眠らない
+死者の声を聞く
+自分の名を知らない
+最後の生き残りの
+海から来た
+正体を隠した
+星に見放された`),L(`騎士
+歌姫
+魔術師
+王
+人形師
+灯台守
+獣使い
+神官
+処刑人
+船乗り
+語り部
+盗賊
+楽師
+竜
+精霊
+医師
+従者
+学者
+仮面の役者
+門番
+傭兵
+占い師
+庭師
+領主`)]};
+const CK={'w.place':'place','w.icon':'icon','c.item':'icon','s.hero':'hero','c.who':'hero'};
+/* ───── テーマ。「|」で項目、「/」で候補を区切る
+   順番：主役|決まり|異変|始まり|願い|壁|転機|結末|傷|秘密|題名 ───── */
+const TK=['s.hero','w.rule','w.crack','s.start','s.wish','s.wall','s.turn','s.end','c.wound','c.secret','title'];
+const T={};
+L(`創世|最初の歌を任された神の子/無から目覚めた名もなき者|歌われたものだけが形を持つ/一日にひとつ、新しい生き物が生まれる|何もない海に最初の島が浮かんだ/創り手のいない星が光りはじめた|光も音もない海に落ちた、最初の一滴/生まれたばかりの空に響く産声|まだ名のないものに名前をつけたい/生まれた世界をこの目で見たい|創るたび、自分の体が少しずつ消えていく/光を生めば、必ず影も生まれてしまう|失敗だと思った影が、星を支えていたと知る/創ったはずの命に、はじめて話しかけられる|創り手は風に溶け、世界だけが歩きだす/最初の朝が来て、誰かがはじめて歌う|最初に生んだ命を、守りきれなかった/美しさのために、ひとつの世界を消した|自分もまた、誰かに創られた存在である/この世界は二度目に創られたものである|産声/原初
+救済|手を伸ばすことをやめない癒し手/堕ちた者だけを迎えに行く天使|救われた者は、救った者の痛みを知る/助けを求める声は光になって見える|届くはずのない場所から、助けを呼ぶ声がした/底なしの闇に、一本の糸が垂れてきた|闇の底で握り返された手/誰にも届かなかった、小さな助けて|沈んでいく者を一人残らず引き上げたい/自分にも救われる資格があると信じたい|救いを望まない者が、手を振り払う/救えるのは、あと一人だけ|救う側だった自分が、救われていたと気づく/伸ばした手を、何十もの手が支えてくれる|暗い海から、みんなで光のほうへ帰る/救えなかった命が星になり、道を照らす|助けられるはずの一人を、選ばなかった/救いを求める声に、耳をふさいだ|誰より救われたいのは自分である/救った命の数だけ、体が透けていく|蜘蛛の糸/光芒
+祝福|花を降らせる役目の精霊/祝われたことのない王子|生まれた日に、一つだけ贈り物を授かる/祝いの歌を歌うと、枯れた花も咲く|誰もいない広場に、花びらが降りはじめた/呪いのはずの印が、金色に光りはじめた|鐘の音に包まれた、花の降る朝/名前を授かった、小さな命の寝顔|生まれてきてよかったと伝えたい/すべての旅立ちに花を贈りたい|祝福は、受け取る者が望まなければ届かない/祝いの席に、自分の居場所だけがない|呪いだと思っていたものが、贈り物だったと知る/見知らぬ人々が、自分のために歌いだす|花びらの舞う中、みんなで新しい朝を祝う/最後の祝福を、かつての敵に手渡す|祝うべき日に、大切な人を傷つけた/誰かの幸せを、心から喜べなかった|授けた祝福の分だけ、自分の運を失っている/祝福ではなく、呪いを授かって生まれた|花降り/祝祭
+喪失|半身を失った双子の片割れ/亡き主の声を探す従者|失ったものは、海の底の街に集まる/大切な人を失うと、影が二つになる|世界から、ひとつの色が消えた/昨日までいた人を、誰も覚えていなかった|ひとつだけ余った、朝の食器/呼んでも返事のない名前|失う前の、最後の一日に戻りたい/忘れずに、それでも歩きたい|思い出すほど、面影が薄れていく/失ったものの形をした穴が、心をふさぐ|遺された品の中に、自分への言葉を見つける/悲しみは、愛した証だったと気づく|空いた席に花を飾り、静かに扉を開ける/失ったまま、それでも春を迎える|最後に交わした言葉が、冷たい嘘だった/形見さえ、海に流してしまった|失ったことを、まだ誰にも言えずにいる/亡くした人の声を、瓶に閉じこめている|面影/空席
+願い|流れ星を集める子/他人の願いだけを叶える精霊|願いは、口に出すと重さを持つ/流れ星は、誰かが諦めた願いである|叶わなかった願いが、空から降ってきた/願いの泉が、突然言葉を返した|流れ星に間に合わなかった、小さな声/何度も書き直された短冊|誰かではなく、自分のために願いたい/たったひとつの願いを、最後まで守りたい|誰かの願いが叶うと、自分の願いが遠のく/願いの代わりに、いちばん大切な記憶を求められる|ずっと誰かが、自分の幸せを願っていたと知る/叶えてほしかったのは、別の願いだったと気づく|願いを空へ放し、自分の足で歩きだす/小さな願いが重なって、夜空を明るくする|ずるい願いで、誰かの未来を変えた/願うことを、一度だけ諦めた|叶えた願いは、すべて本心ではなかった/最後の一つを、もう使ってしまった|流星/祈り星
+紛争|戦場で敵に助けられた兵士/両国の血を引く使者|戦が終わるまで、花は咲かない/武器には、倒した者の声が宿る|停戦の夜、誰のものでもない矢が放たれた/両軍の旗が、同じ紋章に変わった|燃える街を背に走る、二つの影/戦場の真ん中で止んだ、一瞬の砲声|これ以上、誰の名も石に刻みたくない/憎しみをここで終わらせたい|正しさが二つあり、どちらも血を流している/守るために取った剣が、誰かの故郷を焼く|敵陣から、自分の故郷の子守唄が聞こえる/倒した相手の胸に、家族の絵を見つける|剣は畑の土に還り、最初の麦が実る/勝者のいない夜明けに、鐘だけが鳴る|命令のままに、友の国へ火を放った/止められたはずの戦を、黙って見ていた|戦の始まりに、自分が関わっている/両方の軍に、大切な人がいる|硝煙/軍旗
+和解|仇の子を育てた老騎士/憎しみを手放せない二人の兄弟|和解の握手をすると、傷跡が光る/謝罪は、夜明けまでに届けなければ消える|百年閉じていた国境の門が、内側から開いた/敵からの贈り物が、毎朝届くようになった|背中を向け合ったままの、長い沈黙/届かなかった謝罪の手紙|憎しみではなく、名前で呼びたい/あの日の続きを、二人で話したい|赦せば、失った者を裏切る気がする/謝る言葉が、互いの国で意味を違える|同じ痛みを、二人とも隠していたと知る/相手が、ずっと謝罪を待っていたと気づく|向かい合い、同じ食卓で朝を迎える/赦しきれないまま、それでも隣を歩く|意地を張ったまま、最後の機会を逃した/差し出された手を、踏みにじった|本当は、とっくに赦している/争いの原因は、自分の嘘だった|架け橋/雪解け
+旅|行き先を決めない渡り人/世界の果てを目指す二人連れ|旅人は、立ち寄った街に歌を一つ残す/同じ道を二度通ると、違う場所に着く|羅針盤が、空の上を指しはじめた/終わったはずの道に、続きが現れた|夜明け前にそっと閉めた、故郷の扉/行き先の書かれていない切符|まだ誰も見ていない景色を見たい/旅の終わりを、一緒に迎えたい|進むほど、帰り道が消えていく/立ち止まれば、旅の記憶を失う|目的地は、最初に出会った場所だと知る/すれ違った旅人が、未来の自分だと気づく|地図の余白に、二人の名を書きこむ/荷物を下ろし、ここを故郷と決める|旅の途中で、仲間を置いてきた/帰ると約束した日を、忘れてしまった|旅の目的を、もう覚えていない/ずっと何かから逃げている|風来/道しるべ
+再生|灰から何度も生まれる鳥/枯れ野に種をまく庭師|壊れたものは、歌うと少しだけ直る/死んだ森は、百年後に別の姿で目覚める|焼け跡に、見たことのない花が咲いた/止まった心臓が、かすかに鳴った|灰の中で光る、小さな芽/冬の終わりに割れた、薄い氷|もう一度、最初から始めたい/壊した世界を、この手で直したい|新しくなるには、古い自分を手放すしかない/直すほど、元の形が思い出せなくなる|傷跡から、新しい枝が伸びる/元に戻らなくてもいいと気づく|焼けた大地が、一面の花に変わる/違う姿で、もう一度産声をあげる|終わらせることでしか、守れなかった/やり直すために、誰かを忘れた|生まれ変わるたび、大切な一つを失う/今の姿は、七度目の命である|若芽/不死鳥
+約束|指切りの相手を探す人形/守れない約束ばかりする道化師|約束を破ると、その日の記憶が消える/交わした約束は、星になって残る|忘れられた約束の刻限が、近づいてきた/破られた誓いが、怪物の姿で現れた|絡めた小指の、消えない感触/古い木に刻まれた、二つの印|どれだけ遅れても、必ず迎えに行きたい/あの日の言葉を、本当にしたい|約束の相手は、もうそれを覚えていない/果たせば、二度と会えなくなる|約束を守っていたのは、相手のほうだったと知る/違う場所で、同じ約束を待っていたと気づく|待ち合わせの木の下で、二つの影が重なる/果たせない約束を、次の世代へ託す|守れないと知りながら、うなずいた/約束の日を、一日だけ間違えた|約束の相手が、誰だったか思い出せない/本当は、約束などしていない|指切り/誓約
+帰還|星の海から戻った船乗り/遠い昔に出征した兵士|帰る者には、必ず灯りを一つともす/長く離れた者は、違う名で呼ばれる|沈んだはずの船が、港に戻ってきた/百年前の旅人が、同じ姿で帰ってきた|遠くに見えた、見覚えのある灯り/錆びついた門の前で聞いた波音|変わってしまった姿でも、ただいまと言いたい/置いてきた者を連れて帰りたい|帰る家は、もう別の家族のものになっている/戻るには、旅で得たすべてを捨てねばならない|暗闇で、懐かしい歌が道しるべになる/帰る場所は、待つ人そのものだと気づく|灯りのともる窓に、二つの影が並ぶ/長い夜を越え、最初の海へ帰りつく|帰る船に、一人だけ乗せられなかった/故郷を忘れたふりをして生きた|帰ってきたのは、自分だけではない/本物は、まだ遠い場所に残っている|還り道/港の灯
+孤独|誰にも見えない少年神/無人の星で歌う機械|一人でいる者にだけ、星の声が聞こえる/孤独な者の部屋には、窓が増えていく|無人の街で、返事の声が聞こえた/空の片隅に、もう一人分の影ができた|誰もいない部屋に落ちた月明かり/一人分だけ温めた飲み物の湯気|ただ隣に誰かがいてほしい/この声が届く場所を見つけたい|触れようとすると、相手が凍ってしまう/一人に慣れすぎて、優しさが痛い|遠い星にも、同じ歌を歌う者がいると知る/孤独だったのは、自分だけではないと気づく|別々の場所で、同じ月を見上げる/一人のまま、夜を友として歩く|近づかれるのが怖くて、突き放した/たった一人の理解者を、見送った|話し相手は、自分で作った幻である/一人を選んだのは、誰かを守るためである|独奏/離れ小島
+邂逅|異なる時代に生きる二人/人の街に迷いこんだ異形|出会うべき二人には、同じ鈴の音が聞こえる/初めて目が合った瞬間、花が一輪咲く|別々の世界をつなぐ扉が、一夜だけ開いた/会ったはずのない者から、名前を呼ばれた|雑踏の中で止まった、二人の足音/雨宿りの軒下で重なった、同じ鼻歌|もう一度、初めて出会いたい/この偶然に、名前をつけたい|二人の時間は、逆向きに流れている/出会ったことを、朝には忘れてしまう|ずっと前から、互いを知っていたと気づく/偶然ではなく、誰かが結んだ縁だと知る|別れた道の先で、また同じ鼻歌を聞く/二つの世界の境目に、小さな家を建てる|声をかけられず、背中を見送った/出会ったせいで、相手の運命を狂わせた|出会うのは、これが初めてではない/この出会いを、最初から仕組んでいた|巡り逢い/交差点
+裏切り|主を売った忠臣/味方のふりを続ける密偵|裏切り者の影は、赤く染まる/嘘の誓いは、真夜中に鏡へ映る|信頼の証が、床で砕けていた/味方だけが知る扉が、開いていた|盃に落ちた、一滴の毒/背中に感じた、よく知る手の冷たさ|裏切った理由を、せめて聞きたい/最後まで信じていたと伝えたい|真実を話せば、もう一人が危うくなる/信じたい心が、証拠から目をそらす|裏切りは、自分を守るためだったと知る/刃を向けた手が、震えているのに気づく|裏切り者の名を背負い、一人で去る/折れた剣を分け合い、再び背中を預ける|一番の理解者を、敵に引き渡した/疑うべきでない人を、疑った|今も、元の主に仕えている/裏切ったのは、自分のほうである|毒杯/偽りの冠
+贖罪|鎖を引いて歩く元英雄/罪の数だけ花を植える死神|罪は石となり、本人だけが持てる/償いを終えた者は、名を返される|裁かれたはずの罪が、別の形で現れた/罪人の庭に、白い花が咲いた|石段に落ちた、重い鎖の音/雨の中で膝をつく、一つの影|奪ったものの代わりに、何かを残したい/赦されなくても、償いつづけたい|償う相手は、もうこの世にいない/罪を忘れることは、許されていない|罰を求める心もまた、逃げだったと気づく/傷つけた相手から、一輪の花を受け取る|鎖をほどき、その鉄で鐘を鋳る/赦しの言葉はなく、ただ隣に座ってくれる|正義のつもりで、罪のない者を裁いた/自分の罪を、他人に背負わせた|本当の罪は、まだ誰にも話していない/償いを終えるのが、怖い|懺悔/白い鎖
+復讐|仇の隣で微笑む従者/滅びた一族の最後の子|復讐を誓うと、瞳の色が変わる/仇を討った者は、その記憶を引き継ぐ|墓に刻んだ仇の名が、消えていた/探していた相手が、自分から会いに来た|焼け落ちた家の前の、小さな誓い/雪に点々と続く、紅い足跡|奪われた者の名を、忘れさせたくない/この怒りに、終わりを与えたい|仇は、誰かにとって優しい家族だった/近づくほど、自分も同じ怪物になっていく|仇もまた、奪われた者だったと知る/振り上げた刃に、亡き人の顔が映る|刃を捨て、残された命と生きると決める/すべてを焼きつくし、灰の中で一人笑う|怒りのために、残った家族を手放した/仇に、命を救われてしまった|仇を、愛してしまっている/復讐は、もうとうに終わっている|紅蓮/弔い火
+記憶|他人の思い出を預かる番人/毎朝すべてを忘れる恋人|忘れられた記憶は、蝶になって飛ぶ/思い出は、本人の許しなく開けない|誰のものでもない記憶が、街にあふれた/全員の思い出から、同じ一日が消えた|見覚えのない写真の中の、自分の笑顔/ふいに口をついた、知らない歌|忘れてしまった人を、もう一度知りたい/幸せだった一日を、永遠に残したい|思い出すほど、今の自分が消えていく/誰かが、記憶を書きかえている|忘れたのではなく、自分で預けたのだと知る/体だけが、懐かしい手を覚えている|記憶は戻らず、それでもまた好きになる/すべての思い出を、海へ返す|忘れてはいけない名前を、忘れた/つらい記憶と一緒に、愛も消した|この記憶は、他人のものである/忘れたふりをしている|走馬灯/記憶の糸
+変容|人の姿を覚えた蜘蛛/少しずつ花になる騎士|満月ごとに、心に近い姿へ変わる/本当の名を呼ばれると、元の姿に戻る|人々の背に、薄い羽が生えはじめた/鏡の中の姿だけが、先に変わった|水面に映った、知らない自分の姿/脱ぎ捨てられた、古い皮|変わっても、自分だと気づいてほしい/憧れた姿に、なってみたい|変わるたび、人の言葉を一つ忘れる/元の姿を愛した者が、離れていく|醜いと思った姿を、美しいと言われる/変わらない声だけが、自分をつなぐ|古い体を脱ぎ、名もない翼で飛び立つ/人にも獣にもならず、自分のまま立つ|変わっていく友を、怖いと思った/人の姿と引きかえに、仲間を捨てた|昔の姿に、戻りたくない/人の姿は、借りている皮である|羽化/繭
+禁忌|封印を守る最後の一族/禁じられた書を読んだ学者|禁じられた名を口にすると、月が欠ける/触れてはいけない扉が、どの家にも一つある|誰も開けないはずの封印が、ほどけていた/禁じられた歌が、赤子の口からこぼれた|鍵穴の向こうから、こちらを見る光/開けるなと書かれた、小さな箱|禁じられても、真実を知りたい/許されない相手と、共に生きたい|知ってしまえば、二度と戻れない/掟を破った者は、存在ごと消される|禁忌は、恐れではなく悲しみから生まれたと知る/封じられていたのは、優しい何かだと気づく|封印を解き、新しい掟を自分で書く/扉を閉じ、鍵を飲みこんで眠りにつく|好奇心で、災いを目覚めさせた/禁を破った友を、見て見ぬふりした|自分こそが、封じられていたものである/もう扉を、開けてしまった|禁書/開かずの扉
+運命|糸を切る役目の女神/予言に逆らいつづける王|生まれた瞬間に、最期の言葉が決まる/赤い糸は、切っても別の場所で結ばれる|予言にない子どもが、名乗り出た/運命を記す星が、一斉に消えた|生まれた夜に告げられた、一行の予言/ほどけない、赤い糸の結び目|決められた結末を、変えてみたい/これが運命でも、自分で選んだと言いたい|逆らうほど、予言に近づいていく/運命を変えた分だけ、誰かが不幸になる|予言の言葉に、別の読み方を見つける/筋書きを書いていたのは、自分だと知る|予言どおりの結末で、予言にない笑顔を見せる/糸をほどき、二人で結び直す|予言を信じて、大切な人から離れた/避けたはずの未来を、友に背負わせた|予言は、自分がついた嘘である/何度やり直しても、同じ人に出会う|予言/赤い糸
+自由|檻の鍵を持つ囚人/風と契約した逃亡者|自由になった者は、影を失う/空は、誰かに許された者だけのもの|街を囲む壁に、小さな風穴があいた/すべての鎖が、ひと晩で外れた|開け放された、空の鳥籠/壁の向こうから吹いた、初めての風|誰の命令でもなく、生きてみたい/檻の外で、大きな声で歌いたい|扉は開いているのに、足が動かない/自由と引きかえに、守りを失う|鍵は、最初から自分の手にあったと気づく/檻の中から、空の歌が聞こえてくる|壁を越え、行き先のない空へ飛ぶ/残ることを、自分の意思で選ぶ|自分だけ、檻から逃げ出した/飛びたいと願う友を、引き止めた|本当は、檻の中が恋しい/自由という名の、新しい鎖をつけている|鳥籠/風切羽
+守護|剣を置いた護り手/小さな命を抱えた古い竜|守ると誓えば、相手の傷を引き受けられる/守り手は、守る相手に名を明かせない|守り石に、大きなひびが入った/守られていた側が、剣を取った|眠る子の前に立つ、大きな背中/盾に残った、無数の古い傷|この小さな灯だけは、消させたくない/強くなくても、盾になりたい|守りすぎて、相手の翼を奪っている/守るべきものと、愛するものが違っている|守ってきた相手に、背中をかばわれる/壁になるより、隣に立つことを選ぶ|盾を下ろし、陽だまりで並んで眠る/石像になっても、街を見守りつづける|盾の向こうで、守る相手を泣かせた/一瞬目を離したことを、悔やみつづけた|守っているのは、かつての敵の子である/守られているのは、自分のほうである|盾/番人
+恋慕|人魚に恋した灯台守/身分を隠して文を送る貴公子|恋をすると、胸に小さな灯がともる/想いを告げた言葉は、一度しか聞こえない|宛先の違う恋文が、本物の恋を生んだ/眠る人の胸に、灯がともった|渡せずに折りたたんだ恋文/指先が触れて、すぐに離れた一瞬|好きだと、一度だけ声に出したい/あなたの見る景色を、隣で見たい|想いを告げれば、声を失う/その人は、別の誰かを待っている|隠していた想いを、先に言い当てられる/同じ日から、互いに見つめていたと知る|言葉はなく、ただ手だけが重なる/想いは告げず、幸せを祈って見送る|好きだと言われて、笑ってごまかした/想いを隠して、一番近くで傷つけた|恋した相手は、自分の命を狙う者である/恋文は、別の人の名で出している|恋文/片想い
+終焉|世界の最期を記す書記/最後の夜を演奏する楽団|終わりの日を、誰もが同じ夢で見る/最後の一人が眠ると、世界は閉じる|太陽が、昨日より小さくなった/空の幕が、端から巻き上げられていく|最後の観客が去った劇場/沈みきらない、最後の夕日|終わる前に、一曲だけ踊りたい/この世界があった証を残したい|終わりを止める方法は、もうどこにもない/終わりを望む声のほうが、大きくなっている|終わりは、誰かの始まりだと知る/残り時間を数えるのを、やめると決める|手をつないだまま、静かに幕が下りる/閉じた世界の隙間から、新しい光がもれる|終わりが来ると知りながら、黙っていた/最後の日を、喧嘩したまま迎えた|世界を終わらせるのは、自分の役目である/この終わりを、もう何度も見ている|終幕/最後の晩餐`).forEach(l=>{const [n,...f]=l.split('|');T[n]=Object.fromEntries(TK.map((k,i)=>[k,f[i].split('/')]));T[n]['c.who']=T[n]['s.hero']});
+const START={
+place:['場所から',L(`誰も降りない駅のホーム
+潮が引いた夜だけ渡れる島
+燃え残った屋敷の音楽室
+鍵のかかった温室
+雪に埋もれた国境の門
+空になった玉座の間
+月明かりの差す古い船の甲板
+森の奥の水没した礼拝堂
+地図から消された故郷`)],
+thing:['物から',L(`宛名のない一通の手紙
+壊れたオルゴール
+血のついた白い手袋
+海辺に流れ着いた銀の鍵
+主のいない首輪
+最後のページが破れた日記
+止まったままの懐中時計
+誰かの名が刻まれた剣
+枯れない一輪の彼岸花`)],
+feel:['感情から',L(`理由のわからない懐かしさ
+言えなかった「ごめん」
+世界でひとりきりだという確信
+うまく笑えない祝福
+消えてくれない嫉妬
+安堵に似たあきらめ
+はじめて知った、失う怖さ
+胸の奥で燃える静かな怒り
+名前をつけられない愛しさ`)],
+meet:['出会いから',L(`嵐の夜、扉を叩いた見知らぬ客
+剣を向け合ったまま交わした視線
+檻ごしに聞こえた歌声
+自分と同じ顔をした誰か
+傷ついた獣を拾った朝
+命を奪いに来た相手の優しい声
+死者の国での待ち合わせ
+言葉の通じない二人の最初の食卓`)],
+part:['別れから',L(`見送る者のいない出航
+振り返らずに出ていった背中
+もう返事の来ない、最後の夜
+主従の誓いを解いた朝
+互いのために選んだ裏切り
+眠ったまま目覚めない友
+約束の日に現れなかった相手
+笑顔で手を離した瞬間`)],
+last:['結末から',L(`すべてが終わったあとの静かな海
+世界を救った者の誰もいない墓
+玉座に残された一輪の花
+二度目の人生で聞いた、知っている歌
+朝焼けの中に立つ、たった一人の影
+焼け跡に響く子どもの笑い声
+幕が下りたあとの空の客席
+すべてを忘れた二人の、はじめまして`)]
+};
+const P=s=>L(s).map(x=>x.split('|'));
+/* 音：日本語|Sunoに渡す英語 */
+const M={
+dream:{n:'幻想的',c:['#123a6b','#67b7c4','#eef6e8','#0b2546'],g:P(`民族調ファンタジー|ethereal folk fantasy
+空気に溶けるようなアンビエント|ambient, atmospheric
+聖歌ふうのクラシカル|neoclassical, sacred choral
+夢見心地のドリームポップ|dream pop
+ケルト風の物語音楽|celtic, cinematic folk
+造語の似合う幻想合唱|fantasy choral, otherworldly`),f:P(`神秘的|mystical
+きらめく|shimmering
+漂うような|floating
+おごそか|solemn`),i:P(`ハープと弦楽器|harp, strings
+オルゴールとピアノ|music box, piano
+木管フルートと鈴|wooden flute, chimes
+多重コーラスとシンセ|layered choir, soft synth pads
+ハンマーダルシマー（金属弦を叩く民族楽器）|hammered dulcimer`),t:P(`ゆったり|slow tempo
+中くらい|mid-tempo
+ゆれる三拍子|waltz, 3/4 time`)},
+sad:{n:'切ない',c:['#3c3567','#b47a92','#f7ddc4','#211d42'],g:P(`ピアノバラード|piano ballad
+切ないJロック|emotional j-rock
+静かなフォーク|melancholic acoustic folk
+映画のラストのような曲|cinematic ballad
+雨の似合うローファイ|lo-fi, rainy mood
+和風バラード|japanese traditional fusion ballad`),f:P(`郷愁を誘う|nostalgic
+胸を締めつける|heartbreaking
+はかない|fragile
+ほろ苦い|bittersweet`),i:P(`ピアノとチェロ|piano, cello
+アコースティックギター|acoustic guitar
+琴と弦楽器|koto, strings
+ピアノとエレキギター|piano, electric guitar
+バイオリンの独奏|solo violin`),t:P(`ゆっくり|slow tempo
+中くらい|mid-tempo
+静かに始まり最後に盛り上がる|slow build to a powerful climax`)},
+dark:{n:'仄暗い',c:['#1c1a26','#7e1f35','#e8b7a0','#0d0c14'],g:P(`ゴシックロック|gothic rock
+不穏な円舞曲|dark waltz
+ダークファンタジーの劇伴|dark fantasy soundtrack
+怪しげなサーカス音楽|dark cabaret, circus
+重く沈む電子音楽|dark electronic, trip hop
+和風ホラー|japanese dark folk`),f:P(`不気味|eerie
+妖しい|seductive, mysterious
+重苦しい|brooding
+狂気をはらむ|haunting, unhinged`),i:P(`パイプオルガン|pipe organ
+チェンバロと弦楽器|harpsichord, strings
+低いチェロと打楽器|low cello, deep percussion
+調子の外れたオルゴール|detuned music box
+三味線と太鼓|shamisen, taiko`),t:P(`引きずるように遅い|slow, dragging tempo
+中くらい|mid-tempo
+じわじわ速くなる|gradually accelerating`)},
+warm:{n:'あたたかい',c:['#b4553c','#f0a860','#fff0c9','#5b2a2a'],g:P(`やさしい子守唄|gentle lullaby
+陽だまりのフォークポップ|warm folk pop
+旅立ちのポップス|uplifting j-pop
+素朴な村の音楽|pastoral folk
+ゆるやかなジャズ|soft jazz
+晴れやかなオーケストラ|hopeful orchestral`),f:P(`希望のある|hopeful
+やさしい|tender
+なつかしい|nostalgic
+晴れやか|bright, heartwarming`),i:P(`アコースティックギターと笛|acoustic guitar, tin whistle
+ピアノと弦楽器|piano, strings
+アコーディオン|accordion
+ウクレレと手拍子|ukulele, handclaps
+柔らかな金管楽器|soft brass`),t:P(`ゆったり|slow tempo
+歩くくらいの速さ|walking tempo
+軽やかに速い|light, upbeat tempo`)},
+fierce:{n:'激しい',c:['#14234f','#d8432e','#ffd27a','#0a1230'],g:P(`シンフォニックメタル|symphonic metal
+疾走するJロック|fast j-rock
+壮大な戦いの曲|epic orchestral battle
+和風ロック|japanese folk rock
+攻めた電子ロック|electronic rock
+民族調の力強い曲|tribal, epic folk`),f:P(`勇ましい|heroic
+切迫した|urgent
+燃えるような|fiery
+誇り高い|triumphant`),i:P(`ひずんだギターとオーケストラ|distorted guitar, orchestra
+和太鼓と尺八|taiko, shakuhachi
+速いバイオリンとドラム|fast violin, driving drums
+重いシンセとドラム|heavy synth bass, powerful drums
+大合唱と金管楽器|epic choir, brass`),t:P(`速い|fast tempo
+とても速い|very fast, high energy
+静から激しへ急変|quiet intro, explosive chorus`)}
+};
+const MA={
+dream:{g:P(`水の中のような電子音楽|underwater ambient electronica
+神話の語り歌|mythic narrative ballad
+宇宙を漂うような曲|space ambient, cosmic
+妖精の踊りのような曲|fairy dance, celtic folk
+和風の幻想曲|japanese fantasy, ethereal`),i:P(`グラスハープ（濡れた指で鳴らす硝子の楽器）|glass harmonica
+竪琴と波の音|lyre, ocean waves ambience
+チェレスタ（きらきらした鍵盤）|celesta, bells`),f:P(`夢の中のような|dreamy
+神々しい|divine, radiant`)},
+sad:{g:P(`別れの円舞曲|melancholic waltz
+静かなピアノソロ風|minimal piano, intimate
+雨の夜のジャズ|sad jazz ballad
+壮大な悲しみの曲|epic emotional orchestral
+哀愁の異国民謡|melancholic world folk`),i:P(`二胡とピアノ|erhu, piano
+オルゴールとチェロ|music box, cello
+尺八と琴|shakuhachi, koto`),f:P(`静かに泣いているような|tearful, quiet
+余韻の残る|lingering, reflective`)},
+dark:{g:P(`冷たい電子音のゴシック|darkwave
+儀式のような曲|dark ritual ambient
+不気味な子守唄|creepy lullaby
+低くうねるロック|doom rock
+退廃的なジャズ|dark noir jazz`),i:P(`ひずんだピアノ|distorted piano
+男声の低い合唱|low male choir
+鎖の音と太鼓|metallic percussion, heavy drums`),f:P(`冷ややかな|cold
+儀式めいた|ritualistic`)},
+warm:{g:P(`焚き火を囲む歌|campfire folk
+春の行進曲|cheerful march
+みんなで歌う大合唱|uplifting gospel-style choir
+港町のワルツ|seaside accordion waltz
+冒険の始まりの曲|adventurous orchestral folk`),i:P(`バイオリンと手拍子|fiddle, handclaps
+鉄琴とピアノ|glockenspiel, piano
+馬頭琴のような弦と笛|folk fiddle, wooden flute`),f:P(`ほっとする|cozy, comforting
+祝祭的な|festive`)},
+fierce:{g:P(`高速ドラムの電子音楽|drum and bass
+ゴシックメタル|gothic metal
+海賊のような荒くれ曲|pirate metal, sea shanty
+映画の決戦の曲|cinematic trailer music
+情熱的なフラメンコロック|flamenco rock`),i:P(`バグパイプとドラム|bagpipes, pounding drums
+津軽三味線とギター|tsugaru shamisen, electric guitar
+速いピアノとオーケストラ|virtuosic piano, orchestra`),f:P(`荒々しい|raw, aggressive
+決意に満ちた|determined`)}};
+for(const k in MA)for(const j in MA[k])M[k][j].push(...MA[k][j]);
+const VOC=P(`少年のような声|boyish soft vocals
+祈るような聖歌の声|sacred soprano vocals
+語りかけるような声|storytelling, spoken-like vocals
+民謡のようなこぶしのある声|folk-style ornamented vocals
+重なり合う双子のような声|close harmony vocals
+激しく叫ぶような声|intense passionate vocals
+透明感のある女性の声|clear airy female vocals
+低く落ち着いた男性の声|deep calm male vocals
+中性的な声|androgynous vocals
+男女の掛け合い|male and female duet
+ささやくような声|whispery intimate vocals
+力強い女性の声|powerful female vocals
+少しかすれた男性の声|husky male vocals
+合唱が主役|choir-led vocals`);
+const LANG={ja:['日本語','Japanese lyrics'],con:['造語だけ','invented language lyrics, conlang'],mix:['造語が多め＋日本語少し','mostly invented language lyrics, some Japanese'],inst:['歌なし','instrumental, no vocals']};
+const N={theme:'テーマ','w.place':'舞台','w.air':'世界の空気','w.rule':'この世界の決まり','w.crack':'起きた異変','w.icon':'象徴になるもの','s.start':'始まり','s.hero':'主役','s.wish':'願い','s.wall':'立ちはだかる壁','s.turn':'転機','s.end':'結末','c.who':'正体','c.way':'ふるまい','c.item':'持ち物','c.wound':'過去の傷','c.secret':'秘密','c.to':'歌を届けたい相手',title:'仮のタイトル','m.g':'ジャンル','m.f':'空気感','m.i':'主役の楽器','m.t':'速さ','m.v':'歌声','m.l':'ことば'};
+const SONG={'s.start':'イントロ','s.hero':'Aメロ','s.wish':'サビ','s.wall':'Bメロ','s.turn':'Cメロ','s.end':'最後のサビ'};
+const MODE={
+world:['世界観',['theme','title','w.place','w.air','w.rule','w.crack','w.icon'],v=>`${v['w.air']}、${v['w.place']}。世界の決まりは、ひとつ。${v['w.rule']}。そして今、${v['w.crack']}。`],
+story:['ストーリー',['theme','title','s.start','s.hero','s.wish','s.wall','s.turn','s.end'],v=>`始まりは、${v['s.start']}。${v['s.hero']}の願いは「${v['s.wish']}」。けれど、${v['s.wall']}。やがて、${v['s.turn']}。そして、${v['s.end']}。`],
+chara:['キャラ',['theme','title','c.who','c.way','c.item','c.wound','c.secret','c.to'],v=>`${v['c.who']}。${v['c.way']}。その手には、${v['c.item']}。誰も知らない秘密がある――${v['c.secret']}。これは、${v['c.to']}へ届ける歌。`],
+all:['まるごと',['theme','title','w.place','w.rule','c.who','c.secret','s.start','s.wish','s.wall','s.turn','s.end'],v=>`舞台は、${v['w.place']}。世界の決まりは、ひとつ。${v['w.rule']}。始まりは、${v['s.start']}。主役は、${v['c.who']}。その願いは「${v['s.wish']}」。けれど、${v['s.wall']}。やがて、${v['s.turn']}。そして、${v['s.end']}。`]
+};
+const MK=['m.g','m.f','m.i','m.t','m.v','m.l'];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* かたよりの出ない乱数 */
+const rnd=n=>{const a=new Uint32Array(1),m=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+const pick=(a,old)=>{const o=JSON.stringify(old),b=a.filter(x=>JSON.stringify(x)!==o);return b[rnd(b.length)]};
+let S={mode:'world',v:{},lock:{},start:'any',mood:'any',t1:'any',t2:'none',th:[],lang:'any',m:'dream',scene:0},hist=[],saves=[];
+let recent=[],use='uta';const KEY='shiodamari-uta-seed-1';
+/* 最近出た言葉はしばらく避ける */
+const seen={};
+function fresh(k,a){const r=seen[k]??=[],b=a.filter(x=>!r.includes(x[1]&&Array.isArray(x)?x[0]:x)),x=pick(b.length?b:a,S.v[k]);r.push(Array.isArray(x)?x[0]:x);while(r.length>Math.min(14,a.length>>1))r.shift();return x}
+const combo=k=>{const [a,b]=C[CK[k]];return pick(a)+pick(b)};
+function rollTheme(){
+  const ks=Object.keys(T),a=S.t1==='any'?fresh('theme',ks):S.t1;S.th=[a];
+  if(S.t2!=='none')S.th.push(S.t2==='any'||S.t2===a?pick(ks,a):S.t2);
+  S.v.theme=S.th.join(' × ');
+}
+function roll(k){
+  const v=S.v,m=M[S.m],th=S.th.length?T[pick(S.th)]:null,own=th?.[k]&&rnd(2)?th[k]:null;
+  if(k==='theme')rollTheme();
+  else if(k==='title'){const a=fresh('t.a',D['t.a']),h=a.replace(/の$/,'');v[k]=a+fresh('t.b',(own||D['t.b']).filter(x=>!x.includes(h)))}
+  else if(k==='s.start')v[k]=fresh(k,S.start!=='any'?START[S.start][1]:own||START[pick(Object.keys(START))][1]);
+  else if(k==='m.l')v[k]=LANG[S.lang==='any'?pick(['ja','con','mix','inst']):S.lang];
+  else if(k==='m.v')v[k]=fresh(k,VOC);
+  else if(k[0]==='m')v[k]=fresh(k,m[k[2]]);
+  else if(own)v[k]=fresh(k,own);
+  else if(CK[k]&&rnd(2))v[k]=combo(k);
+  else v[k]=fresh(k,D[k]);
+}
+const rollMood=()=>{S.m=S.mood==='any'?pick(Object.keys(M)):S.mood};
+const mark=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+function drawAll(){rollMood();S.scene=rnd(5);[...MODE[S.mode][1],...MK].forEach(k=>S.lock[k]||roll(k))}
+const inst=()=>S.v['m.l'][1].startsWith('instrumental');
+const styleText=()=>MK.filter(k=>!(k==='m.v'&&inst())).map(k=>S.v[k][1]).join(', ');
+const USE={uta:'歌をつくる',mono:'物語を書く',kyara:'キャラをつくる'};
+function askText(){
+  const [n,ks]=MODE[S.mode],v=S.v,l=v['m.l'][0];
+  const info=ks.map(k=>`・${N[k]}：${v[k]}`).join('\n'),mus=MK.filter(k=>!(k==='m.v'&&inst())).map(k=>`・${N[k]}：${v[k][0]}`).join('\n');
+  const last=ks.includes('s.start')&&START.last[1].includes(v['s.start']);
+  const tail='設定どうしが食い違うところは、面白くなるようにつなげてください。',set=`\n\n【設定：${n}】\n${info}`;
+  if(use==='mono')return `下の設定をもとに、短編小説を書いてください。「${v.theme}」というテーマを物語の芯にしてください。\n${tail}\nまず200字くらいのあらすじを書き、そのあとに本文を2000字くらいで書いてください。${last?'\n先に「すべてが終わった後」の場面を見せて、そこへ至るまでをたどる構成にしてください。':''}${set}\n・全体の雰囲気：${v['m.f'][0]}`;
+  if(use==='kyara')return `下の設定をもとに、オリジナルキャラクターを1人考えてください。「${v.theme}」というテーマを、その人の生き方の芯にしてください。\n${tail}\n名前、見た目、性格、口調（セリフ例を3つ）、過去、大切にしているもの、の順でまとめてください。${ks.includes('c.who')?'':'\n世界や物語の設定から、そこに生きる主人公を考えてください。'}${set}`;
+  const how=inst()?'歌なしの曲なので、歌詞の代わりに、始まりから終わりまでの場面の流れを考えてください。各場面に [Intro] [Build] [Climax] [Outro] などのSuno用タグをつけてください。'
+   :`次に、この内容で歌詞を書いてください。ことばは「${l}」です。[Intro] [Verse] [Pre-Chorus] [Chorus] [Bridge] [Outro] のSuno用タグをつけてください。`+(l.includes('造語')?'\n造語は声に出して気持ちいい響きにして、読み方（カタカナ）と日本語の意味を、歌詞とは別にまとめてください。':'');
+  const flow=ks.includes('s.start')?'\n\n【曲の流れの目安】\n'+ks.filter(k=>SONG[k]).map(k=>`・${SONG[k]}：${N[k]}`).join('\n')+(last?'\n※先に「すべてが終わった後」の場面を見せて、そこへ至るまでをたどる構成にしてください。':''):'';
+  return `Sunoで作る曲のアイデアです。下の設定をもとに、「${v.theme}」というテーマを曲の芯にして、まず${n==='キャラ'?'このキャラの背景':n==='ストーリー'?'物語':'世界と物語'}を300字くらいでふくらませてください。${tail}\n${how}${set}\n\n【音のイメージ】\n${mus}${flow}`;
+}
+function art(){
+  const [a,b,c,d]=M[S.m].c,s=S.scene;
+  const shape=[
+   `<path d="M0 262Q60 236 120 250T230 240 330 246 400 236V300H0Z" fill="${d}" opacity=".55"/><path d="M262 268 268 150 260 146 284 122 308 146 300 150 306 268Z" fill="${d}"/><path d="M284 122 308 146 300 150 306 268H290Z" fill="${c}" opacity=".18"/><path d="M276 134h16v12h-16z" fill="${c}"/><path d="M190 280Q230 252 290 258T390 280Z" fill="${d}"/>`,
+   `<path d="M0 270 70 176 112 216 176 122 246 214 286 182 400 280V300H0Z" fill="${d}" opacity=".6"/><path d="M176 122 246 214 214 226 190 180Z" fill="${c}" opacity=".3"/><path d="M0 284Q90 240 190 270T400 262V310H0Z" fill="${d}"/>`,
+   `<path d="M80 280V190L100 160 120 190V214H150V150L176 104 202 150V214H236V176L254 148 272 176V214H304V196L318 176 332 196V280Z" fill="${d}"/><path d="M176 104 202 150V280H184V150ZM254 148 272 176V280H260V176Z" fill="${c}" opacity=".18"/><path d="M168 176q8-16 16 0v26h-16z" fill="${c}"/>`,
+   `<path d="M116 262H286L262 296H142Z" fill="${d}"/><path d="M196 122H202V262H196Z" fill="${d}"/><path d="M206 128Q276 178 270 248H206Z" fill="${d}"/><path d="M192 146Q144 190 138 248H192Z" fill="${d}" opacity=".75"/><path d="M206 128Q240 184 236 248H206Z" fill="${c}" opacity=".2"/>`,
+   `<path d="M150 300C172 236 158 190 92 150C140 158 166 172 178 196C178 150 194 116 246 92C222 122 206 158 208 204C228 176 258 166 306 172C246 190 216 226 228 300Z" fill="${d}"/><path d="M208 204C228 176 258 166 306 172C246 190 222 214 218 250Z" fill="${c}" opacity=".18"/><path d="M0 288Q110 250 210 276T400 270V310H0Z" fill="${d}"/>`][s];
+  const mx=[120,300,300,92,290][s];
+  $('lab').innerHTML=`<circle cx="200" cy="200" r="98" fill="${b}"/><path d="M102 200A98 98 0 0 1 298 200Q249 160 200 200T102 200Z" fill="${c}"/><path d="M200 118 209 143 235 143 214 158 222 183 200 168 178 183 186 158 165 143 191 143Z" fill="${a}"/><circle cx="200" cy="200" r="98" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>`;
+  $('art').innerHTML=`<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="${b}"/><stop offset=".45" stop-color="${d}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g1)"/><circle cx="${mx}" cy="122" r="66" fill="${c}"/><circle cx="${mx}" cy="122" r="66" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M0 150Q80 136 150 150T300 146 400 152V164Q300 158 220 164T0 164Z" fill="${c}" opacity=".22"/>${shape}<rect y="278" width="400" height="122" fill="url(#g2)"/><g fill="${c}"><path d="M${mx-52} 290h104l-14 5h-76z" opacity=".75"/><path d="M${mx-34} 304h76l-12 4h-52z" opacity=".5"/><path d="M${mx-24} 318h44l-8 3h-28z" opacity=".35"/></g>`;
+}
+const row=k=>{const m=k[0]==='m',on=!!S.lock[k],v=k==='m.v'&&inst()?['なし','歌なしの曲なので使いません']:S.v[k];
+ return `<div class="row${on?' lk':''}"><b>${N[k]}${SONG[k]?`<small>${SONG[k]}向き</small>`:''}</b>`+(m?`<div class="v2"><div class="val">${esc(v[0])}</div><div class="en" lang="en">${esc(v[1])}</div></div>`:`<div class="val" contenteditable="true" role="textbox" aria-label="${N[k]}" data-k="${k}" spellcheck="false">${esc(v)}</div>`)+`<div class="bt"><button data-lock="${k}" aria-pressed="${on}" aria-label="${N[k]}を固定">${on?'固定中':'固定'}</button><button data-roll="${k}" aria-label="${N[k]}を引き直す">引き直す</button></div></div>`};
+function texts(){const [n,,f]=MODE[S.mode];$('kind').textContent=n+'の種';$('pitch').textContent=f(S.v);$('ttl').textContent=S.v.title;$('style').textContent=styleText();$('ask').textContent=askText()}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({S,saves,recent,use}))}catch{}}
+function render(){
+  [...MODE[S.mode][1],...MK].forEach(k=>S.v[k]??roll(k));
+  $('tabs').innerHTML=Object.entries(MODE).map(([k,m])=>`<button data-mode="${k}" aria-pressed="${k===S.mode}">${m[0]}</button>`).join('');
+  $('startBox').hidden=!MODE[S.mode][1].includes('s.start');
+  for(const i of ['start','mood','lang','t1','t2'])$(i).value=S[i];
+  $('rows').innerHTML=MODE[S.mode][1].map(row).join('');
+  $('mrows').innerHTML=MK.map(row).join('');$('pitch').dataset.m=S.mode;
+  $('undo').disabled=!hist.length;texts();art();
+  $('use').innerHTML=Object.entries(USE).map(([k,n])=>`<button data-use="${k}" aria-pressed="${k===use}">${n}</button>`).join('');
+  const li=(a,k,no)=>a.length?a.map((s,i)=>`<div class="li"><div><strong>${esc(s.v.title)}</strong><span class="mut">${MODE[s.mode][0]}・${esc(s.v.theme)}</span></div><button data-${k}="${i}">ひらく</button>${k==='open'?`<button data-del="${i}">消す</button>`:''}</div>`).join(''):`<p class="mut">${no}</p>`;
+  $('recent').innerHTML=li(recent,'back','まだありません。引いた種が、ここに並びます。');
+  $('saves').innerHTML=li(saves,'open','まだありません。気に入った種を残しておけます。');
+  store();
+}
+
+/* ───── 貝とレコード。
+   押すたびに「目標の回転」と「はずみ」を足すだけなので、連打しても演出は待たされず、回転が速くなる。最後はかならず正面で止まる */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const Q={r:0,rv:0,to:0,o:0,ov:0,g:0,t:0,on:0},awa=[];
+for(let i=0;i<7;i++){const e=document.createElement('i');e.className='awa';$('kai').append(e);awa.push({e,l:0,x:0,s:1,d:0})}
+function put(){
+  $('mawaru').style.transform=`rotate(${Q.r.toFixed(2)}deg)`;
+  const o=Q.o,f=(Q.r-38)*Math.PI/180,x=530+17*Math.cos(f),y=392+44*Math.sin(f);
+  $('te1').setAttribute('d',`M528 392L${x.toFixed(1)} ${y.toFixed(1)}`);$('te2').setAttribute('d',`M${(x+3).toFixed(1)} ${y.toFixed(1)}h24`);$('te3').setAttribute('d',`M${(x+4).toFixed(1)} ${(y-4).toFixed(1)}h16`);
+  $('ue').style.transform=`scale(${(1+o*.04).toFixed(4)},${(1-o*.2).toFixed(4)})`;
+  $('rec').style.transform=`translateY(${(-o*9).toFixed(2)}px) scaleY(.312)`;
+  $('shita').style.transform=`translateY(${(o*3).toFixed(2)}px)`;$('ude').style.transform=`translateY(${(-o*7).toFixed(2)}px)`;
+  $('aura').style.opacity=(.42+.58*Q.g).toFixed(3);$('aura').style.transform=`scale(${(.8+.34*Q.g).toFixed(4)})`;
+}
+function tick(now){
+  const dt=Math.min(.033,(now-Q.t)/1000||.016);Q.t=now;
+  for(let n=0;n<2;n++){const h=dt/2;Q.rv+=((Q.to-Q.r)*15-Q.rv*6.4)*h;Q.r+=Q.rv*h;Q.ov+=(-Q.o*230-Q.ov*15)*h;Q.o+=Q.ov*h}
+  Q.g*=Math.exp(-dt*1.25);let live=0;
+  for(const a of awa){if(a.l<=0)continue;a.l-=dt*.62;live=1;const p=1-Math.max(0,a.l);a.e.style.opacity=(Math.min(1,p*8)*Math.min(1,a.l*3)).toFixed(3);a.e.style.transform=`translate(${(a.x+Math.sin(p*7+a.d)*12).toFixed(1)}px,${(-p*a.d*34-10).toFixed(1)}px) scale(${a.s})`}
+  put();
+  if(live||Q.g>.004||Math.abs(Q.to-Q.r)>.05||Math.abs(Q.rv)>.1||Math.abs(Q.ov)>.01)requestAnimationFrame(tick);
+  else{Q.r=Q.to=0;Q.rv=Q.o=Q.ov=Q.g=0;Q.on=0;put()}
+}
+function hazumi(){
+  if(still)return;
+  Q.to+=360;while(Q.to-Q.r>360*7)Q.r+=360;          /* 連打しすぎても、回転の貯金は7回転まで */
+  Q.ov=Math.min(9,Q.ov+7.5);Q.g=Math.min(1,Q.g+.42);
+  const w=$('kai').clientWidth;let n=2;for(const a of awa)if(n&&a.l<=0){n--;a.l=1;a.d=4+rnd(50)/10;a.s=.7+rnd(12)/10;a.x=0;a.e.style.left=(w*(.24+rnd(52)/100))+'px';a.e.style.top='58%'}
+  $('saki').animate?.([{opacity:.72},{opacity:1}],{duration:240});
+  if(!Q.on){Q.on=1;Q.t=performance.now();requestAnimationFrame(tick)}
+}
+put();
+const old=s=>{if(!s.th){s.th=[];s.t1='any';s.t2='none';s.v.theme='自由'}return s};
+let tid,undoFn;
+function toast(t,fn){$('toast').hidden=false;$('toast').firstElementChild.textContent=t;undoFn=fn;$('toast').lastElementChild.hidden=!fn;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,fn?7000:2600)}
+$('toast').lastElementChild.onclick=()=>{undoFn?.();$('toast').hidden=true};
+const opts=(id,o)=>$(id).innerHTML='<option value="any">おまかせ</option>'+o.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+opts('start',Object.entries(START).map(([k,x])=>[k,x[0]]));opts('mood',Object.entries(M).map(([k,x])=>[k,x.n]));opts('lang',Object.entries(LANG).map(([k,x])=>[k,x[0]]));
+for(const i of ['t1','t2']){opts(i,Object.keys(T).map(k=>[k,k]));
+  $(i).onchange=e=>{mark();S[i]=e.target.value;S.lock.theme=false;MODE[S.mode][1].forEach(k=>S.lock[k]||roll(k));render()}}
+$('t2').insertAdjacentHTML('afterbegin','<option value="none">なし</option>');
+const hiku=()=>{mark();drawAll();recent.unshift(JSON.parse(JSON.stringify(S)));recent.length=Math.min(12,recent.length);render();hazumi()};
+$('draw').onclick=hiku;$('kai').onclick=hiku;
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());render()}};
+$('start').onchange=e=>{mark();S.start=e.target.value;S.lock['s.start']||roll('s.start');render()};
+$('mood').onchange=e=>{mark();S.mood=e.target.value;rollMood();['m.g','m.f','m.i','m.t'].forEach(k=>S.lock[k]||roll(k));render()};
+$('lang').onchange=e=>{mark();S.lang=e.target.value;S.lock['m.l']=false;roll('m.l');render()};
+$('keep').onclick=()=>{saves.unshift(JSON.parse(JSON.stringify(S)));render();toast('とっておきました')};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.mode){mark();S.mode=d.mode;render();document.querySelector(`[data-mode=${d.mode}]`).focus()}
+  else if(d.lock){mark();S.lock[d.lock]=!S.lock[d.lock];render();document.querySelector(`[data-lock="${d.lock}"]`).focus()}
+  else if(d.roll){mark();roll(d.roll);render();document.querySelector(`[data-roll="${d.roll}"]`)?.focus()}
+  else if(d.open||d.back){mark();S=JSON.parse(JSON.stringify(d.open?saves[d.open]:recent[d.back]));render();scrollTo({top:0,behavior:still?'auto':'smooth'});hazumi()}
+  else if(d.use){use=d.use;render();document.querySelector(`[data-use=${use}]`).focus()}
+  else if(d.del){const i=+d.del,[x]=saves.splice(i,1);render();toast('消しました',()=>{saves.splice(i,0,x);render()})}
+  else if(d.copy){try{await navigator.clipboard.writeText($(d.copy).textContent);toast('コピーしました')}catch{const r=document.createRange();r.selectNodeContents($(d.copy));const g=getSelection();g.removeAllRanges();g.addRange(r);toast('文字を選びました。Ctrl＋Cでコピーしてください')}}
+});
+/* 書きかえ：始める前の状態を「ひとつ戻す」に残す */
+let before;
+document.addEventListener('focusin',e=>{if(e.target.dataset.k)before=JSON.stringify(S)});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(before){hist.push(before);before=null;$('undo').disabled=false}S.v[k]=e.target.textContent.replace(/\s+/g,' ').trim();texts();store()});
+document.addEventListener('keydown',e=>{if(e.target.dataset?.k&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur()}});
+document.addEventListener('paste',e=>{if(!e.target.closest?.('[data-k]'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s+/g,' '))});
+const boot=d=>{let x=d;if(!x?.S)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(x?.S&&MODE[x.S.mode]){S=old(x.S);saves=(x.saves||[]).map(old);recent=(x.recent||[]).map(old);if(USE[x.use])use=x.use}else drawAll();render()};
+boot();
+}
+</script>
+<script>
+{const $=i=>document.getElementById(i);
+const TM=["time","light","dusk","dark","auto"],TL={time:"時間帯",light:"ライト",dusk:"夕方",dark:"ダーク",auto:"端末設定"},t0=document.documentElement.getAttribute("data-theme"),TK="shiodamari-theme";let tm="time";function readTheme(){try{const saved=localStorage.getItem(TK);return TM.includes(saved)?saved:"time"}catch(e){return "time"}}tm=readTheme();
+const PH={light:"昼",dusk:"夕方",dark:"夜"};
+function ph(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),c=Math.cos(2*Math.PI*(n-172)/365),sr=5.6-1.18*c,ss=17.77+1.23*c;return h<sr-.3||h>=ss+.5?"dark":h>=ss-.75?"dusk":"light"}
+function tmu(){const r=document.documentElement,p=ph(),v=tm=="auto"?t0:tm=="time"?p:tm;v?r.setAttribute("data-theme",v):r.removeAttribute("data-theme");$("th").value=tm;for(const o of $("th").options)o.textContent=TL[o.value]+(o.value=="time"?"（今は"+PH[p]+"）":"")}setInterval(tmu,60000);
+function syncTheme(){const next=readTheme();if(next!==tm){tm=next;tmu()}}
+window.addEventListener("storage",e=>{if(e.key===TK||e.key===null)syncTheme()});
+window.addEventListener("focus",syncTheme);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncTheme()});
+TM.forEach(v=>{const o=document.createElement("option");o.value=v;$("th").append(o)});$("th").onchange=()=>{tm=$("th").value;try{localStorage.setItem(TK,tm)}catch(e){}tmu()};
+tmu();
+}
+</script><script src="../bgm/bgm.js" defer></script>
+</body></html>
