@@ -14,8 +14,11 @@ const mk=(ico,t,s,f)=>{const b=el("button","yb",`${ico}<span><b>${t}</b><small>$
 mk(ICO,"ものがたり","本をひらく",()=>hon());mk(ICM,"うらばなし","羊皮紙をひらく",()=>maki());
 
 function dialog(label){const d=el("dialog","yd");d.setAttribute("aria-label",label);for(const v of ["--cv","--cv2","--kin"])d.style.setProperty(v,getComputedStyle(box).getPropertyValue(v));document.body.append(d);
- d.addEventListener("click",e=>{if(e.target===d)d.close()});
+ d.addEventListener("click",e=>{if(e.target===d)d.shut()});
+ d.addEventListener("cancel",e=>{e.preventDefault();d.shut()});
  d.addEventListener("close",()=>{document.documentElement.style.overflow="";d.remove()});return d}
+// 閉じる：開いたときの動きを逆にたどってから消える（もう一度押すと、すぐ閉じる）
+function closer(d,x,ms,pre){let on=false;d.shut=()=>{if(on||still()){d.close();return}on=true;pre&&pre();void x.offsetWidth;x.classList.remove("op");d.classList.add("shut");setTimeout(()=>d.classList.add("bye"),ms);setTimeout(()=>{if(d.open)d.close()},ms+350)}}
 function show(d,x){document.documentElement.style.overflow="hidden";d.showModal();requestAnimationFrame(()=>requestAnimationFrame(()=>x.classList.add("op")))}
 
 function hon(){
@@ -34,15 +37,16 @@ function hon(){
   i=t;F.className="lf";void F.offsetWidth;F.className="lf go"+(n<0?" back":"");
   F.onanimationend=()=>{F.className="lf";draw();busy=false}}
  fit();put(C.lastChild,0);
- pv.onclick=()=>go(-1);nx.onclick=()=>go(1);x.onclick=()=>d.close();L.onclick=()=>go(-1);R.onclick=()=>go(1);
+ pv.onclick=()=>go(-1);nx.onclick=()=>go(1);x.onclick=()=>d.shut();L.onclick=()=>go(-1);R.onclick=()=>go(1);
  d.addEventListener("keydown",e=>{if(e.key=="ArrowRight")go(1);else if(e.key=="ArrowLeft")go(-1)});
  let sx=null;h.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});h.addEventListener("touchend",e=>{if(sx!=null){const q=e.changedTouches[0].clientX-sx;if(Math.abs(q)>50)go(q<0?1:-1);sx=null}});
  addEventListener("resize",fit);d.addEventListener("close",()=>removeEventListener("resize",fit));
- show(d,h);nx.focus({preventScroll:true});setTimeout(()=>{h.classList.add("done");busy=false},still()?0:1250);
+ let end=false;closer(d,h,1350,()=>{end=busy=true;F.onanimationend=null;F.className="lf";if(!one)draw();if(h.classList.contains("done")&&!one)put(C.lastChild,i);h.classList.remove("done")});
+ show(d,h);nx.focus({preventScroll:true});setTimeout(()=>{if(end)return;h.classList.add("done");busy=false},still()?0:1250);
 }
 function maki(){
  const d=dialog("うらばなし"),m=el("div","maki"),k=el("div","kami"),n=el("div");n.tabIndex=0;n.append(M.content.cloneNode(true));k.append(n);
  const g=el("div","mk0");g.append(k);m.append(el("div","rod"),g,el("div","rod"));
- const c=el("div","yc"),x=el("button","","とじる");x.type="button";x.onclick=()=>d.close();c.append(x);d.append(m,c);show(d,m);x.focus({preventScroll:true});
+ const c=el("div","yc"),x=el("button","","とじる");x.type="button";x.onclick=()=>d.shut();c.append(x);d.append(m,c);closer(d,m,1000);show(d,m);x.focus({preventScroll:true});
 }
 })();
