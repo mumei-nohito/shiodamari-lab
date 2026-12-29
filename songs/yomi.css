@@ -1,0 +1,47 @@
+/* 曲ページの読みもの：本（ものがたり）と羊皮紙（うらばなし）。中身は各ページの <template id="hon"> と <template id="maki">。
+   色はページごとに .yomi の --cv（表紙） --cv2（表紙の影） --kin（箔） で変える */
+.yomi{position:relative;z-index:3;--cv:#26305c;--cv2:#141a38;--kin:#dfe4f5;display:flex;flex-wrap:wrap;gap:22px 12px;margin:-30px 0 84px;text-shadow:none}
+.yb{display:flex;align-items:center;gap:16px;padding:8px 14px 8px 4px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.yb>svg{display:block;width:92px;height:104px;flex:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));transition:transform .35s}.yb:hover>svg{transform:translateY(-5px) rotate(-2deg)}
+.yb b{display:block;font-size:1.2rem;font-weight:700;line-height:1.6}.yb small{display:block;font-size:.88rem;line-height:1.6;opacity:.85}
+.yd{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:none;color:#33261d;overflow:hidden;font:500 1.02rem/2 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;text-shadow:none}
+.yd[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.yd::backdrop{background:rgba(6,7,18,.88);animation:yd-in .4s}@keyframes yd-in{from{opacity:0}}
+.yd button{font:inherit;line-height:1.5;color:#f6efe2;background:rgba(28,24,40,.86);border:1px solid rgba(246,239,226,.45);border-radius:999px;padding:8px 20px;cursor:pointer}.yd button:hover{background:rgba(60,52,80,.95)}.yd button:disabled{opacity:.35;cursor:default}
+.yd :focus-visible{outline:2px solid #ffe0a3;outline-offset:3px}
+.yc{display:flex;align-items:center;gap:14px;color:#f6efe2;font-size:.95rem;transition:opacity .4s}.yc span{min-width:4.5em;text-align:center;font-variant-numeric:tabular-nums lining-nums}
+.yd,.yd::backdrop{transition:opacity .35s}.yd.shut .yc{opacity:0;pointer-events:none}.yd.bye,.yd.bye::backdrop{opacity:0}.maki.op .kami{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}.yd.shut .kami{transition-duration:.95s}
+
+/* 本 */
+.hon{--w:min(400px,44vw);--t:min(580px,calc(100dvh - 120px));position:relative;width:calc(var(--w)*2);height:var(--t);perspective:2200px;transform:translateX(-25%);transition:transform 1.15s cubic-bezier(.5,0,.3,1)}.hon.op{transform:none}
+.hon::before{content:"";position:absolute;inset:-9px -10px;border-radius:7px 12px 12px 7px;background:var(--cv);box-shadow:0 26px 60px rgba(0,0,0,.6);clip-path:inset(-80px -80px -80px 50%);transition:clip-path .45s linear .05s}.hon.op::before{clip-path:inset(-80px);transition:clip-path .55s linear .5s}
+.hon>.pg,.hon>.lf,.hon .lf>div{position:absolute;top:0;width:50%;height:100%}
+.hon .pg,.hon .lf>div{overflow:auto;padding:clamp(24px,5vh,50px) clamp(20px,3.2vw,42px) 38px;background:#f5ecd9}
+.hon .r,.hon .lf .f{background:linear-gradient(90deg,rgba(94,66,36,.34),rgba(94,66,36,.07) 7%,transparent 16%),#f5ecd9}.hon .l,.hon .lf .b{background:linear-gradient(270deg,rgba(94,66,36,.34),rgba(94,66,36,.07) 7%,transparent 16%),#f5ecd9}
+.hon .l{left:0;border-radius:5px 0 0 5px}.hon .r{left:50%;border-radius:0 5px 5px 0}.hon:not(.done) .l{visibility:hidden}
+.hon .lf{left:50%;transform-origin:0 50%;transform-style:preserve-3d;display:none;z-index:2}.hon .lf>div{left:0;width:100%;backface-visibility:hidden;overflow:hidden}.hon .lf .b{transform:rotateY(180deg)}
+.hon .lf.go{display:block;animation:mekuri .85s cubic-bezier(.45,0,.3,1) both}.hon .lf.back{animation-direction:reverse}@keyframes mekuri{to{transform:rotateY(-180deg)}}
+.hon .cv{display:block;z-index:3;transition:transform 1.15s cubic-bezier(.5,0,.3,1)}.hon.op .cv{transform:rotateY(-180deg)}.hon.done .cv{display:none}
+.hon .lf.cv .f{inset:-9px -10px -9px 0;width:auto;height:auto;border-radius:3px 12px 12px 3px;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 7%,rgba(255,255,255,.09) 9%,transparent 13%),radial-gradient(120% 90% at 60% 30%,var(--cv),var(--cv2));color:var(--kin);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.hon .cv .f::before,.hon .cv .f::after{content:"";position:absolute;inset:20px 20px 20px 34px;border:1.5px solid var(--kin);border-radius:4px;opacity:.75}.hon .cv .f::after{inset:27px 27px 27px 41px;border-width:.5px;opacity:.6}
+.hon .cv .f svg{width:88px;height:88px;margin-bottom:22px}.hon .cv .f b{font-size:clamp(1.4rem,3vw,2rem);line-height:1.5}.hon .cv .f i{font:italic 500 1.25rem/1.6 "Cormorant Garamond",Georgia,serif}
+.yd section{font-size:1.14rem;line-height:2.05}.yd p,.yd li,.yd dd{word-break:auto-phrase;text-wrap:pretty}
+.yd section p{margin:0 0 1.15em}.yd section .fin{margin-top:2.2em;text-align:center;letter-spacing:.3em}.yd section p.se{color:#7a2f2a}
+.yd rt{font-size:.52em}
+.yd .nob{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.8rem;line-height:1;opacity:.6;font-variant-numeric:lining-nums}
+/* せまい画面では1ページずつ */
+.hon.one{--w:min(400px,calc(100vw - 36px));width:var(--w);transform:none}.hon.one::before,.hon.one.op::before{clip-path:none}.hon.one .l,.hon.one .lf:not(.cv){display:none}.hon.one .r,.hon.one .cv{left:0;width:100%;border-radius:4px}.hon.one .cv{transition:transform .95s cubic-bezier(.5,0,.6,1),opacity .3s}.hon.one.op .cv{transition:transform .95s cubic-bezier(.5,0,.6,1),opacity .3s .6s;transform:rotateY(-100deg);opacity:0}.hon.one .r section{animation:yd-in .5s}
+
+/* 羊皮紙 */
+.maki{position:relative;width:min(620px,calc(100vw - 28px));filter:drop-shadow(0 22px 34px rgba(0,0,0,.55))}
+.rod{position:relative;z-index:1;height:30px;margin:0 -8px;border-radius:15px;background:linear-gradient(#a98754,#ecd5a4 32%,#d5b67e 58%,#8c6a3b)}.rod::before,.rod::after{content:"";position:absolute;top:4px;width:15px;height:22px;border-radius:5px;background:linear-gradient(#4b3322,#8d6844 40%,#3c281a)}.rod::before{left:-13px}.rod::after{right:-13px}
+.mk0{margin:-13px 0}
+.kami{max-height:0;transition:max-height 1.25s cubic-bezier(.35,0,.2,1);overflow:hidden;position:relative;background:linear-gradient(90deg,rgba(120,80,36,.42),transparent 7% 93%,rgba(120,80,36,.42)),#e6d0a2}
+.kami>div{max-height:calc(100dvh - 170px);overflow:auto;padding:40px clamp(22px,6vw,52px) 38px;color:#3b2716;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .018' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .47 0 0 0 0 .3 0 0 0 0 .12 .9 0 0 0 -.33'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)'/%3E%3C/svg%3E")}
+.kami h3{margin:0 0 10px;font-size:1.25rem;line-height:1.6;text-align:center}.kami h3+p{margin:0 0 16px;text-align:center;font-size:.95rem;line-height:1.8}
+.kami dl{margin:0 0 12px;font-size:.96rem;line-height:1.7}.kami dl div{display:grid;grid-template-columns:8.6em 1fr;gap:12px;padding:6px 0;border-bottom:1px dotted rgba(90,58,26,.5)}.kami dt{color:#74491f}.kami dd{margin:0}
+.kami a{color:#7a2f2a}.kami ul{margin:0;padding:0;list-style:none}.kami li{position:relative;margin:0 0 1em;padding-left:1.5em;line-height:1.9}.kami li::before{content:"";position:absolute;left:.25em;top:.72em;width:.5em;height:.5em;background:#8a4a2a;transform:rotate(45deg)}
+.kami hr{height:0;margin:26px auto;width:40%;border:0;border-top:1px solid rgba(90,58,26,.55)}.kami .himitsu{margin:24px 0 0;text-align:center;color:#7a2f2a}
+.kami i{font:italic 500 1.12em/1 "Cormorant Garamond",Georgia,serif}
+@media (max-width:520px){.kami dl div{grid-template-columns:1fr;gap:0}.yd{font-size:.98rem}.yomi{gap:14px}}
+@media (prefers-reduced-motion:reduce){.yd *,.yd::backdrop{animation:none!important;transition:none!important}}
