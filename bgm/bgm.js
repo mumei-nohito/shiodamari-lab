@@ -61,9 +61,11 @@ function show(u){
 }
 function reveal(){if(!fr||fr.style.opacity=="1")return;fr.style.opacity="1";document.documentElement.style.overflow="hidden";document.body.style.visibility="hidden";document.body.inert=true;try{fr.contentWindow.focus()}catch(e){}}
 function shut(){if(!fr)return;fr.remove();fr=null;closing=false;document.documentElement.style.overflow="";document.body.style.visibility="";document.body.inert=false;document.title=hostTitle;arrive(HOST,HOSTPOS)}
+/* BGMを流しはじめたページは裏に残っているので、リンクで開き直したときは頭から（#つきならその場所から）見せる。ブラウザの「戻る」では前の位置のまま */
+function top0(){let e=null;try{e=document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch(_){}if(e)e.scrollIntoView({behavior:"instant"});else scrollTo({top:0,behavior:"instant"})}
 function loaded(){
  if(!fr)return;let h="";try{h=fr.contentWindow.location.href}catch(e){}
- if(h=="about:blank"){if(closing){if(pend){history.pushState(null,"",pend);pend=null}shut()}return}
+ if(h=="about:blank"){if(closing){const link=!!pend;if(pend){history.pushState(null,"",pend);pend=null}shut();if(link)top0()}return}
  sync(h);reveal();
 }
 function sync(h){if(!h)return;if(pend){history.pushState(null,"",pend);pend=null}else if(norm(h)!=norm(location.href))history.replaceState(history.state,"",h)}
