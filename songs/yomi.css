@@ -2,7 +2,7 @@
    色はページごとに .yomi の --cv（表紙） --cv2（表紙の影） --kin（箔） で変える */
 .yomi{position:relative;z-index:3;--cv:#26305c;--cv2:#141a38;--kin:#dfe4f5;display:flex;flex-wrap:wrap;gap:22px 12px;margin:-30px 0 84px;text-shadow:none}
 .yb{display:flex;align-items:center;gap:16px;padding:8px 14px 8px 4px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.yb svg{display:block;width:92px;height:104px;flex:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));transition:transform .35s}.yb:hover svg{transform:translateY(-5px) rotate(-2deg)}
+.yb>svg{display:block;width:92px;height:104px;flex:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));transition:transform .35s}.yb:hover>svg{transform:translateY(-5px) rotate(-2deg)}
 .yb b{display:block;font-size:1.2rem;font-weight:700;line-height:1.6}.yb small{display:block;font-size:.88rem;line-height:1.6;opacity:.85}
 .yd{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:none;color:#33261d;overflow:hidden;font:500 1.02rem/2 "Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;text-shadow:none}
 .yd[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
