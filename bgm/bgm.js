@@ -45,6 +45,11 @@ function apply(){
 }
 function nextOf(){const i=TRACKS.indexOf(cur);for(let k=1;k<=TRACKS.length;k++){const t=TRACKS[(i+k)%TRACKS.length];if(on(t))return t}return null}
 function next(){msg="";const t=nextOf();if(!t){want=false;msg="流す曲がありません。リストから選んでください。"}else{if(t===cur)try{au.currentTime=0}catch(e){}cur=t}apply()}
+/* 3秒より後なら曲の最初へ。はじめのほうで押すと、ひとつ前の曲へ（流れているかどうかは変えない） */
+function prev(){
+ msg="";let t=cur;if(ima()<=3){const i=TRACKS.indexOf(cur);for(let k=1;k<TRACKS.length;k++){const x=TRACKS[(i-k+TRACKS.length)%TRACKS.length];if(on(x)){t=x;break}}}
+ if(!t)return;load(t);seek(0);apply();
+}
 function toggle(){msg="";if(want&&!hush){want=false;nokosu()}else{if(!cur||!on(cur))cur=nextOf();if(!cur){want=false;msg="流す曲がありません。リストから選んでください。";open(true)}else{want=true;hush=""}}apply()}
 function pick(t){msg="";P.off=P.off.filter(x=>x!=t.id);save();if(t!==cur)cur=t;want=true;hush="";apply()}
 function use(t,yes){msg="";P.off=P.off.filter(x=>x!=t.id);if(!yes)P.off.push(t.id);save();if(!yes&&t===cur){const n=nextOf();cur=n;if(!n){want=false;au.pause()}else if(want)return apply()}else if(yes&&!cur)cur=t;apply()}
@@ -52,7 +57,7 @@ au.addEventListener("ended",next);
 au.addEventListener("playing",()=>{fails=0});
 au.addEventListener("error",()=>{if(!want)return;if(++fails>=TRACKS.length){want=false;fails=0;msg="曲を読み込めませんでした。通信を確かめて、もう一度押してください。";draw()}else next();});
 const mst=navigator.mediaSession;
-if(mst)try{mst.setActionHandler("play",()=>{want=true;hush="";apply()});mst.setActionHandler("pause",()=>{want=false;nokosu();apply()});mst.setActionHandler("nexttrack",()=>{want=true;next()})}catch(e){}
+if(mst)try{mst.setActionHandler("play",()=>{want=true;hush="";apply()});mst.setActionHandler("pause",()=>{want=false;nokosu();apply()});mst.setActionHandler("nexttrack",()=>{want=true;next()});mst.setActionHandler("previoustrack",()=>prev());mst.setActionHandler("seekto",d=>seek(d.seekTime))}catch(e){}
 
 /* ---- 部屋（iframe）の出し入れ ---- */
 let fr=null,pend=null,closing=false,here=HOST;
@@ -136,14 +141,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .sp path:first-child{fill:currentColor}.on .sp{color:#7fe3ea}
 .on .wv{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
-.pn{width:min(300px,calc(100vw - 28px));max-height:max(180px,min(440px,calc(100vh - 100px - var(--lift,0px))));overflow:auto;padding:16px;border-radius:20px;background:rgba(6,35,52,.96);border:1px solid rgba(255,255,255,.22);box-shadow:0 16px 40px rgba(0,15,30,.45)}
+.pn{width:min(320px,calc(100vw - 28px));max-height:max(200px,min(580px,calc(100vh - 86px - var(--lift,0px))));overflow:auto;display:flex;flex-direction:column;padding:16px;border-radius:20px;background:rgba(6,35,52,.96);border:1px solid rgba(255,255,255,.22);box-shadow:0 16px 40px rgba(0,15,30,.45)}
 .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
 .hd button{width:32px;height:32px;margin:-6px -6px -6px 0;font-size:18px}
-.st{margin:4px 0 10px;font-size:13px;color:#a9d3dc;min-height:1.6em}
-.ct{display:flex;gap:8px}.ct button{flex:1;padding:8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-weight:700}
-.ct .pr{background:#7fe3ea;color:#06283a;border-color:transparent}
-.vl{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:13px}.vl input{flex:1;min-width:0;accent-color:#7fe3ea;height:24px;margin:0}
-ul{list-style:none;margin:0;padding:0;border-top:1px dotted rgba(255,255,255,.25)}
+.np{display:flex;align-items:center;gap:14px;margin:10px 0 12px}.np img{width:76px;height:76px;flex:none;border-radius:12px;object-fit:cover;background:#0b3a52;box-shadow:0 6px 16px rgba(0,10,22,.45)}
+.np b{display:block;font-size:16px;line-height:1.45}.st{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:#a9d3dc;min-height:1.5em}
+.tm{display:flex;justify-content:space-between;margin-top:1px;font-size:12px;color:#a9d3dc;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:linear-gradient(90deg,#7fe3ea var(--p,0%),rgba(255,255,255,.28) var(--p,0%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:rgba(255,255,255,.28)}input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:#7fe3ea}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#e9fbfd;box-shadow:0 1px 4px rgba(0,10,20,.5)}input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#e9fbfd;box-shadow:0 1px 4px rgba(0,10,20,.5)}
+.ct{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 6px}.ct button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.ct svg{fill:currentColor;stroke-width:1.6}
+.ct .pr{width:56px;height:56px;background:#7fe3ea;color:#06283a}.ct .pr svg{width:26px;height:26px}@media (hover:hover){.ct button:not(.pr):hover{background:rgba(255,255,255,.12)}.ct .pr:hover{background:#a5eef3}}
+.vl{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:13px;white-space:nowrap}.vl input{flex:1;min-width:0}.vl svg{width:20px;height:20px;flex:none}
+ul{flex:1 1 auto;min-height:104px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(127,227,234,.4) transparent;list-style:none;margin:0;padding:0;border-top:1px dotted rgba(255,255,255,.25)}
 li{display:flex;align-items:center;gap:8px;border-bottom:1px dotted rgba(255,255,255,.25)}
 li>button{flex:1;min-width:0;text-align:left;padding:9px 0;line-height:1.45}li small{display:block;color:#a9d3dc;font-size:12px}
 li.now>button{color:#7fe3ea;font-weight:700}li.no>button{opacity:.6}
@@ -152,26 +163,38 @@ li label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;p
 </style>
 <div class="w"><section class="pn" id="pn" aria-label="工房BGM" hidden>
 <div class="hd"><span>工房BGM</span><button type="button" id="cl" aria-label="閉じる">×</button></div>
-<p class="st" id="st" role="status"></p>
-<div class="ct"><button type="button" class="pr" id="pp"></button><button type="button" id="nx">次の曲</button></div>
+<div class="np"><img id="jk" alt="" width="76" height="76"><div><b id="ti"></b><p class="st" id="st" role="status"></p></div></div>
+<input type="range" id="sk" min="0" max="100" step="1" value="0" aria-label="再生位置"><div class="tm"><span id="t0">0:00</span><span id="t1">0:00</span></div>
+<div class="ct"><button type="button" id="pv" title="曲の最初から（はじめのほうで押すと前の曲）" aria-label="曲の最初から。はじめのほうで押すと前の曲"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6v12l-9-6zM6 6v12"/></svg></button><button type="button" class="pr" id="pp"></button><button type="button" id="nx" title="次の曲へ" aria-label="次の曲へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12l9-6zM18 6v12"/></svg></button></div>
 <label class="vl" id="vl">音量<input type="range" id="vo" min="0" max="100"></label>
 <ul>${TRACKS.map((t,i)=>`<li data-i="${i}"><button type="button">${t.t}<small>${mm(t.s)}</small></button><label><input type="checkbox" aria-label="${t.t}を流す">流す</label></li>`).join("")}</ul>
 </section>
 <div class="bar"><button type="button" class="sp" id="sp"></button><button type="button" id="ls" aria-label="BGMの曲と音量" title="BGMの曲と音量" aria-controls="pn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h10M4 17h6M18 17V7l3 1.5"/><circle cx="16" cy="17" r="2"/></svg></button></div></div>`;
 const q=s=>R.querySelector(s),W=q(".w"),pn=q("#pn");
 const SPK='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
-function open(v){pn.hidden=!v;W.classList.toggle("op",v);q("#ls").setAttribute("aria-expanded",v)}
+function open(v){pn.hidden=!v;W.classList.toggle("op",v);q("#ls").setAttribute("aria-expanded",v);if(v)draw()}
+/* 再生位置。つまみを動かしているあいだは、手を離すまで曲の位置を変えない */
+let drag=false;
+const len=()=>cur?(isFinite(au.duration)&&au.duration&&au.src==BASE+cur.f?au.duration:cur.s):0,ima=()=>cur&&au.src==BASE+cur.f?au.currentTime:0;
+const nuri=e=>e.style.setProperty("--p",(e.value-e.min)/Math.max(1,e.max-e.min)*100+"%");
+function toki(){if(pn.hidden)return;const k=q("#sk"),L=Math.floor(len());if(+k.max!=L)k.max=L;if(!drag)k.value=Math.floor(ima());q("#t0").textContent=mm(+k.value);q("#t1").textContent=mm(L);k.setAttribute("aria-valuetext",mm(+k.value));nuri(k)}
+function jacket(){if(pn.hidden||!cur)return;const u=ROOT+"songs/img/"+cur.id+".jpg";if(q("#jk").src!=u)q("#jk").src=u}
+function seek(t){if(!cur)return;load(cur);try{au.currentTime=Math.max(0,Math.min(t,len()-.5))}catch(e){}nokosu();toki();ichi()}
+function ichi(){if(mst&&mst.setPositionState)try{mst.setPositionState({duration:len(),position:Math.min(ima(),len()),playbackRate:1})}catch(e){}}
 function draw(){
  const pl=want&&!hush;W.classList.toggle("on",pl);
  const L=pl?"BGMを止める":"BGMを流す";
- if(q("#sp").title!=L){q("#sp").title=L;q("#sp").setAttribute("aria-label",L);q("#sp").innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}${pl?'<path class="wv" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;q("#pp").textContent=pl?"止める":"流す"}
- q("#st").textContent=msg||(want&&hush?hush:pl&&cur?"再生中："+cur.t:"止まっています。");
+ if(q("#sp").title!=L){q("#sp").title=L;q("#sp").setAttribute("aria-label",L);q("#sp").innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}${pl?'<path class="wv" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;q("#pp").title=q("#pp").ariaLabel=pl?"止める":"流す";q("#pp").innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pl?"M8 6v12M16 6v12":"M8 5.5v13l10.5-6.5z"}"${pl?' stroke-width="4"':""}/></svg>`}
+ q("#st").textContent=msg||(want&&hush?hush:pl?"再生中":"止まっています");
+ if(q("#ti").textContent!=(cur?cur.t:""))q("#ti").textContent=cur?cur.t:"";jacket();toki();
  R.querySelectorAll("li").forEach(li=>{const t=TRACKS[li.dataset.i];li.classList.toggle("now",pl&&t===cur);li.classList.toggle("no",!on(t));li.querySelector("input").checked=on(t)});
- if(mst&&cur)try{mst.metadata=new MediaMetadata({title:cur.t,artist:"潮だまり工房"});mst.playbackState=pl?"playing":"paused"}catch(e){}
+ if(mst&&cur)try{mst.metadata=new MediaMetadata({title:cur.t,artist:"潮だまり工房",artwork:[{src:ROOT+"songs/img/"+cur.id+".jpg"}]});mst.playbackState=pl?"playing":"paused"}catch(e){}
 }
-q("#sp").onclick=toggle;q("#pp").onclick=toggle;q("#nx").onclick=()=>{want=true;hush="";next()};
+q("#sp").onclick=toggle;q("#pp").onclick=toggle;q("#nx").onclick=()=>{want=true;hush="";next()};q("#pv").onclick=prev;
+q("#sk").oninput=()=>{drag=true;toki()};q("#sk").onchange=e=>{drag=false;seek(+e.target.value)};
+au.addEventListener("timeupdate",toki);au.addEventListener("loadedmetadata",()=>{toki();ichi()});au.addEventListener("playing",ichi);
 q("#ls").onclick=()=>open(pn.hidden);q("#cl").onclick=()=>{open(false);q("#ls").focus()};
-q("#vo").value=P.v;q("#vo").oninput=e=>{P.v=+e.target.value;au.volume=P.v/100;save()};
+q("#vo").value=P.v;nuri(q("#vo"));q("#vo").oninput=e=>{nuri(e.target);P.v=+e.target.value;au.volume=P.v/100;save()};
 R.querySelectorAll("li").forEach(li=>{const t=TRACKS[li.dataset.i];li.querySelector("button").onclick=()=>pick(t);li.querySelector("input").onchange=e=>use(t,e.target.checked)});
 R.addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Escape"&&!pn.hidden){open(false);q("#ls").focus()}});
 addEventListener("pointerdown",e=>{if(e.target!==box)open(false)});
