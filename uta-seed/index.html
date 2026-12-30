@@ -25,7 +25,7 @@ a{color:var(--ac)}.mut{color:var(--mut);font-size:.92rem}[hidden]{display:none!i
 .sea{position:relative;color:#fff;background:linear-gradient(var(--s1),var(--s2));overflow:hidden;overflow:clip;padding-top:env(safe-area-inset-top,0px)}
 .sea :focus-visible{outline-color:#fff}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;position:relative;z-index:3}.bar a{color:#fff;text-decoration:none}.bar a:hover{text-decoration:underline}
-.bar select{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);min-height:36px;font-size:.85rem}.bar option{color:#123}
+.bar select{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);min-height:36px;font-size:.85rem}.bar option{color:#123}.bar optgroup{color:#123}
 .st{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:12px 44px;align-items:start;padding:2px 0 100px;position:relative;z-index:2}
 h1{font:700 clamp(1.8rem,3.6vw,2.4rem)/1.3 var(--mincho)}
 .ld{margin:.1em 0 .7em;font-size:.95rem;opacity:.94;max-width:32em}
@@ -893,7 +893,15 @@ const VOC=P(`少年のような声|boyish soft vocals
 力強い女性の声|powerful female vocals
 少しかすれた男性の声|husky male vocals
 合唱が主役|choir-led vocals`);
-const LANG={ja:['日本語','Japanese lyrics'],con:['造語だけ','invented language lyrics, conlang'],mix:['造語が多め＋日本語少し','mostly invented language lyrics, some Japanese'],inst:['歌なし','instrumental, no vocals']};
+/* 歌のことば：[表示名, Sunoに渡す英語, 日本語の意味を添えてもらうことば] */
+const LANG={
+ja:['日本語','Japanese lyrics'],jaen:['日本語＋英語少し','Japanese lyrics with some English phrases','英語'],
+en:['英語','English lyrics','英語'],ko:['韓国語','Korean lyrics','韓国語'],zh:['中国語','Mandarin Chinese lyrics','中国語'],es:['スペイン語','Spanish lyrics','スペイン語'],fr:['フランス語','French lyrics','フランス語'],de:['ドイツ語','German lyrics','ドイツ語'],it:['イタリア語','Italian lyrics','イタリア語'],pt:['ポルトガル語','Portuguese lyrics','ポルトガル語'],la:['ラテン語','Latin lyrics','ラテン語'],
+con:['造語だけ','invented language lyrics, conlang'],mix:['造語が多め＋日本語少し','mostly invented language lyrics, some Japanese'],mixen:['造語が多め＋英語少し','mostly invented language lyrics, some English','英語'],
+inst:['歌なし','instrumental, no vocals']};
+const LGRP=[['日本語',['ja','jaen']],['世界のことば',['en','ko','zh','es','fr','de','it','pt','la']],['造語',['con','mix','mixen']],['そのほか',['inst']]];
+/* 「おまかせ」で出るのはこの中から。ほかのことばは、自分で選んだときだけ */
+const LANY=['ja','jaen','en','con','mix','inst'];
 const N={theme:'テーマ','w.place':'舞台','w.air':'世界の空気','w.rule':'この世界の決まり','w.crack':'起きた異変','w.icon':'象徴になるもの','s.start':'始まり','s.hero':'主役','s.wish':'願い','s.wall':'立ちはだかる壁','s.turn':'転機','s.end':'結末','c.who':'正体','c.way':'ふるまい','c.item':'持ち物','c.wound':'過去の傷','c.secret':'秘密','c.to':'歌を届けたい相手',title:'仮のタイトル','m.g':'ジャンル','m.f':'空気感','m.i':'主役の楽器','m.t':'速さ','m.v':'歌声','m.l':'ことば'};
 const SONG={'s.start':'イントロ','s.hero':'Aメロ','s.wish':'サビ','s.wall':'Bメロ','s.turn':'Cメロ','s.end':'最後のサビ'};
 const MODE={
@@ -923,7 +931,7 @@ function roll(k){
   if(k==='theme')rollTheme();
   else if(k==='title'){const a=fresh('t.a',D['t.a']),h=a.replace(/の$/,'');v[k]=a+fresh('t.b',(own||D['t.b']).filter(x=>!x.includes(h)))}
   else if(k==='s.start')v[k]=fresh(k,S.start!=='any'?START[S.start][1]:own||START[pick(Object.keys(START))][1]);
-  else if(k==='m.l')v[k]=LANG[S.lang==='any'?pick(['ja','con','mix','inst']):S.lang];
+  else if(k==='m.l')v[k]=LANG[S.lang==='any'?pick(LANY):S.lang];
   else if(k==='m.v')v[k]=fresh(k,VOC);
   else if(k[0]==='m')v[k]=fresh(k,m[k[2]]);
   else if(own)v[k]=fresh(k,own);
@@ -937,14 +945,14 @@ const inst=()=>S.v['m.l'][1].startsWith('instrumental');
 const styleText=()=>MK.filter(k=>!(k==='m.v'&&inst())).map(k=>S.v[k][1]).join(', ');
 const USE={uta:'歌をつくる',mono:'物語を書く',kyara:'キャラをつくる'};
 function askText(){
-  const [n,ks]=MODE[S.mode],v=S.v,l=v['m.l'][0];
+  const [n,ks]=MODE[S.mode],v=S.v,l=v['m.l'][0],fo=v['m.l'][2];
   const info=ks.map(k=>`・${N[k]}：${v[k]}`).join('\n'),mus=MK.filter(k=>!(k==='m.v'&&inst())).map(k=>`・${N[k]}：${v[k][0]}`).join('\n');
   const last=ks.includes('s.start')&&START.last[1].includes(v['s.start']);
   const tail='設定どうしが食い違うところは、面白くなるようにつなげてください。',set=`\n\n【設定：${n}】\n${info}`;
   if(use==='mono')return `下の設定をもとに、短編小説を書いてください。「${v.theme}」というテーマを物語の芯にしてください。\n${tail}\nまず200字くらいのあらすじを書き、そのあとに本文を2000字くらいで書いてください。${last?'\n先に「すべてが終わった後」の場面を見せて、そこへ至るまでをたどる構成にしてください。':''}${set}\n・全体の雰囲気：${v['m.f'][0]}`;
   if(use==='kyara')return `下の設定をもとに、オリジナルキャラクターを1人考えてください。「${v.theme}」というテーマを、その人の生き方の芯にしてください。\n${tail}\n名前、見た目、性格、口調（セリフ例を3つ）、過去、大切にしているもの、の順でまとめてください。${ks.includes('c.who')?'':'\n世界や物語の設定から、そこに生きる主人公を考えてください。'}${set}`;
   const how=inst()?'歌なしの曲なので、歌詞の代わりに、始まりから終わりまでの場面の流れを考えてください。各場面に [Intro] [Build] [Climax] [Outro] などのSuno用タグをつけてください。'
-   :`次に、この内容で歌詞を書いてください。ことばは「${l}」です。[Intro] [Verse] [Pre-Chorus] [Chorus] [Bridge] [Outro] のSuno用タグをつけてください。`+(l.includes('造語')?'\n造語は声に出して気持ちいい響きにして、読み方（カタカナ）と日本語の意味を、歌詞とは別にまとめてください。':'');
+   :`次に、この内容で歌詞を書いてください。ことばは「${l}」です。[Intro] [Verse] [Pre-Chorus] [Chorus] [Bridge] [Outro] のSuno用タグをつけてください。`+(l.includes('造語')?'\n造語は声に出して気持ちいい響きにして、読み方（カタカナ）と日本語の意味を、歌詞とは別にまとめてください。':'')+(fo?`\n${fo}の部分は、日本語の意味を1行ずつ、歌詞とは別にまとめてください。`:'');
   const flow=ks.includes('s.start')?'\n\n【曲の流れの目安】\n'+ks.filter(k=>SONG[k]).map(k=>`・${SONG[k]}：${N[k]}`).join('\n')+(last?'\n※先に「すべてが終わった後」の場面を見せて、そこへ至るまでをたどる構成にしてください。':''):'';
   return `Sunoで作る曲のアイデアです。下の設定をもとに、「${v.theme}」というテーマを曲の芯にして、まず${n==='キャラ'?'このキャラの背景':n==='ストーリー'?'物語':'世界と物語'}を300字くらいでふくらませてください。${tail}\n${how}${set}\n\n【音のイメージ】\n${mus}${flow}`;
 }
@@ -1016,7 +1024,7 @@ let tid,undoFn;
 function toast(t,fn){$('toast').hidden=false;$('toast').firstElementChild.textContent=t;undoFn=fn;$('toast').lastElementChild.hidden=!fn;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,fn?7000:2600)}
 $('toast').lastElementChild.onclick=()=>{undoFn?.();$('toast').hidden=true};
 const opts=(id,o)=>$(id).innerHTML='<option value="any">おまかせ</option>'+o.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-opts('start',Object.entries(START).map(([k,x])=>[k,x[0]]));opts('mood',Object.entries(M).map(([k,x])=>[k,x.n]));opts('lang',Object.entries(LANG).map(([k,x])=>[k,x[0]]));
+opts('start',Object.entries(START).map(([k,x])=>[k,x[0]]));opts('mood',Object.entries(M).map(([k,x])=>[k,x.n]));$('lang').innerHTML='<option value="any">おまかせ</option>'+LGRP.map(([g,a])=>`<optgroup label="${g}">${a.map(k=>`<option value="${k}">${LANG[k][0]}</option>`).join('')}</optgroup>`).join('');
 for(const i of ['t1','t2']){opts(i,Object.keys(T).map(k=>[k,k]));
   $(i).onchange=e=>{mark();S[i]=e.target.value;S.lock.theme=false;MODE[S.mode][1].forEach(k=>S.lock[k]||roll(k));render()}}
 $('t2').insertAdjacentHTML('afterbegin','<option value="none">なし</option>');
