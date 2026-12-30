@@ -902,6 +902,15 @@ inst:['歌なし','instrumental, no vocals']};
 const LGRP=[['日本語',['ja','jaen']],['世界のことば',['en','ko','zh','es','fr','de','it','pt','la']],['造語',['con','mix','mixen']],['そのほか',['inst']]];
 /* 「おまかせ」で出るのはこの中から。ほかのことばは、自分で選んだときだけ */
 const LANY=['ja','jaen','en','con','mix','inst'];
+/* 闇鍋：yami＝全部の中からどれか1つ／gocha＝3つのことばを1曲にまぜる（歌なしは入れない） */
+const YAMI={yami:'なにが出るかな（全部の中から1つ）',gocha:'ごちゃまぜ（3つのことばを1曲に）'};
+function rollLang(o){
+  if(S.lang==='yami')return pick(Object.keys(LANG).filter(k=>k!=='inst').map(k=>LANG[k]),o);
+  if(S.lang!=='gocha')return LANG[S.lang==='any'?pick(LANY):S.lang];
+  const a=['ja','en','ko','zh','es','fr','de','it','pt','la','con'],b=[];while(b.length<3)b.push(...a.splice(rnd(a.length),1));
+  const e=b.map(k=>k==='con'?'an invented language':LANG[k][1].replace(' lyrics','')),w=b.filter(k=>LANG[k][2]).map(k=>LANG[k][2]);
+  return [b.map(k=>k==='con'?'造語':LANG[k][0]).join('＋'),`multilingual lyrics mixing ${e[0]}, ${e[1]} and ${e[2]}`,w.join('と')];
+}
 const N={theme:'テーマ','w.place':'舞台','w.air':'世界の空気','w.rule':'この世界の決まり','w.crack':'起きた異変','w.icon':'象徴になるもの','s.start':'始まり','s.hero':'主役','s.wish':'願い','s.wall':'立ちはだかる壁','s.turn':'転機','s.end':'結末','c.who':'正体','c.way':'ふるまい','c.item':'持ち物','c.wound':'過去の傷','c.secret':'秘密','c.to':'歌を届けたい相手',title:'仮のタイトル','m.g':'ジャンル','m.f':'空気感','m.i':'主役の楽器','m.t':'速さ','m.v':'歌声','m.l':'ことば'};
 const SONG={'s.start':'イントロ','s.hero':'Aメロ','s.wish':'サビ','s.wall':'Bメロ','s.turn':'Cメロ','s.end':'最後のサビ'};
 const MODE={
@@ -931,7 +940,7 @@ function roll(k){
   if(k==='theme')rollTheme();
   else if(k==='title'){const a=fresh('t.a',D['t.a']),h=a.replace(/の$/,'');v[k]=a+fresh('t.b',(own||D['t.b']).filter(x=>!x.includes(h)))}
   else if(k==='s.start')v[k]=fresh(k,S.start!=='any'?START[S.start][1]:own||START[pick(Object.keys(START))][1]);
-  else if(k==='m.l')v[k]=LANG[S.lang==='any'?pick(LANY):S.lang];
+  else if(k==='m.l')v[k]=rollLang(v[k]);
   else if(k==='m.v')v[k]=fresh(k,VOC);
   else if(k[0]==='m')v[k]=fresh(k,m[k[2]]);
   else if(own)v[k]=fresh(k,own);
@@ -1024,7 +1033,7 @@ let tid,undoFn;
 function toast(t,fn){$('toast').hidden=false;$('toast').firstElementChild.textContent=t;undoFn=fn;$('toast').lastElementChild.hidden=!fn;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,fn?7000:2600)}
 $('toast').lastElementChild.onclick=()=>{undoFn?.();$('toast').hidden=true};
 const opts=(id,o)=>$(id).innerHTML='<option value="any">おまかせ</option>'+o.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-opts('start',Object.entries(START).map(([k,x])=>[k,x[0]]));opts('mood',Object.entries(M).map(([k,x])=>[k,x.n]));$('lang').innerHTML='<option value="any">おまかせ</option>'+LGRP.map(([g,a])=>`<optgroup label="${g}">${a.map(k=>`<option value="${k}">${LANG[k][0]}</option>`).join('')}</optgroup>`).join('');
+opts('start',Object.entries(START).map(([k,x])=>[k,x[0]]));opts('mood',Object.entries(M).map(([k,x])=>[k,x.n]));$('lang').innerHTML='<option value="any">おまかせ</option>'+LGRP.map(([g,a])=>`<optgroup label="${g}">${a.map(k=>`<option value="${k}">${LANG[k][0]}</option>`).join('')}</optgroup>`).join('')+`<optgroup label="闇鍋">${Object.entries(YAMI).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</optgroup>`;
 for(const i of ['t1','t2']){opts(i,Object.keys(T).map(k=>[k,k]));
   $(i).onchange=e=>{mark();S[i]=e.target.value;S.lock.theme=false;MODE[S.mode][1].forEach(k=>S.lock[k]||roll(k));render()}}
 $('t2').insertAdjacentHTML('afterbegin','<option value="none">なし</option>');
