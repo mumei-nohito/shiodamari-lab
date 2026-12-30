@@ -142,6 +142,7 @@ const cs=document.querySelectorAll(".hikari");cs.forEach((c,i)=>c.n=i);
 if(still||!("IntersectionObserver" in window)){const f=()=>cs.forEach(c=>egaku(c,8));addEventListener("load",f);addEventListener("resize",f)}
 else{const o=new IntersectionObserver(es=>{es.forEach(e=>vis[e.isIntersecting?"add":"delete"](e.target));start()},{rootMargin:"120px"});cs.forEach(c=>o.observe(c));document.addEventListener("visibilitychange",start)}}
 </script>
+<script src="../kana.js" defer></script>
 <script src="../yomi.js" defer></script>
 <script src="../../bgm/bgm.js" defer></script>
 </body></html>
