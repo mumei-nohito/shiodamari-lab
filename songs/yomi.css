@@ -27,6 +27,7 @@
 .hon .cv .f svg{width:88px;height:88px;margin-bottom:22px}.hon .cv .f b{font-size:clamp(1.4rem,3vw,2rem);line-height:1.5}.hon .cv .f i{font:italic 500 1.25rem/1.6 "Cormorant Garamond",Georgia,serif}
 .yd section{font-size:1.14rem;line-height:2.05}.yd p,.yd li,.yd dd{word-break:auto-phrase;text-wrap:pretty}
 .yd section p{margin:0 0 1.15em}.yd section .fin{margin-top:2.2em;text-align:center;letter-spacing:.3em}.yd section p.se{color:#7a2f2a}
+@media (max-height:700px),(max-width:900px){.hon:not(.one) section{font-size:1rem;line-height:1.9}}
 /* 挿絵：見開きの下に1枚の絵を左右半分ずつ置く（.hidari と .migi）。せまい画面では1ページに半分ずつ。紙の色と影が透けるように重ね、下は紙の端で切れる */
 .hon section .sa{position:absolute;inset:54% 0 0;margin:0;background-size:200% auto;background-repeat:no-repeat;background-position:0 0;mix-blend-mode:multiply;pointer-events:none}.hon section .sa.migi{background-position:100% 0}
 /* めくる紙の表と裏を、それぞれひとまとまりの面にする（Firefoxで裏の文字が透けるのを防ぐ） */
