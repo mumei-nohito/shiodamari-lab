@@ -27,10 +27,16 @@ function hon(){
  h.append(L,R,F,C);d.append(h,c);
  H.content.querySelectorAll(".sa").forEach(e=>{const m=e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);if(m)new Image().src=m[1]});   // めくる前に挿絵を読みこんでおく
  let i=0,busy=true,one=false;
- const put=(e,n)=>{e.replaceChildren();e.scrollTop=0;if(P[n]){e.append(P[n].cloneNode(true),el("div","nob",n+1))}};
+ const put=(e,n)=>{e.replaceChildren();e.scrollTop=0;if(P[n]){const s=P[n].cloneNode(true);egaku(s,n);e.append(s,el("div","nob",n+1))}};
+ /* 挿絵を、文章の下からページの下までの空きの真ん中に置く。入りきらなければ、本の折り目を中心に少し縮める（data-h＝絵の縦÷横） */
+ function egaku(s,n){const a=s.querySelector(".sa");if(!a)return;
+  const W=h.clientWidth/(one?1:2),T=h.clientHeight,k=n-n%2;
+  const shita=m=>{if(!P[m])return 0;const q=el("div","pg r");q.style.visibility="hidden";q.append(P[m].cloneNode(true));h.append(q);const p=[...q.querySelectorAll("p")].pop(),y=p?p.offsetTop+p.offsetHeight:0;q.remove();return y};
+  const u=one?shita(n):Math.max(shita(k),shita(k+1)),aki=T-24-u,r=+a.dataset.h||.42,z=Math.max(.8,Math.min(1,aki*1.06/(2*W*r))),H=2*W*z*r;
+  a.style.top=u+(aki-H)/2+"px";a.style.height=H+"px";a.style.backgroundSize=2*W*z+"px "+H+"px";a.style.backgroundPosition=(a.classList.contains("migi")?-W*z:W-W*z)+"px 0"}
  const step=()=>one?1:2,last=()=>one?P.length-1:(P.length-1)-(P.length-1)%2;
  function draw(){if(one)put(R,i);else{put(L,i);put(R,i+1)}pv.disabled=i<=0;nx.disabled=i>=last();no.textContent=(one?i+1:i/2+1)+" / "+(one?P.length:Math.ceil(P.length/2))}
- function fit(){const o=innerWidth<760;if(o!==one||!L.childNodes.length){one=o;h.classList.toggle("one",o);if(!o)i-=i%2;draw()}}
+ function fit(){const o=innerWidth<760;if(o!==one||!L.childNodes.length){one=o;h.classList.toggle("one",o);if(!o)i-=i%2;draw()}else if(!busy)draw()}
  function go(n){if(busy)return;const t=i+n*step();if(t<0||t>last())return;
   if(one||still()){i=t;draw();return}
   busy=true;const f=F.firstChild,b=F.lastChild;
