@@ -25,6 +25,7 @@ function hon(){
  const P=[...H.content.querySelectorAll("section")],d=dialog("ものがたり「"+H.dataset.t+"」"),h=el("div","hon"),L=el("div","pg l"),R=el("div","pg r"),F=el("div","lf",'<div class="f"></div><div class="b"></div>'),C=el("div","lf cv",`<div class="f">${mon()}<b>${H.dataset.t}</b><i translate="no">${H.dataset.s||""}</i></div><div class="b"></div>`);
  const c=el("div","yc"),pv=el("button","","前へ"),nx=el("button","","次へ"),no=el("span"),x=el("button","","とじる");[pv,nx,x].forEach(b=>b.type="button");no.setAttribute("aria-live","polite");c.append(pv,no,nx,x);
  h.append(L,R,F,C);d.append(h,c);
+ H.content.querySelectorAll(".sa").forEach(e=>{const m=e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);if(m)new Image().src=m[1]});   // めくる前に挿絵を読みこんでおく
  let i=0,busy=true,one=false;
  const put=(e,n)=>{e.replaceChildren();e.scrollTop=0;if(P[n]){e.append(P[n].cloneNode(true),el("div","nob",n+1))}};
  const step=()=>one?1:2,last=()=>one?P.length-1:(P.length-1)-(P.length-1)%2;
