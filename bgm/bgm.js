@@ -32,6 +32,7 @@ const on=t=>!P.off.includes(t.id);
 /* ---- 再生 ---- */
 const au=new Audio();au.preload="none";au.volume=P.v/100;
 let cur=TRACKS.find(t=>t.id==P.last&&on(t))||TRACKS.find(on)||null,want=false,hush="",msg="",fails=0;
+const TK="shiodamari-bgm-tsuzuki";let wait=0;
 function load(t){if(!t)return;cur=t;P.last=t.id;save();const u=BASE+t.f;if(au.src!=u)au.src=u}
 function apply(){
  if(want&&!hush&&cur){load(cur);const p=au.play();if(p)p.catch(e=>{if(e.name=="NotAllowedError"){want=false;msg="もう一度ボタンを押すと流れます。";draw()}})}
@@ -40,14 +41,14 @@ function apply(){
 }
 function nextOf(){const i=TRACKS.indexOf(cur);for(let k=1;k<=TRACKS.length;k++){const t=TRACKS[(i+k)%TRACKS.length];if(on(t))return t}return null}
 function next(){msg="";const t=nextOf();if(!t){want=false;msg="流す曲がありません。リストから選んでください。"}else{if(t===cur)try{au.currentTime=0}catch(e){}cur=t}apply()}
-function toggle(){msg="";if(want&&!hush)want=false;else{if(!cur||!on(cur))cur=nextOf();if(!cur){want=false;msg="流す曲がありません。リストから選んでください。";open(true)}else{want=true;hush=""}}apply()}
+function toggle(){msg="";if(want&&!hush){want=false;nokosu()}else{if(!cur||!on(cur))cur=nextOf();if(!cur){want=false;msg="流す曲がありません。リストから選んでください。";open(true)}else{want=true;hush=""}}apply()}
 function pick(t){msg="";P.off=P.off.filter(x=>x!=t.id);save();if(t!==cur)cur=t;want=true;hush="";apply()}
 function use(t,yes){msg="";P.off=P.off.filter(x=>x!=t.id);if(!yes)P.off.push(t.id);save();if(!yes&&t===cur){const n=nextOf();cur=n;if(!n){want=false;au.pause()}else if(want)return apply()}else if(yes&&!cur)cur=t;apply()}
 au.addEventListener("ended",next);
 au.addEventListener("playing",()=>{fails=0});
 au.addEventListener("error",()=>{if(!want)return;if(++fails>=TRACKS.length){want=false;fails=0;msg="曲を読み込めませんでした。通信を確かめて、もう一度押してください。";draw()}else next();});
 const mst=navigator.mediaSession;
-if(mst)try{mst.setActionHandler("play",()=>{want=true;hush="";apply()});mst.setActionHandler("pause",()=>{want=false;apply()});mst.setActionHandler("nexttrack",()=>{want=true;next()})}catch(e){}
+if(mst)try{mst.setActionHandler("play",()=>{want=true;hush="";apply()});mst.setActionHandler("pause",()=>{want=false;nokosu();apply()});mst.setActionHandler("nexttrack",()=>{want=true;next()})}catch(e){}
 
 /* ---- 部屋（iframe）の出し入れ ---- */
 let fr=null,pend=null,closing=false,here=HOST;
@@ -178,4 +179,25 @@ document.documentElement.append(box);
 window.__shioBgm={enter(w,pos){bind(w);if(!fr||w!==fr.contentWindow)return;sync(w.location.href);document.title=w.document.title;arrive(norm(w.location.href),pos);reveal()}};
 bind(window);arrive(HOST,HOSTPOS);
 if(/\/karakuri\/$/.test(HOST))hush="";draw();
+
+/* ---- ブラウザの「戻る」「進む」や再読み込みで、このページごと閉じるとき ----
+   曲と続きの位置を書き残して、次に開いた工房のページで続きから流す。
+   ブラウザが自動で流すのを止めたときは、画面のどこかを押したら続きを流す */
+/* 前のページがすぐ開くブラウザでは、閉じるときに書くと間に合わないので、流しているあいだ1秒ごとに書いておく */
+function nokosu(){try{if((want||wait)&&cur)sessionStorage.setItem(TK,JSON.stringify({id:cur.id,p:au.currentTime||0,at:Date.now()}));else sessionStorage.removeItem(TK)}catch(e){}}
+function tsuzuki(back,n){
+ let o=null;try{o=JSON.parse(sessionStorage.getItem(TK))}catch(e){}
+ const t=o&&Date.now()-o.at<15000&&TRACKS.find(x=>x.id==o.id);
+ if(!t){if(back&&n)setTimeout(()=>{if(!want&&!wait)tsuzuki(true,n-1)},200);return}
+ load(t);try{au.currentTime=o.p}catch(e){}
+ want=true;if(/\/karakuri\/$/.test(here))hush="からくり音楽堂にいるあいだは、お休み中です。";
+ if(hush)return apply();
+ const p=au.play();draw();
+ if(p)p.catch(e=>{if(e.name!="NotAllowedError")return;want=false;wait=1;msg="画面のどこかを押すと、続きから流れます。";draw()});
+}
+const mata=e=>{if(!wait)return;wait=0;if(want||e.target===box)return;msg="";want=true;apply()};
+addEventListener("click",mata,true);addEventListener("keydown",mata,true);
+setInterval(()=>{if(want)nokosu()},1000);
+addEventListener("pagehide",()=>{nokosu();au.pause()});
+addEventListener("pageshow",e=>{if(e.persisted){want=false;wait=0;msg="";draw();tsuzuki(true,4)}});tsuzuki(false);
 })();
