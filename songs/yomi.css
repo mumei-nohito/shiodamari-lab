@@ -28,11 +28,12 @@
 .yd section{font-size:1.14rem;line-height:2.05}.yd p,.yd li,.yd dd{word-break:auto-phrase;text-wrap:pretty}
 .yd section p{margin:0 0 1.15em}.yd section .fin{margin-top:2.2em;text-align:center;letter-spacing:.3em}.yd section p.se{color:#7a2f2a}
 @media (max-height:700px),(max-width:900px){.hon:not(.one) section{font-size:1rem;line-height:1.9}}
-/* 挿絵：見開きの下に1枚の絵を左右半分ずつ置く（.hidari と .migi）。せまい画面では1ページに半分ずつ。紙の色と影が透けるように重ね、下は紙の端で切れる */
-.hon section .sa{position:absolute;inset:54% 0 0;margin:0;background-size:200% auto;background-repeat:no-repeat;background-position:0 0;mix-blend-mode:multiply;pointer-events:none}.hon section .sa.migi{background-position:100% 0}
+/* 挿絵：見開きに1枚の絵を左右半分ずつ置く（.hidari と .migi）。せまい画面では1ページに半分ずつ。紙の色と影が透けるように重ねる。
+   場所と大きさは yomi.js の egaku() が、文章の下の空きに合わせて決める */
+.hon section .sa{position:absolute;left:0;right:0;margin:0;background-repeat:no-repeat;mix-blend-mode:multiply;pointer-events:none}
 /* めくる紙の表と裏を、それぞれひとまとまりの面にする（Firefoxで裏の文字が透けるのを防ぐ） */
 .hon .pg,.hon .lf>div{isolation:isolate}.hon .lf .f{transform:rotateY(0)}
-.hon section p{position:relative;z-index:1}.hon section:has(.sa)+.nob{display:none}
+.hon section p{position:relative;z-index:1}
 .yd rt{font-size:.52em}
 .yd .nob{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.8rem;line-height:1;opacity:.6;font-variant-numeric:lining-nums}
 /* せまい画面では1ページずつ */
