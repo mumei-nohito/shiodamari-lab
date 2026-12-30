@@ -32,7 +32,8 @@ function hon(){
  function egaku(s,n){const a=s.querySelector(".sa");if(!a)return;
   const W=h.clientWidth/(one?1:2),T=h.clientHeight,k=n-n%2;
   const shita=m=>{if(!P[m])return 0;const q=el("div","pg r");q.style.visibility="hidden";q.append(P[m].cloneNode(true));h.append(q);const p=[...q.querySelectorAll("p")].pop(),y=p?p.offsetTop+p.offsetHeight:0;q.remove();return y};
-  const u=one?shita(n):Math.max(shita(k),shita(k+1)),aki=T-24-u,r=+a.dataset.h||.42,z=Math.max(.8,Math.min(1,aki*1.06/(2*W*r))),H=2*W*z*r;
+  const D=+a.dataset.dan||0,L=one&&n%2?0:shita(k),M=one&&n%2==0?0:shita(k+1),r=+a.dataset.h||.42;   // data-dan＝絵の左上のくぼみの深さ（絵の縦に対する割合）
+  let z=1,H,u,aki;for(let t=0;t<6;t++){H=2*W*z*r;u=Math.max(L-D*H,M);aki=T-24-u;z=Math.max(.8,Math.min(1,aki*1.06/(2*W*r)))}H=2*W*z*r;
   a.style.top=u+(aki-H)/2+"px";a.style.height=H+"px";a.style.backgroundSize=2*W*z+"px "+H+"px";a.style.backgroundPosition=(a.classList.contains("migi")?-W*z:W-W*z)+"px 0"}
  const step=()=>one?1:2,last=()=>one?P.length-1:(P.length-1)-(P.length-1)%2;
  function draw(){if(one)put(R,i);else{put(L,i);put(R,i+1)}pv.disabled=i<=0;nx.disabled=i>=last();no.textContent=(one?i+1:i/2+1)+" / "+(one?P.length:Math.ceil(P.length/2))}
