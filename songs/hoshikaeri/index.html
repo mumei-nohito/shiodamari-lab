@@ -80,7 +80,7 @@ footer{padding-top:66vh}
 <header class="tt"><p class="pj"><b translate="no">ELNASHE PROJECT <span>No.002</span></b><small>エルナシュ語の歌</small></p>
 <h1>星還りの海</h1><p class="sub"><i translate="no">Sera Oruana Vale</i></p>
 <ul class="tg" aria-label="タグ"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul></header>
-<label class="sw"><input type="checkbox" id="ja" checked>ことばの意味を表示</label>
+<label class="sw"><input type="checkbox" id="ja" checked>日本語訳</label>
 <section class="vs rv"><h2>はじまり</h2><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Nor… Dil…</i><small class="ja">海よ…闇よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Sera Lire…</i><small class="ja">星が呼んでいる…</small></span></p></section>
 <section class="vs rv"><h2>1番</h2><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Orua e Sera</i><small class="ja">天穹の星が</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Dil e Norna Lofa</i><small class="ja">闇の海に沈んだ</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Taren e Nashe</i><small class="ja">時の記憶を</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Shelna Nale</i><small class="ja">魂に抱いたまま</small></span></p><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vaina Neme, Elui Neme</i><small class="ja">光は眠り、歌も眠る</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Sera Dilna Neme</i><small class="ja">星は闇に眠っている</small></span></p></section>
 <section class="vs rv"><h2>サビ前</h2><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Mei Norna Rale</i><small class="ja">私は海へ行く</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Mei Dilna Rale</i><small class="ja">私は闇へ行く</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera e Fena Nale</i><small class="ja">祈りの羽を抱いて</small></span></p></section>
@@ -112,5 +112,6 @@ function sea(){const a=mid($("#abyss")),l=mid($("#last")),end=document.documentE
  st.setProperty("--y",(y<a?66+(1-down)*70:66-up*22-out*22).toFixed(2)+"%");st.setProperty("--w",(y<a?56:56+up*18).toFixed(1)+"deg")}
 addEventListener("scroll",sea,{passive:true});addEventListener("resize",sea);addEventListener("load",sea);$("#ja").addEventListener("change",sea);sea()}
 </script>
+<script src="../kana.js" defer></script>
 <script src="../../bgm/bgm.js" defer></script>
 </body></html>

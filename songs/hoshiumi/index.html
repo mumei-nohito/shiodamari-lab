@@ -69,7 +69,7 @@ footer{padding-top:62vh}
 <header class="tt"><p class="pj"><b translate="no">ELNASHE PROJECT <span>No.001</span></b><small>エルナシュ語の歌</small></p>
 <h1>星海創世記</h1><p class="sub">星々に捧ぐ永遠の祈り</p>
 <ul class="tg" aria-label="タグ"><li>幻想曲</li><li>エルナシュ語</li><li>女性ボーカル</li></ul></header>
-<label class="sw"><input type="checkbox" id="ja" checked>ことばの意味を表示</label>
+<label class="sw"><input type="checkbox" id="ja" checked>日本語訳</label>
 <section class="vs rv"><h2>はじまり</h2>
 <p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Al…</i><small class="ja">原初よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Orua…</i><small class="ja">天穹よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eshera… Elui…</i><small class="ja">祈りよ…歌よ…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Raune…</i><small class="ja">永遠よ…</small></span></p>
 </section>
@@ -141,5 +141,6 @@ function draw(t){x.clearRect(0,0,W,H);for(const s of S){const vis=Math.min(1,Mat
 function loop(t){if(t-last>40){last=t;if(!sh&&t>next){sh={t,x:W*(.45+Math.random()*.5),y:H*Math.random()*.3};next=t+9000+Math.random()*9000}draw(t)}requestAnimationFrame(loop)}
 let lw=0;addEventListener("resize",()=>{if(innerWidth!=lw||innerHeight>H){lw=innerWidth;lay()}});lay();lw=innerWidth;if(still)addEventListener("scroll",()=>draw(0),{passive:true});else requestAnimationFrame(loop)}
 </script>
+<script src="../kana.js" defer></script>
 <script src="../../bgm/bgm.js" defer></script>
 </body></html>

@@ -88,7 +88,7 @@ footer{margin-top:12vh;padding:20px 24px;border-radius:6px;background:rgba(16,20
 <header class="tt"><p class="pj"><b translate="no">ELNASHE PROJECT <span>番外編</span></b><small>鏡の向こうの歌</small></p>
 <h1>最後の番人</h1><p class="sub"><i translate="no">Aven Sovos</i></p>
 <ul class="tg" aria-label="タグ"><li>ゴシックメタル</li><li>逆さのエルナシュ語</li><li>中性的なボーカル</li></ul></header>
-<div class="sws"><label class="sw"><input type="checkbox" id="ja" checked>ことばの意味を表示</label><label class="sw"><input type="checkbox" id="kae">水面を返す</label></div>
+<div class="sws"><label class="sw"><input type="checkbox" id="ja" checked>日本語訳</label><label class="sw"><input type="checkbox" id="kae">水面を返す</label></div>
 <section class="vs rv" id="ini"><h2>はじまり</h2><p><span class="ln so"><span class="duo cl" lang="x-hoshi" translate="no"><i class="u">Sovos… Sovos…</i><i class="m" aria-hidden="true">Sovos… Sovos…</i></span><small class="ja">番人… 番人…</small></span><span class="ln"><span class="duo cl" lang="x-hoshi" translate="no"><i class="u">Iem Ait, Ait Iem</i><i class="m" aria-hidden="true">Mei Tia, Tia Mei</i></span><small class="ja">私とあなた、あなたと私</small></span><span class="ln"><span class="duo jp"><i class="u">剣の先で 目が合った</i><i class="m" aria-hidden="true">剣の先で 目が合った</i></span></span></p></section>
 <section class="vs rv" id="v1"><h2>1番</h2><p><span class="ln"><span class="duo cl" lang="x-hoshi" translate="no"><i class="u">Emen Enuar, Iera e Lid</i><i class="m" aria-hidden="true">Dil e Arei, Raune Neme</i></span><small class="ja">闇の世界は、永遠に眠っている</small></span><span class="ln"><span class="duo cl" lang="x-hoshi" translate="no"><i class="u">Efol Anlid, Iule e Ares</i><i class="m" aria-hidden="true">Sera e Elui, Dilna Lofe</i></span><small class="ja">星の歌は、闇に沈んでいく</small></span></p><p><span class="ln"><span class="duo jp"><i class="u">この微笑みは 誰かの真似</i><i class="m" aria-hidden="true">この微笑みは あなたの真似</i></span></span><span class="ln"><span class="duo cl" lang="x-hoshi" translate="no"><i class="u">Elan Aniav Iem</i><i class="m" aria-hidden="true">Mei Vaina Nale</i></span><small class="ja">私は光を抱いている</small></span></p></section>
 <section class="vs rv"><h2>サビ前</h2><p><span class="ln"><span class="duo jp"><i class="u">守るべきものと 愛するものが</i><i class="m" aria-hidden="true">守るべきものと 愛するものが</i></span></span><span class="ln"><span class="duo cl" lang="x-hoshi" translate="no"><i class="u">Elan Aniav, Eril Ait</i><i class="m" aria-hidden="true">Tia Lire, Vaina Nale</i></span><small class="ja">あなたを呼びながら、光を抱いている</small></span><span class="ln"><span class="duo jp"><i class="u">ちがっていた</i><i class="m" aria-hidden="true">ちがっていた</i></span></span></p></section>
@@ -121,5 +121,6 @@ addEventListener("scroll",hikari,{passive:true});addEventListener("resize",hikar
 const sw=()=>{$("#ly").classList.toggle("noja",!$("#ja").checked);$("#ly").classList.toggle("kae",$("#kae").checked);hikari()};$("#ja").onchange=$("#kae").onchange=sw;sw()}
 </script>
 <script src="../yomi.js" defer></script>
+<script src="../kana.js" defer></script>
 <script src="../../bgm/bgm.js" defer></script>
 </body></html>
