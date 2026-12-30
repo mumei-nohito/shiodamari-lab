@@ -1,5 +1,5 @@
 /* 歌詞の読みがな。エルナシュ語のつづりからカナを作り、言葉の上に小さくのせる。
-   「ことばの意味を表示」(#ja) のとなりに切りかえを足す。はじめは消えていて、選んだほうを次の曲でも覚えている。
+   「日本語訳」(#ja) のとなりに切りかえを足す。はじめは消えていて、選んだほうを次の曲でも覚えている。
    data-yomi="…" を付けた言葉は、そこに書いた読みを使う */
 (()=>{
 "use strict";
@@ -18,7 +18,7 @@ html:not(.kana) .cl rt.yo{display:none}html.kana .cl{display:inline-block;line-h
 .sws{position:sticky;top:14px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0 0 34px auto;pointer-events:none}.sws .sw{position:static;margin:0;pointer-events:auto}
 @media (max-width:820px){.sws{justify-content:flex-start;margin-left:0}}
 @media (max-width:460px){.sws{gap:6px}.sws .sw{font-size:.84rem;padding:7px 11px;gap:6px}}`;document.head.append(st);
-const lab=ja.closest("label"),L=document.createElement("label"),x=document.createElement("input");L.className="sw";x.type="checkbox";x.id="yo";L.append(x,"読み方を表示");
+const lab=ja.closest("label"),L=document.createElement("label"),x=document.createElement("input");L.className="sw";x.type="checkbox";x.id="yo";L.append(x,"読み方");
 let box=lab.parentElement;if(!box.classList.contains("sws")){box=document.createElement("div");box.className="sws";lab.before(box);box.append(lab)}lab.after(L);
 const K="shiodamari-uta-yomi",root=document.documentElement;
 const set=v=>{x.checked=v;root.classList.toggle("kana",v)};
