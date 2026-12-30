@@ -32,7 +32,11 @@ const on=t=>!P.off.includes(t.id);
 /* ---- 再生 ---- */
 const au=new Audio();au.preload="none";au.volume=P.v/100;
 let cur=TRACKS.find(t=>t.id==P.last&&on(t))||TRACKS.find(on)||null,want=false,hush="",msg="",fails=0;
-const TK="shiodamari-bgm-tsuzuki";let wait=0;
+/* 続きのしおりは localStorage に置く。sessionStorage だと、Firefoxでは「戻る」のためにしまったページごとに別々の中身になってしまう。
+   ほかのタブと混ざらないように、タブごとの名札を付ける */
+let TK="shiodamari-bgm-tsuzuki:",wait=0,nete=false;
+try{let n=sessionStorage.getItem("shiodamari-bgm-tab");if(!n)sessionStorage.setItem("shiodamari-bgm-tab",n=Math.random().toString(36).slice(2,10));TK+=n;
+ for(const k of Object.keys(localStorage))if(k.startsWith("shiodamari-bgm-tsuzuki:")&&k!=TK&&!(Date.now()-JSON.parse(localStorage.getItem(k)).at<60000))localStorage.removeItem(k)}catch(e){}
 function load(t){if(!t)return;cur=t;P.last=t.id;save();const u=BASE+t.f;if(au.src!=u)au.src=u}
 function apply(){
  if(want&&!hush&&cur){load(cur);const p=au.play();if(p)p.catch(e=>{if(e.name=="NotAllowedError"){want=false;msg="もう一度ボタンを押すと流れます。";draw()}})}
@@ -184,12 +188,13 @@ if(/\/karakuri\/$/.test(HOST))hush="";draw();
    曲と続きの位置を書き残して、次に開いた工房のページで続きから流す。
    ブラウザが自動で流すのを止めたときは、画面のどこかを押したら続きを流す */
 /* 前のページがすぐ開くブラウザでは、閉じるときに書くと間に合わないので、流しているあいだ1秒ごとに書いておく */
-function nokosu(){try{if((want||wait)&&cur)sessionStorage.setItem(TK,JSON.stringify({id:cur.id,p:au.currentTime||0,at:Date.now()}));else sessionStorage.removeItem(TK)}catch(e){}}
+function nokosu(){if(nete||!cur||!(want||wait||au.currentTime>0))return;try{localStorage.setItem(TK,JSON.stringify({id:cur.id,p:au.currentTime||0,at:Date.now(),s:want||wait?0:1}))}catch(e){}}
 function tsuzuki(back,n){
- let o=null;try{o=JSON.parse(sessionStorage.getItem(TK))}catch(e){}
- const t=o&&Date.now()-o.at<15000&&TRACKS.find(x=>x.id==o.id);
- if(!t){if(back&&n)setTimeout(()=>{if(!want&&!wait)tsuzuki(true,n-1)},200);return}
+ let o=null;try{o=JSON.parse(localStorage.getItem(TK))}catch(e){}
+ const t=o&&TRACKS.find(x=>x.id==o.id);
+ if(!t){if(back)n?setTimeout(()=>{if(!want&&!wait)tsuzuki(true,n-1)},150):draw();return}
  load(t);try{au.currentTime=o.p}catch(e){}
+ if(o.s||Date.now()-o.at>15000)return draw();   /* 止めてあったときは、位置だけそろえておく */
  want=true;if(/\/karakuri\/$/.test(here))hush="からくり音楽堂にいるあいだは、お休み中です。";
  if(hush)return apply();
  const p=au.play();draw();
@@ -198,6 +203,7 @@ function tsuzuki(back,n){
 const mata=e=>{if(!wait)return;wait=0;if(want||e.target===box)return;msg="";want=true;apply()};
 addEventListener("click",mata,true);addEventListener("keydown",mata,true);
 setInterval(()=>{if(want)nokosu()},1000);
-addEventListener("pagehide",()=>{nokosu();au.pause()});
-addEventListener("pageshow",e=>{if(e.persisted){want=false;wait=0;msg="";draw();tsuzuki(true,4)}});tsuzuki(false);
+/* しまわれるページは「寝る」。寝ているあいだと起きた瞬間は、しおりに触らない（自分の古い位置で上書きしないように） */
+addEventListener("pagehide",()=>{nokosu();nete=true;want=false;wait=0;au.pause()});
+addEventListener("pageshow",e=>{if(!e.persisted)return;nete=false;msg="";tsuzuki(true,4)});tsuzuki(false);
 })();
