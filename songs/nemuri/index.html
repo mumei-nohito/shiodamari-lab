@@ -85,7 +85,7 @@ footer{margin-top:12vh;padding:20px 24px;border-radius:6px;background:rgba(250,2
 <header class="tt"><p class="pj"><b translate="no">ELNASHE PROJECT <span>No.004</span></b><small>エルナシュ語の歌</small></p>
 <h1>眠れる祈り</h1><p class="sub"><i translate="no">Neme Eshera</i></p>
 <ul class="tg" aria-label="タグ"><li>和風バラード</li><li>エルナシュ語</li><li>女性ボーカル</li></ul></header>
-<label class="sw"><input type="checkbox" id="ja" checked>ことばの意味を表示</label>
+<label class="sw"><input type="checkbox" id="ja" checked>日本語訳</label>
 <section class="vs rv"><h2>はじまり</h2><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Eluina… Eluina…</i><small class="ja"><ruby>自鳴琴<rp>（</rp><rt>オルゴール</rt><rp>）</rp></ruby>… <ruby>自鳴琴<rp>（</rp><rt>オルゴール</rt><rp>）</rp></ruby>…</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Neme Eshera…</i><small class="ja">眠れる祈り…</small></span></p></section>
 <section class="vs rv"><h2>1番</h2><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Liva e Noirina</i><small class="ja">余白の町</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Noiri Nema, Hile Sai</i><small class="ja">仲間たちは眠り、目を覚まさない</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Elui Vosha, Dova Neme</i><small class="ja">歌を忘れ、心は眠っている</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Taren e Tesha, Teshe Sai</i><small class="ja">時の糸を、もう誰も紡いでいない</small></span></p></section>
 <section class="vs rv"><h2>サビ前</h2><p><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Tolu, Tolu</i><small class="ja">聞いて、聞いて</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Norna Elui Lire</i><small class="ja">海で、歌が呼んでいる</small></span><span class="ln"><i class="cl" lang="x-hoshi" translate="no">Vosha Elui, Mei Lire</i><small class="ja">忘れた歌が、私を呼んでいる</small></span></p></section>
@@ -142,6 +142,7 @@ const cs=document.querySelectorAll(".hikari");cs.forEach((c,i)=>c.n=i);
 if(still||!("IntersectionObserver" in window)){const f=()=>cs.forEach(c=>egaku(c,8));addEventListener("load",f);addEventListener("resize",f)}
 else{const o=new IntersectionObserver(es=>{es.forEach(e=>vis[e.isIntersecting?"add":"delete"](e.target));start()},{rootMargin:"120px"});cs.forEach(c=>o.observe(c));document.addEventListener("visibilitychange",start)}}
 </script>
+<script src="../kana.js" defer></script>
 <script src="../yomi.js" defer></script>
 <script src="../../bgm/bgm.js" defer></script>
 </body></html>
