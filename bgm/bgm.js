@@ -12,6 +12,7 @@ const TRACKS=[
 {id:"kurenai",t:"紅の魂翼",f:"kurenai.mp3",s:216},
 {id:"nemuri",t:"眠れる祈り",f:"nemuri.mp3",s:190},
 {id:"sovos",t:"最後の番人",f:"sovos.mp3",s:227},
+{id:"ryusei",t:"透明な流星",f:"ryusei.mp3",s:226},
 {id:"yoru",t:"夜を歩く者",f:"yoru.mp3",s:196},
 {id:"yoru-orgel",t:"夜を歩く者（オルゴール版）",f:"yoru-orgel.mp3",s:198}
 ];
