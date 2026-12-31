@@ -1,5 +1,6 @@
 /* 曲ページの読みもの。#yomi に本と羊皮紙のボタンを置き、押すと開く。
-   本：<template id="hon" data-t="題" data-s="副題"> の中の <section> が1ページ
+   本：<template id="hon" data-t="題" data-s="副題"> の中の <section> が1ページ。
+       class="ura" のページは「おわり」のあとの、数に入れない見開き（ページ番号を出さず、合計にも足さない）
    羊皮紙：<template id="maki"> の中身をそのまま表示 */
 (()=>{
 "use strict";
@@ -27,7 +28,7 @@ function hon(){
  h.append(L,R,F,C);d.append(h,c);
  H.content.querySelectorAll(".sa").forEach(e=>{const m=e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);if(m)new Image().src=m[1]});   // めくる前に挿絵を読みこんでおく
  let i=0,busy=true,one=false;
- const put=(e,n)=>{e.replaceChildren();e.scrollTop=0;if(P[n]){const s=P[n].cloneNode(true);egaku(s,n);e.append(s,el("div","nob",n+1))}};
+ const put=(e,n)=>{e.replaceChildren();e.scrollTop=0;if(P[n]){const s=P[n].cloneNode(true);egaku(s,n);e.append(s,el("div","nob",s.matches(".ura")?"":n+1))}};
  /* 挿絵を、文章の下からページの下までの空きの真ん中に置く。入りきらなければ、本の折り目を中心に少し縮める（data-h＝絵の縦÷横） */
  function egaku(s,n){const a=s.querySelector(".sa");if(!a)return;
   const W=h.clientWidth/(one?1:2),T=h.clientHeight,k=n-n%2;
@@ -35,8 +36,9 @@ function hon(){
   const D=+a.dataset.dan||0,L=one&&n%2?0:shita(k),M=one&&n%2==0?0:shita(k+1),r=+a.dataset.h||.42;   // data-dan＝絵の左上のくぼみの深さ（絵の縦に対する割合）
   let z=1,H,u,aki;for(let t=0;t<6;t++){H=2*W*z*r;u=Math.max(L-D*H,M);aki=T-24-u;z=Math.max(.8,Math.min(1,aki*1.06/(2*W*r)))}H=2*W*z*r;
   a.style.top=u+(aki-H)/2+"px";a.style.height=H+"px";a.style.backgroundSize=2*W*z+"px "+H+"px";a.style.backgroundPosition=(a.classList.contains("migi")?-W*z:W-W*z)+"px 0"}
+ const ZEN=P.filter(s=>!s.matches(".ura")).length;   // 数に入れるページ
  const step=()=>one?1:2,last=()=>one?P.length-1:(P.length-1)-(P.length-1)%2;
- function draw(){if(one)put(R,i);else{put(L,i);put(R,i+1)}pv.disabled=i<=0;nx.disabled=i>=last();no.textContent=(one?i+1:i/2+1)+" / "+(one?P.length:Math.ceil(P.length/2))}
+ function draw(){if(one)put(R,i);else{put(L,i);put(R,i+1)}pv.disabled=i<=0;nx.disabled=i>=last();no.textContent=i>=ZEN?"✦":(one?i+1:i/2+1)+" / "+(one?ZEN:Math.ceil(ZEN/2))}
  function fit(){const o=innerWidth<760;if(o!==one||!L.childNodes.length){one=o;h.classList.toggle("one",o);if(!o)i-=i%2;draw()}else if(!busy)draw()}
  function go(n){if(busy)return;const t=i+n*step();if(t<0||t>last())return;
   if(one||still()){i=t;draw();return}
