@@ -5,9 +5,11 @@
 "use strict";
 const ja=document.querySelector("#ja"),cl=document.querySelectorAll(".cl");if(!ja||!cl.length)return;
 const V="aiueo",T={"":"アイウエオ",l:"ラリルレロ",r:"ラリルレロ",n:"ナニヌネノ",m:"マミムメモ",s:"サシスセソ",h:"ハヒフヘホ",
+ k:"カキクケコ",z:"ザジズゼゾ",p:"パピプペポ",y:["ヤ","イ","ユ","イェ","ヨ"],
  t:["タ","ティ","トゥ","テ","ト"],d:["ダ","ディ","ドゥ","デ","ド"],f:["ファ","フィ","フ","フェ","フォ"],v:["ヴァ","ヴィ","ヴ","ヴェ","ヴォ"],sh:["シャ","シ","シュ","シェ","ショ"]},
- END={l:"ル",r:"ル",n:"ン",m:"ム",s:"ス",sh:"シュ",t:"ト",d:"ド",f:"フ",v:"ヴ",h:""};
-const kana=w=>w.toLowerCase().replace(/(sh|[lrnmshtdfv])?([aiueo])|(sh|[lrnmshtdfv])/g,(_,c,v,e)=>v?T[c||""][V.indexOf(v)]:END[e]);
+ END={k:"ク",z:"ズ",p:"プ",y:"イ",l:"ル",r:"ル",n:"ン",m:"ム",s:"ス",sh:"シュ",t:"ト",d:"ド",f:"フ",v:"ヴ",h:""};
+const Y=JSON.parse(document.querySelector("#ly[data-yomi]")?.dataset.yomi||"{}");   // 決まりどおりに読まない言葉（#ly の data-yomi）
+const kana=w=>Y[w.toLowerCase()]||w.toLowerCase().replace(/(sh|[lrnmshtdfvkzpy])?([aiueo])|(sh|[lrnmshtdfvkzpy])/g,(_,c,v,e)=>v?T[c||""][V.indexOf(v)]:END[e]);
 window.elKana=kana;
 const put=c=>{const w=document.createTreeWalker(c,4),a=[];while(w.nextNode())a.push(w.currentNode);
  a.forEach(n=>{const f=document.createDocumentFragment();n.data.split(/([A-Za-z]+)/).forEach((s,i)=>{if(!s)return;if(i%2==0){f.append(s);return}
