@@ -68,22 +68,33 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 .hs small{display:block;color:var(--mut);font-size:.78rem}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @media (max-width:520px){.vv{flex-wrap:wrap}.rw{grid-template-columns:1fr auto}.rw>span{grid-column:1/-1}.cd{grid-template-columns:1fr}.cd b{padding:0}}
+.lay{display:flex;flex-direction:column}.rc{display:contents}.lc{order:1}.o2{order:2}.o3{order:3}.lr{order:4}.o5{order:5}.o6{order:6}
+@media (min-width:1000px){main{max-width:1180px}.top,main>.mut{max-width:780px}.top{max-width:none}
+ .lay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 24px;align-items:start}
+ .lc{grid-column:1;grid-row:1}.lr{grid-column:1;grid-row:2}
+ .rc{display:block;grid-column:2;grid-row:1/span 2;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:2px 4px 8px;margin-top:-4px}
+ .rc .row:first-child{margin-top:4px}.rc .pal{margin-top:6px}.rc .o5 .row{margin-top:12px}
+ .rc .o5 .row button{flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){.hi{animation:none}}
 </style></head>
 <body><main>
 <p class="mut" style="margin:0 0 6px"><a href="../" style="color:inherit">潮だまり工房へ戻る</a></p>
 <div class="top"><h1>キャラの種ガチャ</h1><select id="th" aria-label="表示モード"></select></div>
 <p class="mut">AIチャットのトークプロフィールづくりに。名前・見た目・性格・口調・関係性をブラウザの乱数でまとめて抽選します。気に入った項目は「固定」して、残りだけ引き直せます。「選ぶ」を押すと候補の一覧から自分で決められます。結果の文字はクリックすると書き換えられます。髪・目・肌・服の色はカラーパレットでも見られます。</p>
-<div id="conds"></div>
-<div class="row"><button id="go" class="pri">ガチャを回す</button><button id="ul">固定を全部はずす</button></div>
-<div class="pal" id="palw"><div class="ph"><b>カラーパレット</b><button id="cc">カラーコードをコピー</button></div><div class="chips" id="pal"></div><p class="mut" style="margin:8px 0 0;font-size:.8rem">色はイメージです。結果の行にある丸をクリックすると、色を選び直せます。</p></div>
-<div id="res"></div>
-<p class="mut" style="margin:4px 0 0">完全なランダムなので、少し矛盾した組み合わせも出ます。そこをどう解釈するかも楽しみ方のひとつです。</p>
-<div class="row"><button id="cp" class="pri" style="font-size:1rem;padding:.5em 1.3em">プロフィール形式でコピー</button><button id="ca">AIへのお願い文でコピー</button></div>
+<div class="lay">
+<div class="lc"><div id="conds"></div></div>
+<aside class="rc">
+<div class="o2"><div class="row"><button id="go" class="pri">ガチャを回す</button><button id="ul">固定を全部はずす</button></div></div>
+<div class="o3"><div class="pal" id="palw"><div class="ph"><b>カラーパレット</b><button id="cc">カラーコードをコピー</button></div><div class="chips" id="pal"></div><p class="mut" style="margin:8px 0 0;font-size:.8rem">色はイメージです。結果の行にある丸をクリックすると、色を選び直せます。</p></div></div>
+<div class="o5"><div class="row"><button id="cp" class="pri" style="font-size:1rem;padding:.5em 1.3em">プロフィール形式でコピー</button><button id="ca">AIへのお願い文でコピー</button></div>
 <label class="mut" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="ic"> コピーする文にカラーコードも入れる</label>
-<p id="msg" class="mut" style="min-height:1.7em;margin:0 0 6px"></p>
-<details><summary>コピーされる文のプレビュー</summary><div class="in"><p class="mut">上が「プロフィール形式」、下が「AIへのお願い文」です。</p><textarea id="pv1" readonly rows="14"></textarea><textarea id="pv2" readonly rows="14" style="margin-top:8px"></textarea></div></details>
-<details><summary>さっき出たキャラ（最新12件）</summary><div class="in"><p class="mut">押すと、その結果に戻せます。この端末のブラウザ内にだけ保存されます。</p><ul class="hs" id="hs"></ul><div class="row"><button id="hc">履歴を消す</button></div></div></details>
+<p id="msg" class="mut" style="min-height:1.7em;margin:0 0 6px"></p></div>
+<div class="o6"><details><summary>コピーされる文のプレビュー</summary><div class="in"><p class="mut">上が「プロフィール形式」、下が「AIへのお願い文」です。</p><textarea id="pv1" readonly rows="14"></textarea><textarea id="pv2" readonly rows="14" style="margin-top:8px"></textarea></div></details>
+<details><summary>さっき出たキャラ（最新12件）</summary><div class="in"><p class="mut">押すと、その結果に戻せます。この端末のブラウザ内にだけ保存されます。</p><ul class="hs" id="hs"></ul><div class="row"><button id="hc">履歴を消す</button></div></div></details></div>
+</aside>
+<div class="lr"><div id="res"></div>
+<p class="mut" style="margin:4px 0 0">完全なランダムなので、少し矛盾した組み合わせも出ます。そこをどう解釈するかも楽しみ方のひとつです。</p></div>
+</div>
 </main>
 <script>
 const $=i=>document.getElementById(i);
