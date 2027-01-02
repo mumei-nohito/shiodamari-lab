@@ -50,6 +50,8 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 .rw.plk .v{background:linear-gradient(90deg,var(--soft),transparent)}
 .pk{padding:.6em .9em .8em;background:var(--soft);border-bottom:1px solid var(--line)}
 .pkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.pkh b{font-size:.85rem}.pkh button{font-size:.75rem;padding:.1em .6em}
+.cr{font-size:.72rem;padding:.1em .55em;border-radius:999px;flex:none;color:var(--mut)}
+.pkh button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .pko{display:flex;flex-wrap:wrap;gap:6px}
 .pko button{font-size:.82rem;border-radius:999px;padding:.2em .8em;display:inline-flex;align-items:center;gap:6px}
 .pko button i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
@@ -214,6 +216,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({vals,locks,st,hist,
 const msg=t=>$('msg').textContent=t;
 function uniq(k,p){if(k!=='cloth')return p;const pl=plk[k]||{},Q=['a','b','d'];Q.forEach(q=>{if(pl[q])return;const others=Q.filter(x=>x!==q).map(x=>p[x][0]);if(others.includes(p[q][0])){const C=TP(CLR).filter(x=>!others.includes(x[0]));if(C.length)p[q]=P(C)}});return p}
 function apply(k,p){p=uniq(k,p);parts[k]=p;const o=COMP[k](p);vals[k]=o.t;cols[k]=o.c}
+function rollPart(k,q){if(!parts[k])parts[k]=GEN[k]().p;const n=GEN[k]().p,p={...parts[k]};let t=0;while(JSON.stringify(n[q])===JSON.stringify(p[q])&&t++<8)Object.assign(n,GEN[k]().p);p[q]=n[q];apply(k,p)}
 function roll(k){if(GEN[k]){const n=GEN[k]().p,old=parts[k],pl=plk[k]||{};if(old)for(const q in pl)if(pl[q]&&q in old)n[q]=old[q];apply(k,n);return}
  const f=F.find(x=>x[1]===k),pool=f[3](vals),tx=o=>typeof o==='string'?o:o.t;let n=P(pool),t=0;while(pool.length>1&&tx(n)===vals[k]&&t++<8)n=P(pool);vals[k]=tx(n);if(typeof n==='string')delete cols[k];else cols[k]=n.c.slice()}
 function deps(k){(DEP[k]||[]).forEach(d=>{if(!locks[d])roll(d)});return [k,...(DEP[k]||[])]}
@@ -239,7 +242,7 @@ function pickDraw(){document.querySelectorAll('.pk').forEach(x=>x.remove());docu
  const lab=F.find(f=>f[1]===k)[2];
  if(!PD){box.innerHTML=`<p class="mut" style="margin:0">「${lab}」は音や記号を組み合わせて作る項目なので、一覧はありません。文字をクリックすると直接書き換えられます。</p>`}
  else PD.forEach((gp,gi)=>{const h=document.createElement('div');h.className='pkh';const b=document.createElement('b');b.textContent=gp.label;h.append(b);
-  if(gp.part&&plk[k]&&plk[k][gp.part]){const u=document.createElement('button');u.textContent='この部分の固定をはずす';u.dataset.pu=gp.part;h.append(' ',u)}
+  if(gp.part){const on=!!(plk[k]&&plk[k][gp.part]),u=document.createElement('button');u.textContent=on?'固定をはずす':'ここを固定';u.dataset.pt=gp.part;u.setAttribute('aria-pressed',on);const r=document.createElement('button');r.textContent='ここだけ引き直す';r.dataset.pr=gp.part;h.append(u,r)}
   box.append(h);const w=document.createElement('div');w.className='pko';
   const cur=gp.part?(parts[k]&&parts[k][gp.part]):vals[k];
   gp.items.forEach((it,ii)=>{const bt=document.createElement('button');bt.dataset.pg=gi;bt.dataset.pi=ii;
@@ -255,7 +258,7 @@ function choose(gi,ii){const k=openK,gp=PD[gi],it=gp.items[ii],lab=F.find(f=>f[1
 function build(){
  $('conds').innerHTML=CONDS.map(([k,lab,o])=>`<div class="cd"><b>${lab}</b><div class="ops" role="group" aria-label="${lab}">${o.map(x=>`<button data-c="${k}" data-v="${x}" aria-pressed="${st[k]===x}">${x}</button>`).join('')}</div></div>`).join('')+`<div class="cd"><b>色の雰囲気</b><div><div class="ops" role="group" aria-label="色の雰囲気">${TONES.map(([t,n])=>`<button data-tone="${t}" aria-pressed="${st.tone.includes(t)}">${n}</button>`).join('')}</div><p class="mut" style="margin:4px 0 0;font-size:.78rem">選んだ雰囲気の色だけが、髪・目・服の配色に出ます（複数選べます）。</p></div></div>`;
  const gs=[...new Set(F.map(f=>f[0]))];
- $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="vv"><div class="sws" id="s-${f[1]}"></div><div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-pick="${f[1]}" aria-expanded="false">選ぶ</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
+ $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="vv"><div class="sws" id="s-${f[1]}"></div>${f[1]==='hair'||f[1]==='eye'?`<button class="cr" data-cr="${f[1]}" title="色だけ引き直す" aria-label="${f[2]}の色だけ引き直す">色だけ</button>`:''}<div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-pick="${f[1]}" aria-expanded="false">選ぶ</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
 }
 function render(ch){
  F.forEach(([,k])=>{const el=document.querySelector(`.v[data-k="${k}"]`);if(el.textContent!==(vals[k]||''))el.textContent=vals[k]||'';
@@ -287,7 +290,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.lock){const k=b.dataset.lock;locks[k]=!locks[k];if(!locks[k])delete plk[k];render();if(openK===k)pickDraw()}
  else if(b.dataset.pick){openK=openK===b.dataset.pick?null:b.dataset.pick;pickDraw()}
  else if(b.dataset.pg!=null){choose(+b.dataset.pg,+b.dataset.pi)}
- else if(b.dataset.pu){if(plk[openK])delete plk[openK][b.dataset.pu];render();pickDraw()}
+ else if(b.dataset.pt){const k=openK,q=b.dataset.pt;plk[k]=plk[k]||{};plk[k][q]=!plk[k][q];if(!parts[k])parts[k]=GEN[k]().p;render();pickDraw()}
+ else if(b.dataset.pr){const k=openK,q=b.dataset.pr;rollPart(k,q);render([k]);pickDraw();msg(`${F.find(f=>f[1]===k)[2]}の「${PD.find(g=>g.part===q).label}」だけ引き直しました`)}
+ else if(b.dataset.cr){const k=b.dataset.cr;rollPart(k,'col');render([k]);if(openK)pickDraw();msg(`${F.find(f=>f[1]===k)[2]}の色だけ引き直しました`)}
  else if(b.dataset.pc){const k=openK;openK=null;pickDraw();const t=document.querySelector(`[data-pick="${k}"]`);t&&t.focus()}
  else if(b.dataset.re){const k=b.dataset.re;roll(k);render(deps(k));if(openK)pickDraw();msg(F.find(f=>f[1]===k)[2]+'だけ引き直しました')}
  else if(b.dataset.h){const x=hist[+b.dataset.h];if(x){Object.assign(vals,x.v);Object.keys(PL).forEach(k=>{if(x.c&&x.c[k])cols[k]=x.c[k].slice();else delete cols[k]});Object.keys(GEN).forEach(k=>{if(x.p&&x.p[k])parts[k]=x.p[k];else delete parts[k]});render(F.map(f=>f[1]));if(openK)pickDraw();msg('その結果に戻しました')}}});
