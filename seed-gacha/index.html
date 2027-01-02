@@ -34,7 +34,8 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 .rw{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center;padding:.4em .7em;border-bottom:1px solid var(--line)}
 .rw:last-child{border-bottom:0}
 .rw>span{color:var(--mut);font-size:.85rem}
-.vv{display:flex;align-items:center;gap:8px}.vv .v{flex:1}
+.vv{display:flex;align-items:center;gap:8px}.vv .v{flex:1 1 7em}
+.rw.plk>span::after{content:"（一部固定）";display:block;font-size:.72rem;color:var(--ac)}
 .sws{display:flex;gap:4px;flex:none}.sws:empty{display:none}
 .sw{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer;flex:none}
 .sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
@@ -46,6 +47,13 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 .chip{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.78rem;line-height:1.35}
 .chip i{display:block;height:46px}
 .chip span{display:block;padding:.3em .5em}.chip small{color:var(--mut);font-family:ui-monospace,Consolas,monospace}
+.rw.plk .v{background:linear-gradient(90deg,var(--soft),transparent)}
+.pk{padding:.6em .9em .8em;background:var(--soft);border-bottom:1px solid var(--line)}
+.pkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.pkh b{font-size:.85rem}.pkh button{font-size:.75rem;padding:.1em .6em}
+.pko{display:flex;flex-wrap:wrap;gap:6px}
+.pko button{font-size:.82rem;border-radius:999px;padding:.2em .8em;display:inline-flex;align-items:center;gap:6px}
+.pko button i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
+.pko button[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
 .rw .v{font-weight:700;padding:.1em .3em;border-radius:6px;overflow-wrap:anywhere;min-height:1.7em}
 .rw .v:hover{background:var(--soft)}
 .rw.lk .v{background:var(--soft)}
@@ -63,7 +71,7 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 <body><main>
 <p class="mut" style="margin:0 0 6px"><a href="../" style="color:inherit">潮だまり工房へ戻る</a></p>
 <div class="top"><h1>キャラの種ガチャ</h1><select id="th" aria-label="表示モード"></select></div>
-<p class="mut">AIチャットのトークプロフィールづくりに。名前・見た目・性格・口調・関係性をブラウザの乱数でまとめて抽選します。気に入った項目は「固定」して、残りだけ引き直せます。結果の文字はクリックすると書き換えられます。髪・目・肌・服の色はカラーパレットでも見られます。</p>
+<p class="mut">AIチャットのトークプロフィールづくりに。名前・見た目・性格・口調・関係性をブラウザの乱数でまとめて抽選します。気に入った項目は「固定」して、残りだけ引き直せます。「選ぶ」を押すと候補の一覧から自分で決められます。結果の文字はクリックすると書き換えられます。髪・目・肌・服の色はカラーパレットでも見られます。</p>
 <div id="conds"></div>
 <div class="row"><button id="go" class="pri">ガチャを回す</button><button id="ul">固定を全部はずす</button></div>
 <div class="pal" id="palw"><div class="ph"><b>カラーパレット</b><button id="cc">カラーコードをコピー</button></div><div class="chips" id="pal"></div><p class="mut" style="margin:8px 0 0;font-size:.8rem">色はイメージです。結果の行にある丸をクリックすると、色を選び直せます。</p></div>
@@ -137,16 +145,17 @@ const SKIN=[['色白','#f8e6da'],['透けるような白','#fbefe8'],['健康的
 const CLR=[['黒','#1d1d22'],['白','#f5f5f2'],['生成り','#efe6d2'],['紺','#1f2f57'],['臙脂','#7a1f2b'],['深緑','#24493a'],['金','#c9a23a'],['銀','#b8bec7'],['灰色','#7c8088'],['茶','#6b4a33'],['ベージュ','#d9c4a3'],['ワインレッド','#6e1e34'],['からし色','#c99a2e'],['水色','#a7d3e6'],['藤色','#a99ad0'],['桜色','#f1c4cf'],['若草色','#a9c46a'],['青緑','#1f7d7a'],['朱色','#d6452b'],['藍色','#263c6e'],['薄紫','#cdbfe0'],['オリーブ','#6f7340'],['チャコール','#3a3b40'],['クリーム','#f3e7b8']];
 const two=a=>{const x=P(a);let y;do{y=P(a)}while(y===x);return [x,y]};
 const bare=n=>n.replace(/髪$/,'');
-function mkHair(){let t,c;const r=rnd();
- if(r<.25){const [a,b]=two(HAIR),m=R(3);t=m===0?`${a[0]}に毛先だけ${bare(b[0])}`:m===1?`${a[0]}にインナーカラーの${bare(b[0])}`:`${bare(a[0])}と${bare(b[0])}のツートン`;c=[a[1],b[1]]}
- else{const a=P(HAIR);t=a[0];c=[a[1]]}
- return {t:t+'・'+P(L.hairS),c}}
-function mkEye(){let t,c;
- if(rnd()<.1){const [a,b]=two(EYE);t=`右が${a[0]}・左が${b[0]}のオッドアイ`;c=[a[1],b[1]]}
- else{const a=P(EYE);t=a[0];c=[a[1]]}
- if(rnd()<.06)t+='（白目が黒い）';
- return {t:t+'・'+P(L.eyeS),c}}
-function mkCloth(){const a=P(CLR);let b,d;do{b=P(CLR)}while(b===a);do{d=P(CLR)}while(d===a||d===b);return {t:`メイン${a[0]}・サブ${b[0]}・差し色${d[0]}`,c:[a[1],b[1],d[1]]}}
+function mkHair(){let col;
+ if(rnd()<.25){const [a,b]=two(HAIR),m=R(3);col={t:m===0?`${a[0]}に毛先だけ${bare(b[0])}`:m===1?`${a[0]}にインナーカラーの${bare(b[0])}`:`${bare(a[0])}と${bare(b[0])}のツートン`,c:[a[1],b[1]]}}
+ else{const a=P(HAIR);col={t:a[0],c:[a[1]]}}
+ return {p:{col,s:P(L.hairS)}}}
+function mkEye(){let col;
+ if(rnd()<.1){const [a,b]=two(EYE);col={t:`右が${a[0]}・左が${b[0]}のオッドアイ`,c:[a[1],b[1]]}}
+ else{const a=P(EYE);col={t:a[0],c:[a[1]]}}
+ return {p:{col,bk:rnd()<.06,s:P(L.eyeS)}}}
+function mkCloth(){const a=P(CLR);let b,d;do{b=P(CLR)}while(b===a);do{d=P(CLR)}while(d===a||d===b);return {p:{a,b,d}}}
+const COMP={hair:p=>({t:p.col.t+'・'+p.s,c:p.col.c.slice()}),eye:p=>({t:p.col.t+(p.bk?'（白目が黒い）':'')+'・'+p.s,c:p.col.c.slice()}),cloth:p=>({t:`メイン${p.a[0]}・サブ${p.b[0]}・差し色${p.d[0]}`,c:[p.a[1],p.b[1],p.d[1]]})};
+const GEN={hair:mkHair,eye:mkEye,cloth:mkCloth};
 const PL={hair:['髪','髪（2色目）'],eye:['目','目（2色目）'],skin:['肌'],cloth:['服メイン','服サブ','差し色']};
 const L={
  name:['短い2音の名前','花や植物にちなんだ名前','星や月にちなんだ名前','宝石の名前','古い言葉で意味を持つ名前','色の名前','季節にちなんだ名前','長い本名と短い愛称','コードネーム','鳥の名前','海や水にちなんだ名前','古風な名前'],
@@ -197,19 +206,57 @@ const F=[
  ['ユーザーとの関係','scene','出会い方',v=>SCENE[wk(v)]]
 ];
 const DEP={world:['race','job','outfit','scene','sur','given'],gender:['first','given']};
-const vals={},locks={},cols={},opt={ic:false},KEY='seedgacha1';let hist=[];
-function save(){try{localStorage.setItem(KEY,JSON.stringify({vals,locks,st,hist,cols,opt}))}catch(e){}}
+const vals={},locks={},cols={},parts={},plk={},opt={ic:false},KEY='seedgacha1';let hist=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({vals,locks,st,hist,cols,opt,parts,plk}))}catch(e){}}
 const msg=t=>$('msg').textContent=t;
-function roll(k){const f=F.find(x=>x[1]===k),pool=f[3](vals),tx=o=>typeof o==='string'?o:o.t;let n=P(pool),t=0;while(pool.length>1&&tx(n)===vals[k]&&t++<8)n=P(pool);vals[k]=tx(n);if(typeof n==='string')delete cols[k];else cols[k]=n.c.slice()}
+function uniq(k,p){if(k!=='cloth')return p;const pl=plk[k]||{},Q=['a','b','d'];Q.forEach(q=>{if(pl[q])return;const others=Q.filter(x=>x!==q).map(x=>p[x][0]);if(others.includes(p[q][0])){let c;do{c=P(CLR)}while(others.includes(c[0]));p[q]=c}});return p}
+function apply(k,p){p=uniq(k,p);parts[k]=p;const o=COMP[k](p);vals[k]=o.t;cols[k]=o.c}
+function roll(k){if(GEN[k]){const n=GEN[k]().p,old=parts[k],pl=plk[k]||{};if(old)for(const q in pl)if(pl[q]&&q in old)n[q]=old[q];apply(k,n);return}
+ const f=F.find(x=>x[1]===k),pool=f[3](vals),tx=o=>typeof o==='string'?o:o.t;let n=P(pool),t=0;while(pool.length>1&&tx(n)===vals[k]&&t++<8)n=P(pool);vals[k]=tx(n);if(typeof n==='string')delete cols[k];else cols[k]=n.c.slice()}
 function deps(k){(DEP[k]||[]).forEach(d=>{if(!locks[d])roll(d)});return [k,...(DEP[k]||[])]}
+const opts=a=>a.map(t=>({t,v:t}));
+function pickDef(k){const v=vals,w=wk(v),g=v.gender;
+ const one=(label,items)=>[{label,items}];
+ switch(k){
+  case 'world':return one('世界観',opts(Object.keys(WK)));
+  case 'gender':return one('性別',opts(['男性','女性','中性的な男性','性別不詳']));
+  case 'sur':if(w==='m'||w==='w')return one('名字',NM[w].sur.map(([a,b])=>({t:`${a}（${b}）`,v:`${a}（${b}）`})));if(w==='f')return one('家名',opts(NM.fa.fam.concat(['（家名なし）'])));return null;
+  case 'given':if(w==='m'||w==='w'){const G=g==='女性'?'f':g==='性別不詳'?null:'m',src=G?NM[w][G]:NM[w].m.concat(NM[w].f);return one('名前',[...new Map(src.map(([a,b])=>[a+b,{t:`${a}（${b}）`,v:`${a}（${b}）`}])).values()])}if(w==='s')return one('名前',opts(NM.s.g));return null;
+  case 'race':return [{label:'人間',items:opts(RACE[w].h)},{label:'人外',items:opts(RACE[w].x)}];
+  case 'skin':return one('肌',SKIN.map(([t,h])=>({t,v:{t,c:[h]},c:h})));
+  case 'hair':return [{part:'col',label:'髪色',items:HAIR.map(([t,h])=>({t,v:{t,c:[h]},c:h}))},{part:'s',label:'髪型',items:opts(L.hairS)}];
+  case 'eye':return [{part:'col',label:'目の色',items:EYE.map(([t,h])=>({t,v:{t,c:[h]},c:h}))},{part:'s',label:'目の形',items:opts(L.eyeS)},{part:'bk',label:'白目',items:[{t:'ふつう',v:false},{t:'白目が黒い',v:true}]}];
+  case 'cloth':return ['a','b','d'].map((q,i)=>({part:q,label:['メインの色','サブの色','差し色'][i],items:CLR.map(x=>({t:x[0],v:x,c:x[1]}))}));
+ }
+ const f=F.find(x=>x[1]===k);if(k==='name'||L[k])return one(f[2],opts(L[k]||L.name));
+ const pool=f[3](v);return one(f[2],opts(pool.map(o=>typeof o==='string'?o:o.t)))}
+let openK=null,PD=null;
+function pickDraw(){document.querySelectorAll('.pk').forEach(x=>x.remove());document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-expanded',x.dataset.pick===openK));if(!openK)return;
+ const k=openK,row=$('r-'+k),box=document.createElement('div');box.className='pk';PD=pickDef(k);
+ const lab=F.find(f=>f[1]===k)[2];
+ if(!PD){box.innerHTML=`<p class="mut" style="margin:0">「${lab}」は音や記号を組み合わせて作る項目なので、一覧はありません。文字をクリックすると直接書き換えられます。</p>`}
+ else PD.forEach((gp,gi)=>{const h=document.createElement('div');h.className='pkh';const b=document.createElement('b');b.textContent=gp.label;h.append(b);
+  if(gp.part&&plk[k]&&plk[k][gp.part]){const u=document.createElement('button');u.textContent='この部分の固定をはずす';u.dataset.pu=gp.part;h.append(' ',u)}
+  box.append(h);const w=document.createElement('div');w.className='pko';
+  const cur=gp.part?(parts[k]&&parts[k][gp.part]):vals[k];
+  gp.items.forEach((it,ii)=>{const bt=document.createElement('button');bt.dataset.pg=gi;bt.dataset.pi=ii;
+   const on=gp.part?JSON.stringify(cur&&cur.t!==undefined&&gp.part==='col'?cur.t:cur)===JSON.stringify(gp.part==='col'?it.v.t:it.v):cur===it.t;bt.setAttribute('aria-pressed',!!on);
+   if(it.c){const d=document.createElement('i');d.style.background=it.c;bt.append(d)}bt.append(it.t);w.append(bt)});box.append(w)});
+ const cl=document.createElement('div');cl.className='row';cl.style.margin='8px 0 0';const x=document.createElement('button');x.textContent='とじる';x.dataset.pc='1';cl.append(x);box.append(cl);
+ row.after(box)}
+function choose(gi,ii){const k=openK,gp=PD[gi],it=gp.items[ii],lab=F.find(f=>f[1]===k)[2];
+ if(k==='world'||k==='gender'){const b=document.querySelector(`[data-c="${k}"][data-v="${it.v}"]`);b&&b.click();return}
+ if(gp.part){if(!parts[k])parts[k]=GEN[k]().p;const p={...parts[k]};p[gp.part]=it.v;(plk[k]=plk[k]||{})[gp.part]=true;apply(k,p);render([k]);msg(`${lab}の「${gp.label}」を固定しました。ほかの部分はガチャで変わります`)}
+ else{vals[k]=it.t;if(it.c)cols[k]=it.v.c.slice();locks[k]=true;render(deps(k).filter(x=>x!==k).concat([k]));msg(`${lab}を「${it.t}」にして固定しました`)}
+ pickDraw()}
 function build(){
  $('conds').innerHTML=CONDS.map(([k,lab,o])=>`<div class="cd"><b>${lab}</b><div class="ops" role="group" aria-label="${lab}">${o.map(x=>`<button data-c="${k}" data-v="${x}" aria-pressed="${st[k]===x}">${x}</button>`).join('')}</div></div>`).join('');
  const gs=[...new Set(F.map(f=>f[0]))];
- $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="vv"><div class="sws" id="s-${f[1]}"></div><div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
+ $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="vv"><div class="sws" id="s-${f[1]}"></div><div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-pick="${f[1]}" aria-expanded="false">選ぶ</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
 }
 function render(ch){
  F.forEach(([,k])=>{const el=document.querySelector(`.v[data-k="${k}"]`);if(el.textContent!==(vals[k]||''))el.textContent=vals[k]||'';
-  $('r-'+k).classList.toggle('lk',!!locks[k]);document.querySelector(`[data-lock="${k}"]`).setAttribute('aria-pressed',!!locks[k])});
+  $('r-'+k).classList.toggle('lk',!!locks[k]);$('r-'+k).classList.toggle('plk',!locks[k]&&!!plk[k]&&Object.values(plk[k]).some(Boolean));document.querySelector(`[data-lock="${k}"]`).setAttribute('aria-pressed',!!locks[k])});
  sws();
  (ch||[]).forEach(k=>{const el=document.querySelector(`.v[data-k="${k}"]`);el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi')});
  pv();save()}
@@ -228,24 +275,28 @@ const tAsk=()=>`次の要素をもとに、AIチャットのトークプロフ�
 function pv(){$('pv1').value=withPal(tProf());$('pv2').value=withPal(tAsk())}
 function hs(){$('hs').innerHTML='';if(!hist.length){const li=document.createElement('li');li.className='mut';li.textContent='まだありません。ガチャを回すとここに並びます。';$('hs').append(li);return}
  hist.forEach((x,i)=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('small');b.dataset.h=i;b.textContent=fullName(x.v)||'（名前なし）';s.textContent=`${x.t}・${[x.v.race,x.v.job].join(' / ')}`;b.append(s);li.append(b);$('hs').append(li)})}
-function drawAll(){const ch=[];F.forEach(f=>{if(!locks[f[1]]){roll(f[1]);ch.push(f[1])}});const d=new Date();hist.unshift({t:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,v:{...vals},c:JSON.parse(JSON.stringify(cols))});hist=hist.slice(0,12);render(ch);hs();msg('')}
+function drawAll(){const ch=[];F.forEach(f=>{if(!locks[f[1]]){roll(f[1]);ch.push(f[1])}});const d=new Date();hist.unshift({t:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,v:{...vals},c:JSON.parse(JSON.stringify(cols)),p:JSON.parse(JSON.stringify(parts))});hist=hist.slice(0,12);render(ch);hs();msg('');if(openK)pickDraw()}
 async function cpy(t,ok){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}msg(ok)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.c){const k=b.dataset.c;st[k]=b.dataset.v;document.querySelectorAll(`[data-c="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
-  if(k==='race'){if(!locks.race)roll('race');render(['race'])}else{if(b.dataset.v!=='おまかせ'){roll(k);locks[k]=false}render(deps(k))}}
- else if(b.dataset.lock){const k=b.dataset.lock;locks[k]=!locks[k];render()}
- else if(b.dataset.re){const k=b.dataset.re;roll(k);render(deps(k));msg(F.find(f=>f[1]===k)[2]+'だけ引き直しました')}
- else if(b.dataset.h){const x=hist[+b.dataset.h];if(x){Object.assign(vals,x.v);Object.keys(PL).forEach(k=>{if(x.c&&x.c[k])cols[k]=x.c[k].slice();else delete cols[k]});render(F.map(f=>f[1]));msg('その結果に戻しました')}}});
+  if(k==='race'){if(!locks.race)roll('race');render(['race'])}else{if(b.dataset.v!=='おまかせ'){roll(k);locks[k]=false}render(deps(k))}if(openK)pickDraw()}
+ else if(b.dataset.lock){const k=b.dataset.lock;locks[k]=!locks[k];if(!locks[k])delete plk[k];render();if(openK===k)pickDraw()}
+ else if(b.dataset.pick){openK=openK===b.dataset.pick?null:b.dataset.pick;pickDraw()}
+ else if(b.dataset.pg!=null){choose(+b.dataset.pg,+b.dataset.pi)}
+ else if(b.dataset.pu){if(plk[openK])delete plk[openK][b.dataset.pu];render();pickDraw()}
+ else if(b.dataset.pc){const k=openK;openK=null;pickDraw();const t=document.querySelector(`[data-pick="${k}"]`);t&&t.focus()}
+ else if(b.dataset.re){const k=b.dataset.re;roll(k);render(deps(k));if(openK)pickDraw();msg(F.find(f=>f[1]===k)[2]+'だけ引き直しました')}
+ else if(b.dataset.h){const x=hist[+b.dataset.h];if(x){Object.assign(vals,x.v);Object.keys(PL).forEach(k=>{if(x.c&&x.c[k])cols[k]=x.c[k].slice();else delete cols[k]});Object.keys(GEN).forEach(k=>{if(x.p&&x.p[k])parts[k]=x.p[k];else delete parts[k]});render(F.map(f=>f[1]));if(openK)pickDraw();msg('その結果に戻しました')}}});
 $('go').onclick=drawAll;
-$('ul').onclick=()=>{for(const k in locks)locks[k]=false;render();msg('固定を全部はずしました')};
+$('ul').onclick=()=>{for(const k in locks)locks[k]=false;for(const k in plk)delete plk[k];render();if(openK)pickDraw();msg('固定を全部はずしました')};
 $('cp').onclick=()=>cpy(withPal(tProf()),'プロフィール形式でコピーしました');
 $('ca').onclick=()=>cpy(withPal(tAsk()),'AIへのお願い文をコピーしました');
 $('hc').onclick=()=>{hist=[];hs();save()};
 $('res').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){vals[k]=e.target.textContent;pv();save()}});
 $('res').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k){e.preventDefault();e.target.blur()}});
 build();
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.vals){Object.assign(vals,j.vals);Object.assign(locks,j.locks||{});Object.assign(st,j.st||{});hist=j.hist||[];Object.assign(cols,j.cols||{});Object.assign(opt,j.opt||{})}}catch(e){}
-Object.keys(PL).forEach(k=>{if(!cols[k]&&!locks[k])delete vals[k]});
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.vals){Object.assign(vals,j.vals);Object.assign(locks,j.locks||{});Object.assign(st,j.st||{});hist=j.hist||[];Object.assign(cols,j.cols||{});Object.assign(opt,j.opt||{});Object.assign(parts,j.parts||{});Object.assign(plk,j.plk||{})}}catch(e){}
+Object.keys(PL).forEach(k=>{if((!cols[k]||(GEN[k]&&!parts[k]))&&!locks[k])delete vals[k]});
 $('ic').checked=opt.ic;$('ic').onchange=e=>{opt.ic=e.target.checked;pv();save()};
 $('cc').onclick=()=>cpy(palText(),'カラーコードをコピーしました');
 $('res').addEventListener('input',e=>{const k=e.target.dataset.sk;if(!k)return;const i=+e.target.dataset.si;(cols[k]=cols[k]||[])[i]=e.target.value;const l=e.target.parentNode;l.style.background=e.target.value;l.title=e.target.value;$('s-'+k).dataset.sig=cols[k].join();palDraw();pv();save()});
