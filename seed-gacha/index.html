@@ -34,6 +34,18 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 .rw{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center;padding:.4em .7em;border-bottom:1px solid var(--line)}
 .rw:last-child{border-bottom:0}
 .rw>span{color:var(--mut);font-size:.85rem}
+.vv{display:flex;align-items:center;gap:8px}.vv .v{flex:1}
+.sws{display:flex;gap:4px;flex:none}.sws:empty{display:none}
+.sw{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.sw:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+.pal{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:.7em .9em}
+.pal .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pal .ph b{font-size:1rem}.pal .ph button{font-size:.8rem;padding:.15em .8em}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.chip{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.78rem;line-height:1.35}
+.chip i{display:block;height:46px}
+.chip span{display:block;padding:.3em .5em}.chip small{color:var(--mut);font-family:ui-monospace,Consolas,monospace}
 .rw .v{font-weight:700;padding:.1em .3em;border-radius:6px;overflow-wrap:anywhere;min-height:1.7em}
 .rw .v:hover{background:var(--soft)}
 .rw.lk .v{background:var(--soft)}
@@ -45,18 +57,20 @@ summary{cursor:pointer;padding:.6em .9em;font-weight:700}
 .hs button{width:100%;text-align:left;font-size:.85rem;padding:.45em .8em}
 .hs small{display:block;color:var(--mut);font-size:.78rem}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-@media (max-width:520px){.rw{grid-template-columns:1fr auto}.rw>span{grid-column:1/-1}.cd{grid-template-columns:1fr}.cd b{padding:0}}
+@media (max-width:520px){.vv{flex-wrap:wrap}.rw{grid-template-columns:1fr auto}.rw>span{grid-column:1/-1}.cd{grid-template-columns:1fr}.cd b{padding:0}}
 @media (prefers-reduced-motion:reduce){.hi{animation:none}}
 </style></head>
 <body><main>
 <p class="mut" style="margin:0 0 6px"><a href="../" style="color:inherit">潮だまり工房へ戻る</a></p>
 <div class="top"><h1>キャラの種ガチャ</h1><select id="th" aria-label="表示モード"></select></div>
-<p class="mut">AIチャットのトークプロフィールづくりに。名前・見た目・性格・口調・関係性をブラウザの乱数でまとめて抽選します。気に入った項目は「固定」して、残りだけ引き直せます。結果の文字はクリックすると書き換えられます。</p>
+<p class="mut">AIチャットのトークプロフィールづくりに。名前・見た目・性格・口調・関係性をブラウザの乱数でまとめて抽選します。気に入った項目は「固定」して、残りだけ引き直せます。結果の文字はクリックすると書き換えられます。髪・目・肌・服の色はカラーパレットでも見られます。</p>
 <div id="conds"></div>
 <div class="row"><button id="go" class="pri">ガチャを回す</button><button id="ul">固定を全部はずす</button></div>
+<div class="pal" id="palw"><div class="ph"><b>カラーパレット</b><button id="cc">カラーコードをコピー</button></div><div class="chips" id="pal"></div><p class="mut" style="margin:8px 0 0;font-size:.8rem">色はイメージです。結果の行にある丸をクリックすると、色を選び直せます。</p></div>
 <div id="res"></div>
 <p class="mut" style="margin:4px 0 0">完全なランダムなので、少し矛盾した組み合わせも出ます。そこをどう解釈するかも楽しみ方のひとつです。</p>
 <div class="row"><button id="cp" class="pri" style="font-size:1rem;padding:.5em 1.3em">プロフィール形式でコピー</button><button id="ca">AIへのお願い文でコピー</button></div>
+<label class="mut" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="ic"> コピーする文にカラーコードも入れる</label>
 <p id="msg" class="mut" style="min-height:1.7em;margin:0 0 6px"></p>
 <details><summary>コピーされる文のプレビュー</summary><div class="in"><p class="mut">上が「プロフィール形式」、下が「AIへのお願い文」です。</p><textarea id="pv1" readonly rows="14"></textarea><textarea id="pv2" readonly rows="14" style="margin-top:8px"></textarea></div></details>
 <details><summary>さっき出たキャラ（最新12件）</summary><div class="in"><p class="mut">押すと、その結果に戻せます。この端末のブラウザ内にだけ保存されます。</p><ul class="hs" id="hs"></ul><div class="row"><button id="hc">履歴を消す</button></div></div></details>
@@ -117,15 +131,29 @@ function fullName(v){const w=wk(v),s=(v.sur||'').trim(),g=(v.given||'').trim(),r
  if(w==='m'||w==='w'){const a=s.match(re),b=g.match(re);const k=[a?a[1]:s,b?b[1]:g].filter(Boolean).join(' '),y=[a&&a[2],b&&b[2]].filter(Boolean).join(' ');return y?`${k}（${y}）`:k}
  if(w==='s')return s?`${g}（${s}）`:g;
  return s&&s!=='（家名なし）'?`${g}・${s}`:g}
+const HAIR=[['銀髪','#c8cdd6'],['白髪','#f1efe9'],['黒髪','#1c1c22'],['焦げ茶','#4a3226'],['亜麻色','#cdb98f'],['金髪','#e8c75a'],['赤毛','#b5452b'],['深い青','#1f3f7a'],['青みがかった黒','#1b2433'],['灰色','#8a8d93'],['藤色','#a694c9'],['桃色','#eaa0b4'],['緑がかった銀','#b9c9bf'],['月光のような淡い金','#efe0a8'],['赤銅色','#8e4a2f'],['ミルクティー色','#c9a98a'],['深緑','#2f5443'],['真紅','#a3172c'],['水色','#9fd1e6'],['ラベンダーグレー','#a9a3b8']];
+const EYE=[['金色','#d9a521'],['琥珀色','#c27a1c'],['紅','#b3202e'],['青','#2d5fb8'],['灰色','#7d8590'],['翡翠色','#3f9b7a'],['紫','#7a4bb0'],['黒','#1d1a1f'],['白っぽい銀','#dfe3e8'],['水色','#7cc6e0'],['桃色','#e27fa0'],['若草色','#8dbb4a'],['藍色','#243a78'],['薄茶','#a57f55']];
+const SKIN=[['色白','#f8e6da'],['透けるような白','#fbefe8'],['健康的な肌色','#eec9a8'],['小麦色','#deae7c'],['日焼け肌','#d29c72'],['褐色','#a86b45'],['浅黒い','#8a5a3c'],['深い褐色','#6b432c'],['青白い','#e9e6e8'],['血色がいい','#f2c4ad']];
+const CLR=[['黒','#1d1d22'],['白','#f5f5f2'],['生成り','#efe6d2'],['紺','#1f2f57'],['臙脂','#7a1f2b'],['深緑','#24493a'],['金','#c9a23a'],['銀','#b8bec7'],['灰色','#7c8088'],['茶','#6b4a33'],['ベージュ','#d9c4a3'],['ワインレッド','#6e1e34'],['からし色','#c99a2e'],['水色','#a7d3e6'],['藤色','#a99ad0'],['桜色','#f1c4cf'],['若草色','#a9c46a'],['青緑','#1f7d7a'],['朱色','#d6452b'],['藍色','#263c6e'],['薄紫','#cdbfe0'],['オリーブ','#6f7340'],['チャコール','#3a3b40'],['クリーム','#f3e7b8']];
+const two=a=>{const x=P(a);let y;do{y=P(a)}while(y===x);return [x,y]};
+const bare=n=>n.replace(/髪$/,'');
+function mkHair(){let t,c;const r=rnd();
+ if(r<.25){const [a,b]=two(HAIR),m=R(3);t=m===0?`${a[0]}に毛先だけ${bare(b[0])}`:m===1?`${a[0]}にインナーカラーの${bare(b[0])}`:`${bare(a[0])}と${bare(b[0])}のツートン`;c=[a[1],b[1]]}
+ else{const a=P(HAIR);t=a[0];c=[a[1]]}
+ return {t:t+'・'+P(L.hairS),c}}
+function mkEye(){let t,c;
+ if(rnd()<.1){const [a,b]=two(EYE);t=`右が${a[0]}・左が${b[0]}のオッドアイ`;c=[a[1],b[1]]}
+ else{const a=P(EYE);t=a[0];c=[a[1]]}
+ if(rnd()<.06)t+='（白目が黒い）';
+ return {t:t+'・'+P(L.eyeS),c}}
+function mkCloth(){const a=P(CLR);let b,d;do{b=P(CLR)}while(b===a);do{d=P(CLR)}while(d===a||d===b);return {t:`メイン${a[0]}・サブ${b[0]}・差し色${d[0]}`,c:[a[1],b[1],d[1]]}}
+const PL={hair:['髪','髪（2色目）'],eye:['目','目（2色目）'],skin:['肌'],cloth:['服メイン','服サブ','差し色']};
 const L={
  name:['短い2音の名前','花や植物にちなんだ名前','星や月にちなんだ名前','宝石の名前','古い言葉で意味を持つ名前','色の名前','季節にちなんだ名前','長い本名と短い愛称','コードネーム','鳥の名前','海や水にちなんだ名前','古風な名前'],
  age:['18〜20歳くらい','20代前半','20代半ば','20代後半','30代前半','30代後半','40代','年齢不詳（見た目は20代）','数百年生きている（見た目は青年）'],
  body:['高身長・細身','高身長・がっしり','高身長・しなやか','平均的な身長・細身','平均的な身長・筋肉質','小柄・華奢','小柄・ころっとしている','長身で手足が長い','肩幅が広い','背は低めだが鍛えている'],
- hairC:['銀髪','白髪','黒髪','焦げ茶','亜麻色','金髪','赤毛','深い青','青みがかった黒','灰色','藤色','桃色','緑がかった銀','毛先だけ色が違う','インナーカラー入り','月光のような淡い金'],
  hairS:['腰まで届く長髪','長髪を低い位置で一つ結び','三つ編み','ゆるいウェーブ','ウルフカット','ショートカット','前髪長めで目が隠れがち','オールバック','ハーフアップ','肩につく程度のボブ','くせっ毛','刈り上げ','長い髪を編み込み','ポニーテール','後ろ髪だけ長い'],
- eyeC:['金色','琥珀色','紅','青','灰色','翡翠色','紫','黒','黒眼（白目が黒い）','白っぽい瞳','オッドアイ'],
  eyeS:['垂れ目','つり目','切れ長','伏し目がち','三白眼','丸い目','縦長の瞳孔'],
- skin:['色白','透けるような白','健康的な肌色','日焼け肌','褐色','浅黒い','青白い','血色がいい'],
  face:['中性的な美形','整っているがどこか冷たい','柔らかい雰囲気','人懐っこい笑顔','無表情がデフォルト','色気がある','いつも眠そう','目つきが鋭い','あどけなさが残る','妖しい美しさ','いつも微笑んでいる','強面'],
  mark:['泣きぼくろ','片耳だけピアス','眼鏡','首元に古い傷','指輪をいつもしている','手袋を外さない','左手に包帯','タトゥーがある','いつも同じ香水の香り','いつも飴をくわえている','髪飾りを大事にしている','片目を前髪で隠している','声が低くて良い','笑うと八重歯が見える','背中に紋様がある'],
  pers:['穏やかで面倒見がいい','クールで口数が少ない','明るくてお調子者','皮肉屋','真面目で堅物','マイペース','甘え上手','俺様気質','礼儀正しいが距離がある','天然','世話焼き','臆病だが優しい','好奇心旺盛','気だるげ','腹黒','熱血','寂しがり','余裕たっぷり','ツンデレ','忠実'],
@@ -150,11 +178,12 @@ const F=[
  ['基本','race','種族',v=>{const r=RACE[wk(v)];return st.race==='人間だけ'?r.h:st.race==='人外だけ'?r.x:rnd()<.45?r.h:r.x}],
  ['基本','job','職業・立場',v=>JOB[wk(v)]],
  ['見た目','body','体格',()=>L.body],
- ['見た目','hair','髪',()=>[P(L.hairC)+'・'+P(L.hairS)]],
- ['見た目','eye','目',()=>[P(L.eyeC)+'・'+P(L.eyeS)]],
- ['見た目','skin','肌',()=>L.skin],
+ ['見た目','hair','髪',()=>[mkHair()]],
+ ['見た目','eye','目',()=>[mkEye()]],
+ ['見た目','skin','肌',()=>SKIN.map(([t,h])=>({t,c:[h]}))],
  ['見た目','face','顔立ち',()=>L.face],
  ['見た目','outfit','服装',v=>OUTFIT[wk(v)]],
+ ['見た目','cloth','服の配色',()=>[mkCloth()]],
  ['見た目','mark','チャームポイント',()=>L.mark],
  ['中身','pers','性格',()=>L.pers],
  ['中身','gap','ギャップ',()=>L.gap],
@@ -168,44 +197,58 @@ const F=[
  ['ユーザーとの関係','scene','出会い方',v=>SCENE[wk(v)]]
 ];
 const DEP={world:['race','job','outfit','scene','sur','given'],gender:['first','given']};
-const vals={},locks={},KEY='seedgacha1';let hist=[];
-function save(){try{localStorage.setItem(KEY,JSON.stringify({vals,locks,st,hist}))}catch(e){}}
+const vals={},locks={},cols={},opt={ic:false},KEY='seedgacha1';let hist=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({vals,locks,st,hist,cols,opt}))}catch(e){}}
 const msg=t=>$('msg').textContent=t;
-function roll(k){const f=F.find(x=>x[1]===k),pool=f[3](vals);let n=P(pool),t=0;while(pool.length>1&&n===vals[k]&&t++<8)n=P(pool);vals[k]=n}
+function roll(k){const f=F.find(x=>x[1]===k),pool=f[3](vals),tx=o=>typeof o==='string'?o:o.t;let n=P(pool),t=0;while(pool.length>1&&tx(n)===vals[k]&&t++<8)n=P(pool);vals[k]=tx(n);if(typeof n==='string')delete cols[k];else cols[k]=n.c.slice()}
 function deps(k){(DEP[k]||[]).forEach(d=>{if(!locks[d])roll(d)});return [k,...(DEP[k]||[])]}
 function build(){
  $('conds').innerHTML=CONDS.map(([k,lab,o])=>`<div class="cd"><b>${lab}</b><div class="ops" role="group" aria-label="${lab}">${o.map(x=>`<button data-c="${k}" data-v="${x}" aria-pressed="${st[k]===x}">${x}</button>`).join('')}</div></div>`).join('');
  const gs=[...new Set(F.map(f=>f[0]))];
- $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
+ $('res').innerHTML=gs.map(g=>`<section class="grp"><h2>${g}</h2>${F.filter(f=>f[0]===g).map(f=>`<div class="rw" id="r-${f[1]}"><span>${f[2]}</span><div class="vv"><div class="sws" id="s-${f[1]}"></div><div class="v" contenteditable="true" spellcheck="false" data-k="${f[1]}" aria-label="${f[2]}"></div></div><div class="bt"><button data-lock="${f[1]}" aria-pressed="false">固定</button><button data-re="${f[1]}">引き直す</button></div></div>`).join('')}</section>`).join('');
 }
 function render(ch){
  F.forEach(([,k])=>{const el=document.querySelector(`.v[data-k="${k}"]`);if(el.textContent!==(vals[k]||''))el.textContent=vals[k]||'';
   $('r-'+k).classList.toggle('lk',!!locks[k]);document.querySelector(`[data-lock="${k}"]`).setAttribute('aria-pressed',!!locks[k])});
+ sws();
  (ch||[]).forEach(k=>{const el=document.querySelector(`.v[data-k="${k}"]`);el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi')});
  pv();save()}
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h);
+function sws(){Object.keys(PL).forEach(k=>{const w=$('s-'+k);if(!w)return;const c=(cols[k]||[]).filter(hexOk),lab=F.find(f=>f[1]===k)[2];
+  if(w.dataset.sig===c.join()){return}w.dataset.sig=c.join();w.innerHTML='';
+  c.forEach((h,i)=>{const l=document.createElement('label'),inp=document.createElement('input');l.className='sw';l.style.background=h;l.title=h;inp.type='color';inp.value=h;inp.dataset.sk=k;inp.dataset.si=i;inp.setAttribute('aria-label',`${lab}の色${c.length>1?i+1:''}を選ぶ`);l.append(inp);w.append(l)})});
+ palDraw()}
+function palItems(c){const o=[];Object.keys(PL).forEach(k=>(c[k]||[]).forEach((h,i)=>{if(hexOk(h))o.push([PL[k][i]||PL[k][0],h])}));return o}
+function palDraw(){const it=palItems(cols);$('pal').innerHTML='';it.forEach(([n,h])=>{const d=document.createElement('div'),i=document.createElement('i'),sp=document.createElement('span'),sm=document.createElement('small');d.className='chip';i.style.background=h;sp.textContent=n;sm.textContent=h;sp.append(document.createElement('br'),sm);d.append(i,sp);$('pal').append(d)});$('palw').hidden=!it.length}
+const palText=()=>'【カラーパレット】\n'+palItems(cols).map(([n,h])=>`${n}：${h}`).join('\n');
+const withPal=t=>opt.ic&&palItems(cols).length?t+'\n\n'+palText():t;
 const body=v=>F.filter(f=>f[1]!=='sur'&&f[1]!=='given').map(f=>`■${f[2]}：${v[f[1]]||''}`).join('\n');
 const tProf=()=>`【名前】${fullName(vals)||'（未定）'}\n${body(vals)}`;
 const tAsk=()=>`次の要素をもとに、AIチャットのトークプロフィール用のキャラクター設定を書いてください。\n・要素どうしが少し矛盾していたら、自然につながるように解釈してふくらませてください。\n・見た目、性格、口調（セリフ例を3つ）、ユーザーとの関係、最初の場面の順でまとめてください。\n\n名前：${fullName(vals)||'おまかせ'}（しっくりこなければ変えてもOK）\n${body(vals)}`;
-function pv(){$('pv1').value=tProf();$('pv2').value=tAsk()}
+function pv(){$('pv1').value=withPal(tProf());$('pv2').value=withPal(tAsk())}
 function hs(){$('hs').innerHTML='';if(!hist.length){const li=document.createElement('li');li.className='mut';li.textContent='まだありません。ガチャを回すとここに並びます。';$('hs').append(li);return}
  hist.forEach((x,i)=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('small');b.dataset.h=i;b.textContent=fullName(x.v)||'（名前なし）';s.textContent=`${x.t}・${[x.v.race,x.v.job].join(' / ')}`;b.append(s);li.append(b);$('hs').append(li)})}
-function drawAll(){const ch=[];F.forEach(f=>{if(!locks[f[1]]){roll(f[1]);ch.push(f[1])}});const d=new Date();hist.unshift({t:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,v:{...vals}});hist=hist.slice(0,12);render(ch);hs();msg('')}
+function drawAll(){const ch=[];F.forEach(f=>{if(!locks[f[1]]){roll(f[1]);ch.push(f[1])}});const d=new Date();hist.unshift({t:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,v:{...vals},c:JSON.parse(JSON.stringify(cols))});hist=hist.slice(0,12);render(ch);hs();msg('')}
 async function cpy(t,ok){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}msg(ok)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.c){const k=b.dataset.c;st[k]=b.dataset.v;document.querySelectorAll(`[data-c="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
   if(k==='race'){if(!locks.race)roll('race');render(['race'])}else{if(b.dataset.v!=='おまかせ'){roll(k);locks[k]=false}render(deps(k))}}
  else if(b.dataset.lock){const k=b.dataset.lock;locks[k]=!locks[k];render()}
  else if(b.dataset.re){const k=b.dataset.re;roll(k);render(deps(k));msg(F.find(f=>f[1]===k)[2]+'だけ引き直しました')}
- else if(b.dataset.h){const x=hist[+b.dataset.h];if(x){Object.assign(vals,x.v);render(F.map(f=>f[1]));msg('その結果に戻しました')}}});
+ else if(b.dataset.h){const x=hist[+b.dataset.h];if(x){Object.assign(vals,x.v);Object.keys(PL).forEach(k=>{if(x.c&&x.c[k])cols[k]=x.c[k].slice();else delete cols[k]});render(F.map(f=>f[1]));msg('その結果に戻しました')}}});
 $('go').onclick=drawAll;
 $('ul').onclick=()=>{for(const k in locks)locks[k]=false;render();msg('固定を全部はずしました')};
-$('cp').onclick=()=>cpy(tProf(),'プロフィール形式でコピーしました');
-$('ca').onclick=()=>cpy(tAsk(),'AIへのお願い文をコピーしました');
+$('cp').onclick=()=>cpy(withPal(tProf()),'プロフィール形式でコピーしました');
+$('ca').onclick=()=>cpy(withPal(tAsk()),'AIへのお願い文をコピーしました');
 $('hc').onclick=()=>{hist=[];hs();save()};
 $('res').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){vals[k]=e.target.textContent;pv();save()}});
 $('res').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k){e.preventDefault();e.target.blur()}});
 build();
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.vals){Object.assign(vals,j.vals);Object.assign(locks,j.locks||{});Object.assign(st,j.st||{});hist=j.hist||[]}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.vals){Object.assign(vals,j.vals);Object.assign(locks,j.locks||{});Object.assign(st,j.st||{});hist=j.hist||[];Object.assign(cols,j.cols||{});Object.assign(opt,j.opt||{})}}catch(e){}
+Object.keys(PL).forEach(k=>{if(!cols[k]&&!locks[k])delete vals[k]});
+$('ic').checked=opt.ic;$('ic').onchange=e=>{opt.ic=e.target.checked;pv();save()};
+$('cc').onclick=()=>cpy(palText(),'カラーコードをコピーしました');
+$('res').addEventListener('input',e=>{const k=e.target.dataset.sk;if(!k)return;const i=+e.target.dataset.si;(cols[k]=cols[k]||[])[i]=e.target.value;const l=e.target.parentNode;l.style.background=e.target.value;l.title=e.target.value;$('s-'+k).dataset.sig=cols[k].join();palDraw();pv();save()});
 document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',st[x.dataset.c]===x.dataset.v));
 F.forEach(f=>{if(!vals[f[1]])roll(f[1])});render();hs();
 const TM=["time","light","dusk","dark","auto"],TL={time:"時間帯",light:"ライト",dusk:"夕方",dark:"ダーク",auto:"端末設定"},t0=document.documentElement.getAttribute("data-theme"),TK="shiodamari-theme";let tm="time";function readTheme(){try{const saved=localStorage.getItem(TK);return TM.includes(saved)?saved:"time"}catch(e){return "time"}}tm=readTheme();
